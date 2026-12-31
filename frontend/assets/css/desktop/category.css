@@ -84,6 +84,55 @@
     gap: 5px;
 }
 
+/* 文字列表（新闻资讯首页 / 分类页共用，参考 compe12 .news-text-item；勿与旧 .news-list/.news-item 混用） */
+.news-text-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.news-text-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 4px;
+    border-bottom: 1px dashed var(--el-border-color-light);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.news-text-item:last-child {
+    border-bottom: 0;
+}
+
+.news-text-item:hover {
+    border-color: var(--el-color-primary);
+}
+
+.news-text-title {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--pe-fs-lg);
+    color: var(--el-text-color-primary);
+    line-height: 1.6;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color 0.2s;
+}
+
+.news-text-item:hover .news-text-title {
+    color: var(--el-color-primary);
+}
+
+.news-text-meta {
+    flex-shrink: 0;
+    margin-left: 16px;
+    font-size: var(--pe-fs-sm);
+    color: var(--el-text-color-secondary);
+    white-space: nowrap;
+}
+
 /* 网格视图 */
 .grid-card {
     padding-top:10px;
@@ -173,3 +222,33 @@
     display: flex;
     justify-content: center;
 }
+/* 分类页左侧菜单内部样式（宽度/布局统一由 card.css 的 .cardLayout .mySide 提供，勿在此重复定义） */
+.frontLayOut .myMenu {
+	padding: 12px;
+	border-radius: 10px;
+	background: #ffffff;
+}
+
+.frontLayOut .myMenu .el-menu-item {
+	height: 46px;
+	line-height: 46px;
+	margin-top: 5px;
+	border-radius: 6px;
+	font-size: var(--pe-fs-base);
+}
+
+.frontLayOut .myMenu .el-menu-item:hover {
+	background: #e4e9f2;
+	color: #666666;
+}
+
+.frontLayOut .myMenu .el-menu-item.is-active {
+	background: var(--el-color-primary);
+	color: #ffffff;
+}
+
+.frontLayOut .myMenu .el-menu-item.is-active .el-icon {
+	color: #ffffff;
+}
+
+/* 内容列容器 .frontLayBody 的 flex/宽度由 card.css 提供 */

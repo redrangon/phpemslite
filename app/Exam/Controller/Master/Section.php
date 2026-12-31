@@ -33,12 +33,14 @@ class Section extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
-        return $flows[$action]??self::$publicFlows;
+        return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -46,9 +48,9 @@ class Section extends Controller implements ControllerInterface
     public function Export():void
     {
         $subjectId = $this->request->subjectId??null;
-        if(!$subjectId)throw new Exception('参数错误');
+        if(!$subjectId)error('参数错误', 400, 'exam.subject_id_required');
         $subject = Subject::find($subjectId);
-        if(!$subject->subjectId)throw new Exception('科目不存在');
+        if(!$subject->subjectId)error('科目不存在', 404, 'exam.subject_not_found');
         $data = ExamService::exportSectionWithPoint($subjectId);
         echo json_encode($data,JSON_UNESCAPED_UNICODE);
         exit;
@@ -68,11 +70,13 @@ class Section extends Controller implements ControllerInterface
             {
                 $JSON = file_get_contents($result['path']);
                 $JSON = json_decode($JSON,true,512,JSON_THROW_ON_ERROR);
-                if(empty($JSON))throw new \Exception('JSON文件格式错误');
+                if(empty($JSON))error('JSON文件格式错误', 422, 'exam.import_json_invalid');
                 ExamService::importSectionWithPoint($JSON,$subjectId);
                 return ['msg' => '导入成功'];
             }
-            else error(['error' => $result['error']]);
+            else error(['error' => $result['error'] ?? '上传失败', 'errcode' => 'attach.upload_failed']);
+        }catch (\PHPEMS\Lib\Rules\ApiException $e){
+            throw $e;
         }catch (Exception $e){
             error(['error' => $e->getMessage()]);
         }
@@ -103,11 +107,9 @@ class Section extends Controller implements ControllerInterface
             'sectionsubjectid' => $this->request->sectionsubjectid??null
         ];
 
-        // TODO: 实现添加逻辑
         // 示例：
         $model = \PHPEMS\App\Exam\Service\Model\Section::fillWithInit($data);
-        $result = $model->toValidate();
-        if($result !== true)return $result;
+        $model->toValidate();
         if(!$model->save()) error(['error' => '添加失败']);
         return ['msg' => '添加成功'];
     }
@@ -117,7 +119,6 @@ class Section extends Controller implements ControllerInterface
      */
     public function modify():array
     {
-        // TODO: 实现修改逻辑
         // 示例：
         $sectionId = $this->request->sectionid;
         $model = \PHPEMS\App\Exam\Service\Model\Section::find($sectionId);
@@ -166,7 +167,6 @@ class Section extends Controller implements ControllerInterface
      */
     public function Data(): array
     {
-        // TODO: 实现数据查询逻辑
         // 示例：
         $query = \PHPEMS\App\Exam\Service\Model\Section::getQuery()->orderBy('sectionid', 'DESC');
         $page = $this->request->page ?? 1;

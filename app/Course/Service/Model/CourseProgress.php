@@ -4,6 +4,16 @@ namespace PHPEMS\App\Course\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * CourseProgress 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $cpid
+ * @property string|null $cppassport
+ * @property int|null $cpcsid
+ * @property int|null $cpstatus
+ */
 class CourseProgress extends Model
 {
     protected static $dbName = 'mysql.default'; // 连接名

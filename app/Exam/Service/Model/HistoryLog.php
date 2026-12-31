@@ -8,6 +8,18 @@ use PHPEMS\Lib\Rules\Model;
  * ExamhistoryLog 模型
  * 表名: x2_examhistory_log
  */
+/**
+ * HistoryLog 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $ehlid
+ * @property int|null $ehlehid
+ * @property string|null $ehlusername
+ * @property int|null $ehltype
+ * @property string|null $ehlinfo
+ * @property int|null $ehltime
+ */
 class HistoryLog extends Model
 {
     protected static $dbName = 'mysql.default';

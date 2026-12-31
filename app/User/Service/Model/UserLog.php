@@ -8,6 +8,17 @@ use PHPEMS\Lib\Rules\Model;
  * UserLog 模型
  * 表名: x2_user_log
  */
+/**
+ * UserLog 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $ulid
+ * @property int|null $uluserid
+ * @property string|null $ulip
+ * @property string|null $ulclient
+ * @property int|null $ultime
+ */
 class UserLog extends Model
 {
     protected static $dbName = 'mysql.default';

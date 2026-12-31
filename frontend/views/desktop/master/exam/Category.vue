@@ -1,235 +1,215 @@
 <template>
-	<lay-card class="pagecontent">
-		<lay-table :columns="columns" :data-source="dataSource" v-model:selectedKeys="selectedKeys" even>
-			<template #name="{ row }">
-				<lay-input v-model="row.catlite" @change="modifySequence(row)"/>
-			</template>
-			<template #catthumb="{ row }">
-				<lay-avatar :src="row.catthumb?row.catthumb:'@/assets/images/upload.png'" size="lg"></lay-avatar>
-			</template>
-			<template #toolbar>
-				<span v-if="parentid === 0">一级分类</span>
-				<span v-else>
-					<lay-button border-style="none" size="xs" @click="parentCate(currentcat.catparent)"><lay-icon type="layui-icon-return"></lay-icon></lay-button> {{ currentcat.catname }}
-				</span>
-				<lay-button type="primary" size="sm" @click="showAdd()" style="float:right;">添加分类</lay-button>
-			</template>
-			<template #footer>
-				<lay-row>
-					<lay-page v-model="page.current" :layout="layout" v-model:limit="page.limit" :total="page.total"  @change="changePage" style="float:right;"></lay-page>
-				</lay-row>
-			</template>
-			<template v-slot:operator="{ row }">
-				<lay-button size="xs" type="primary" @click="parentCate(row.catid)">子分类</lay-button>
-				<lay-button size="xs" type="primary" @click="showModify(row)">编辑</lay-button>
-				<lay-button size="xs" type="danger" @click="deleteData(row.catid)">删除</lay-button>
-			</template>
-		</lay-table>
-	</lay-card>
-	<lay-layer v-model="showAddPage" :area="['800px']" :btn="showAddPageBtn" title="添加分类">
-		<div style="padding: 20px 50px 20px 20px;">
-			<lay-form :model="model" :pane="false" size="md" :labelWidth="100" class="form" ref="addPageFrom">
-				<lay-form-item label="分类名称" prop="catname" required>
-					<lay-input v-model="model.catname" placeholder="请填写分类名称"></lay-input>
-				</lay-form-item>
-				<lay-form-item label="上级分类" prop="catparent">
-					<lay-tree-select v-model="model.catparent" :data="laycats" allow-clear placeholder="选择上级分类"></lay-tree-select>
-				</lay-form-item>
-				<lay-form-item label="缩略图" prop="catthumb">
-					<myThumb v-model:src="model.catthumb" style="width:160px;height:120px;"></myThumb>
-				</lay-form-item>
-				<lay-form-item label="分类排序" prop="catlite" required>
-					<lay-input v-model="model.catlite" placeholder="请填写分类排序"></lay-input>
-				</lay-form-item>
-                <lay-form-item label="分类简介" prop="catdes">
-                    <lay-textarea v-model="model.catdes" placeholder="请输入分类简介"></lay-textarea>
-                </lay-form-item>
-			</lay-form>
+	<el-card shadow="never" class="pagecontent">
+		<div class="tableTitle">
+			<span v-if="parentid === 0">一级分类</span>
+			<span v-else class="backTitle">
+				<el-button link @click="parentCate(currentcat.catparent)">
+					<el-icon><ArrowLeft /></el-icon>
+				</el-button>
+				{{ currentcat.catname }}
+			</span>
+			<el-button type="primary" size="small" @click="showAdd" style="float:right">添加分类</el-button>
 		</div>
-	</lay-layer>
-	<lay-layer v-model="showModifyPage" :area="['800px']" :btn="showModifyPageBtn" title="编辑分类">
-		<div style="padding: 20px 50px 20px 20px;">
-			<lay-form :model="modify" :pane="false" size="md" :labelWidth="100" class="form" ref="modifyPageFrom">
-				<lay-form-item label="分类名称" prop="catname" required>
-					<lay-input v-model="modify.catname" placeholder="请填写分类名称"></lay-input>
-				</lay-form-item>
-				<lay-form-item label="上级分类" prop="catparent" required>
-					<lay-tree-select v-model="modify.catparent" :data="laycats" placeholder="选择上级分类"></lay-tree-select>
-				</lay-form-item>
-				<lay-form-item label="缩略图" prop="catthumb">
-					<myThumb v-model:src="modify.catthumb" style="width:160px;height:120px;"></myThumb>
-				</lay-form-item>
-				<lay-form-item label="分类排序" prop="catlite" required>
-					<lay-input v-model="modify.catlite" placeholder="请填写分类排序"></lay-input>
-				</lay-form-item>
-                <lay-form-item label="分类简介" prop="catdes">
-                    <lay-textarea v-model="modify.catdes" placeholder="请输入分类简介"></lay-textarea>
-                </lay-form-item>
-			</lay-form>
+		<el-table :data="dataSource" row-key="catid" class="w-full">
+			<el-table-column label="排序" width="90">
+				<template #default="{ row }">
+					<el-input v-model="row.catlite" size="small" @change="modifySequence(row)" />
+				</template>
+			</el-table-column>
+			<el-table-column prop="catid" label="ID" width="70" />
+			<el-table-column label="缩略图" width="76">
+				<template #default="{ row }">
+					<el-image v-if="row.catthumb" :src="row.catthumb" fit="cover" class="listThumb" />
+					<div v-else class="listThumb empty"><el-icon><Picture /></el-icon></div>
+				</template>
+			</el-table-column>
+			<el-table-column prop="catname" label="分类名称" min-width="200" show-overflow-tooltip />
+			<el-table-column label="操作" width="200" fixed="right">
+				<template #default="{ row }">
+					<el-button type="primary" link @click="parentCate(row.catid)">子分类</el-button>
+					<el-button type="primary" link @click="showModify(row)">编辑</el-button>
+					<el-button type="danger" link @click="deleteData(row.catid)">删除</el-button>
+				</template>
+			</el-table-column>
+		</el-table>
+		<div class="tablefooter">
+			<el-pagination background layout="total, sizes, prev, pager, next, jumper" :total="page.total"
+				v-model:current-page="page.current" v-model:page-size="page.limit"
+				:page-sizes="[20, 50, 100]" @current-change="getData" @size-change="getData" />
 		</div>
-	</lay-layer>
+	</el-card>
+
+	<el-dialog v-model="showAddPage" title="添加分类" width="800px">
+		<el-form :model="model" :rules="rules" label-width="100px" ref="addPageFrom">
+			<el-form-item label="分类名称" prop="catname">
+				<el-input v-model="model.catname" placeholder="请填写分类名称" />
+			</el-form-item>
+			<el-form-item label="上级分类" prop="catparent">
+				<el-tree-select v-model="model.catparent" :data="cats" :props="treeProps" node-key="id" check-strictly
+					clearable placeholder="选择上级分类" class="w-full" />
+			</el-form-item>
+			<el-form-item label="缩略图" prop="catthumb">
+				<myThumb v-model:src="model.catthumb" style="width:160px;height:120px;" />
+			</el-form-item>
+			<el-form-item label="分类排序" prop="catlite">
+				<el-input v-model="model.catlite" placeholder="请填写分类排序" />
+			</el-form-item>
+			<el-form-item label="分类简介" prop="catdes">
+				<el-input v-model="model.catdes" type="textarea" :rows="4" placeholder="请输入分类简介" />
+			</el-form-item>
+		</el-form>
+		<template #footer>
+			<el-button @click="showAddPage = false">取消</el-button>
+			<el-button type="primary" @click="submitAdd">确认</el-button>
+		</template>
+	</el-dialog>
+
+	<el-dialog v-model="showModifyPage" title="编辑分类" width="800px">
+		<el-form :model="modify" :rules="rules" label-width="100px" ref="modifyPageFrom">
+			<el-form-item label="分类名称" prop="catname">
+				<el-input v-model="modify.catname" placeholder="请填写分类名称" />
+			</el-form-item>
+			<el-form-item label="上级分类" prop="catparent">
+				<el-tree-select v-model="modify.catparent" :data="cats" :props="treeProps" node-key="id" check-strictly
+					placeholder="选择上级分类" class="w-full" />
+			</el-form-item>
+			<el-form-item label="缩略图" prop="catthumb">
+				<myThumb v-model:src="modify.catthumb" style="width:160px;height:120px;" />
+			</el-form-item>
+			<el-form-item label="分类排序" prop="catlite">
+				<el-input v-model="modify.catlite" placeholder="请填写分类排序" />
+			</el-form-item>
+			<el-form-item label="分类简介" prop="catdes">
+				<el-input v-model="modify.catdes" type="textarea" :rows="4" placeholder="请输入分类简介" />
+			</el-form-item>
+		</el-form>
+		<template #footer>
+			<el-button @click="showModifyPage = false">取消</el-button>
+			<el-button type="primary" @click="submitModify">确认</el-button>
+		</template>
+	</el-dialog>
 </template>
-<style scoped></style>
+<style scoped>
+.backTitle {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+.listThumb {
+	width: 40px;
+	height: 40px;
+	border-radius: 3px;
+}
+.listThumb.empty {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--el-fill-color-lighter);
+	color: var(--el-text-color-placeholder);
+	font-size: 18px;
+}
+</style>
 <script>
 import examApi from '@/framework/api/admin/exam.js';
-import {layer} from '@layui/layui-vue';
-import {ref} from 'vue';
 import myThumb from '@/views/components/desktop/Thumb.vue';
 import baseMixin from "@/framework/mixins/baseMixin.js";
+import { TREE_PROPS } from '@/framework/utils/dataProps';
 export default {
-    mixins:[baseMixin],
+	mixins: [baseMixin],
+	components: {
+		myThumb: myThumb,
+	},
 	data() {
 		return {
-			columns:[{
-				title:'排序',
-				customSlot: "name",
-				key:'catlite',
-				width:'80px'
-			},{
-				title:'ID',
-				key:'catid',
-				width:'20px'
-			},{
-				title:'缩略图',
-				key:'catthumb',
-				customSlot:'catthumb',
-				width:'60px'
-			},{
-				title:'分类名称',
-				key:'catname'
-			},{
-				title:'操作',
-				customSlot:"operator",
-				key:"operator",
-				width:"155"
-			}],
-			dataSource:[],
-			sequence:[],
-			currentcat:{},
-			selectedKeys:[],
-			parentid:0,
-			layout:['count', 'prev', 'page', 'next', 'limits',  'refresh', 'skip'],
-			page:{
-				limit:20,
-				current:1,
-				total:0
+			dataSource: [],
+			currentcat: {},
+			parentid: 0,
+			page: {
+				limit: 20,
+				current: 1,
+				total: 0
 			},
-			model:{},
-			modify:{},
-			laycats:[],
-			showAddPage:false,
-			showModifyPage:false,
-			showAddPageBtn:[
-				{
-					text: "确认",
-					callback: () => {
-						this.$refs['addPageFrom'].validate().then((res) => {
-							this.showAddPage = false;
-							this.addCategory();
-						}).catch( res => {
-							console.log(res);
-						});
-					}
-				},
-				{
-					text: "取消",
-					callback: () => {
-						this.showAddPage = false;
-					}
-				}
-			],
-			showModifyPageBtn:[
-				{
-					text: "确认",
-					callback: () => {
-						this.$refs['modifyPageFrom'].validate().then((res) => {
-							this.showModifyPage = false;
-							this.modifyCategory();
-						}).catch( res => {
-							console.log(res);
-						});
-					}
-				},
-				{
-					text: "取消",
-					callback: () => {
-						this.showModifyPage = false;
-					}
-				}
-			],
-			replaceFields:{
-				id:'value',
-				title:'label'
+			model: {},
+			modify: {},
+			cats: [],
+			showAddPage: false,
+			showModifyPage: false,
+			treeProps: TREE_PROPS,
+			rules: {
+				catname: [{ required: true, message: '请填写分类名称', trigger: 'blur' }],
+				catlite: [{ required: true, message: '请填写分类排序', trigger: 'blur' }]
 			}
 		}
-	},
-	components:{
-		myThumb:myThumb,
 	},
 	async mounted() {
 		await this.getData();
 	},
-	methods:{
-		getData:async function(){
+	methods: {
+		getData: async function () {
 			await this.execute(
-                async () => {
-                    const data = await examApi.getCategoryList({
-                        parentid:this.parentid,
-                        limit:this.page.limit,
-                        page:this.page.current
-                    });
-                    this.page.page = data.page;
-                    this.page.total = data.total;
-                    this.page.limit = data.limit;
-                    this.dataSource = data.data;
-                },null,null
+				async () => {
+					const data = await examApi.getCategoryList({
+						parentid: this.parentid,
+						limit: this.page.limit,
+						page: this.page.current
+					});
+					this.page.current = data.page;
+					this.page.total = data.total;
+					this.page.limit = data.limit;
+					this.dataSource = data.data;
+				}, null, null
 			);
 		},
-		changePage:function(current,limit){
-			this.page.current = current
-			this.page.limit = limit
-			this.getData();
+		parentCate: async function (catid) {
+			this.parentid = catid;
+			this.currentcat = catid ? (await examApi.getCategory(catid)) : {};
+			this.page.current = 1;
+			await this.getData();
 		},
-		parentCate:function(catid){
-			this.base(
-                async () => {
-                    this.parentid = catid;
-                    this.currentcat = await examApi.getCategory(catid);
-                },null,null
-			);
-		},
-		showAdd:async function(){
-			this.laycats = await examApi.getCategroyTree();
+		showAdd: async function () {
+			this.model = {};
+			this.cats = await examApi.getCategroyTree();
 			this.showAddPage = true;
 		},
-		addCategory:function(){
-			this.base( async () => {
-				await examApi.addCategory(this.model);
-				this.model = {};
+		submitAdd: function () {
+			this.$refs.addPageFrom.validate(async (valid) => {
+				if (!valid) return;
+				this.showAddPage = false;
+				await this.base(async () => {
+					await examApi.addCategory(this.model);
+					this.model = {};
+				});
+				await this.getData();
 			});
 		},
-		showModify:async function(row){
-			this.modify = {...row};
-			this.laycats = await examApi.getCategroyTree();
-			this.showModifyPage = true
+		showModify: async function (row) {
+			this.modify = { ...row };
+			this.cats = await examApi.getCategroyTree();
+			this.showModifyPage = true;
 		},
-		modifyCategory:function(){
-			this.base( async () => {
-				await examApi.modifyCategory(this.modify);
+		submitModify: function () {
+			this.$refs.modifyPageFrom.validate(async (valid) => {
+				if (!valid) return;
+				this.showModifyPage = false;
+				await this.base(async () => {
+					await examApi.modifyCategory(this.modify);
+				});
+				await this.getData();
 			});
 		},
-		modifySequence:function(row){
-			this.base( async () => {
+		modifySequence: function (row) {
+			this.base(async () => {
 				await examApi.modifyCategory({
-					catid:row.catid,
-					catlite:row.catlite
+					catid: row.catid,
+					catlite: row.catlite
 				});
 			});
 		},
-		deleteData:function(id){
+		deleteData: function (id) {
 			this.confirmDelete(async () => {
-				await examApi.delCategory(id?[id]:this.selectedKeys);
-			},this.getData)
+				await examApi.delCategory([id]);
+				await this.getData();
+			});
 		}
 	}
 }

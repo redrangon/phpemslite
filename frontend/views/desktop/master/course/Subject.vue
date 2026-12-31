@@ -1,285 +1,273 @@
 <template>
-	<lay-card>
-		<lay-space size="lg">
-			<lay-space></lay-space>
-			<lay-space>
-				<span style='width:70px'> 关键字：</span>
-				<lay-input v-model="search.keyword" allow-clear style="width: 180px;"></lay-input>
-			</lay-space>
-			<lay-space>
-				<span style='width:70px'> 分类：</span>
-				<lay-tree-select v-model="search.cscatid" :data="laycats" placeholder="选择分类" allow-clear></lay-tree-select>
-			</lay-space>
-			<lay-space>
-				<lay-button type="primary" @click="getData">搜索</lay-button>
-			</lay-space>
-		</lay-space>
-	</lay-card>
-	<lay-card class="pagecontent">
-		<lay-table ref="tableRef" :default-toolbar="false" :columns="columns" v-model:selectedKeys="selectedKeys" :data-source="dataSource" id="csid">
-			<template #toolbar>
-				<lay-button type="primary" size="sm" @click="showAddPage = true">添加课程</lay-button>
-			</template>
-			<template #cssequence="{ row }">
-				<lay-input v-model="row.cssequence" @change="modifySequence(row)"/>
-			</template>
-			<template #csthumb="{ row }">
-				<lay-avatar :src="row.csthumb?row.csthumb:'/src/assets/images/noimages.png'" size="lg"></lay-avatar>
-			</template>
-			<template #footer>
-				<lay-row>
-					<lay-col md="12">
-						<lay-button type="danger" size="sm" @click="delSubject()" :disabled="selectedKeys.length < 1">删除选中数据</lay-button>
-					</lay-col>
-					<lay-col md="12">
-						<lay-page v-model="page.current" :layout="layout" v-model:limit="page.limit" :total="page.total" @change="changePage" style="float:right;"></lay-page>
-					</lay-col>
-				</lay-row>
-			</template>
-			<template v-slot:operator="{ row }">
-				<lay-button size="xs" type="normal" @click="showPrice(row.csid)">价格</lay-button>
-                <lay-button size="xs" type="normal" @click="showMember(row.csid)">人员</lay-button>
-                <lay-button size="xs" type="normal" @click="showVideos(row.csid)">课件</lay-button>
-				<lay-button size="xs" type="primary" @click="showModify(row)">编辑</lay-button>
-				<lay-button size="xs" type="danger" @click="delSubject(row.csid)">删除</lay-button>
-			</template>
-		</lay-table>
-	</lay-card>
-	<lay-layer v-model="showAddPage" :area="['960px','90%']" :btn="showAddPageBtn" title="添加课程">
-		<div style="padding: 20px 50px 20px 20px;">
-			<lay-form :model="model" :pane="false" size="md" :labelWidth="100" class="form" ref="addPageFrom">
-				<lay-form-item label="课程标题" prop="cstitle" required>
-					<lay-input v-model="model.cstitle" placeholder="请填写课程标题"></lay-input>
-				</lay-form-item>
-				<lay-form-item label="缩略图" prop="csthumb">
-					<myThumb v-model:src="model.csthumb" style="width:160px;height:120px;"></myThumb>
-				</lay-form-item>
-				<lay-form-item label="课程分类" prop="cscatid" required>
-					<lay-tree-select v-model="model.cscatid" :data="laycats" placeholder="选择分类"></lay-tree-select>
-				</lay-form-item>
-				<lay-form-item label="控制进度" prop="csprogress">
-					<lay-radio v-model="model.csprogress" name="csprogress" :value="0" label="禁止"></lay-radio>
-					<lay-radio v-model="model.csprogress" name="csprogress" :value="1" label="允许"></lay-radio>
-				</lay-form-item>
-                <lay-form-item label="人脸对比时间" prop="csfacetime">
-                    <lay-radio v-model="model.csfacetime" :value="0" label="不验证" name="csfacetime"></lay-radio>
-                    <lay-radio v-model="model.csfacetime" :value="10" label="10分钟" name="csfacetime"></lay-radio>
-                    <lay-radio v-model="model.csfacetime" :value="20" label="20分钟" name="csfacetime"></lay-radio>
-                    <lay-radio v-model="model.csfacetime" :value="30" label="30分钟" name="csfacetime"></lay-radio>
-                    <lay-radio v-model="model.csfacetime" :value="40" label="40分钟" name="csfacetime"></lay-radio>
-                    <lay-radio v-model="model.csfacetime" :value="50" label="50分钟" name="csfacetime"></lay-radio>
-                    <lay-radio v-model="model.csfacetime" :value="60" label="60分钟" name="csfacetime"></lay-radio>
-                </lay-form-item>
-                <lay-form-item label="课程简介" prop="csdescribe">
-                    <lay-textarea placeholder="请输入课程简介" v-model="model.csdescribe"></lay-textarea>
-                </lay-form-item>
-				<lay-form-item label="课程详情" prop="cstext">
-					<myEditor v-model:content="model.cstext"></myEditor>
-				</lay-form-item>
-			</lay-form>
+	<el-card shadow="never" class="pagecontent">
+		<el-form :inline="true" class="searchbar" @submit.prevent>
+			<div class="searchFields">
+				<el-form-item label="关键字">
+					<el-input v-model="search.keyword" clearable placeholder="课程标题" class="w180" />
+				</el-form-item>
+				<el-form-item v-if="!isTeach" label="分类">
+					<el-tree-select v-model="search.cscatid" :data="cats" :props="treeProps" check-strictly clearable
+						placeholder="选择分类" class="w200" />
+				</el-form-item>
+			</div>
+			<div class="searchActions">
+				<el-button type="primary" @click="getData">搜索</el-button>
+			</div>
+		</el-form>
+	</el-card>
+	<el-card shadow="never" class="pagecontent">
+		<div class="tableToolbar">
+			<el-button v-if="!isTeach" type="primary" @click="showAdd">添加课程</el-button>
+			<ColumnSetting :columns="columnDefs" :model-value="visibleCols"
+				@update:model-value="setVisible" @reset="resetColumns" />
 		</div>
-	</lay-layer>
-	<lay-layer v-model="showModifyPage" :area="['960px','90%']" :btn="showModifyPageBtn" title="编辑课程">
-		<div style="padding: 20px 50px 20px 20px;">
-			<lay-form :model="modify" :pane="false" size="md" :labelWidth="100" class="form" ref="modifyPageFrom">
-				<lay-form-item label="课程标题" prop="cstitle" required>
-					<lay-input v-model="modify.cstitle" placeholder="请填写课程标题"></lay-input>
-				</lay-form-item>
-				<lay-form-item label="缩略图" prop="csthumb">
-					<myThumb v-model:src="modify.csthumb" style="width:160px;height:120px;"></myThumb>
-				</lay-form-item>
-				<lay-form-item label="课程分类" prop="cscatid" required>
-					<lay-tree-select v-model="modify.cscatid" :data="laycats" placeholder="选择分类"></lay-tree-select>
-				</lay-form-item>
-				<lay-form-item label="控制进度" prop="csprogress">
-					<lay-radio v-model="modify.csprogress" name="csprogress" :value="0" label="禁止"></lay-radio>
-					<lay-radio v-model="modify.csprogress" name="csprogress" :value="1" label="允许"></lay-radio>
-				</lay-form-item>
-                <lay-form-item label="人脸对比时间" prop="csfacetime">
-                    <lay-radio v-model="modify.csfacetime" :value="0" label="不验证" name="csfacetime"></lay-radio>
-                    <lay-radio v-model="modify.csfacetime" :value="10" label="10分钟" name="csfacetime"></lay-radio>
-                    <lay-radio v-model="modify.csfacetime" :value="20" label="20分钟" name="csfacetime"></lay-radio>
-                    <lay-radio v-model="modify.csfacetime" :value="30" label="30分钟" name="csfacetime"></lay-radio>
-                    <lay-radio v-model="modify.csfacetime" :value="40" label="40分钟" name="csfacetime"></lay-radio>
-                    <lay-radio v-model="modify.csfacetime" :value="50" label="50分钟" name="csfacetime"></lay-radio>
-                    <lay-radio v-model="modify.csfacetime" :value="60" label="60分钟" name="csfacetime"></lay-radio>
-                </lay-form-item>
-                <lay-form-item label="课程简介" prop="csdescribe">
-                    <lay-textarea placeholder="请输入课程简介" v-model="modify.csdescribe"></lay-textarea>
-                </lay-form-item>
-                <lay-form-item label="课程详情" prop="cstext">
-                    <myEditor v-model:content="modify.cstext"></myEditor>
-                </lay-form-item>
-			</lay-form>
+		<el-table :data="dataSource" row-key="csid" stripe @selection-change="selectedKeys = $event.map(i => i.csid)">
+			<el-table-column v-if="!isTeach" type="selection" width="50" fixed="left" />
+			<el-table-column v-if="!isTeach && colVisible('col1')" label="排序" width="70">
+				<template #default="{ row }">
+					<el-input v-model="row.cssequence" size="small" @change="modifySequence(row)" />
+				</template>
+			</el-table-column>
+			<el-table-column v-if="colVisible('csid')" prop="csid" label="ID" width="60" />
+			<el-table-column v-if="colVisible('col3')" label="缩略图" width="76">
+				<template #default="{ row }">
+					<el-avatar :src="row.csthumb" :size="40" shape="square">
+						<el-icon><Picture /></el-icon>
+					</el-avatar>
+				</template>
+			</el-table-column>
+			<el-table-column v-if="colVisible('cstitle')" prop="cstitle" label="课程名称" min-width="180" show-overflow-tooltip />
+			<el-table-column v-if="colVisible('catname')" prop="catname" label="课程分类" width="130" />
+			<el-table-column v-if="colVisible('cstime')" prop="cstime" label="发布时间" width="160" />
+			<el-table-column v-if="colVisible('csnumber')" prop="csnumber" label="开通人数" width="90" />
+			<el-table-column v-if="!isTeach" label="授课教师" width="90">
+				<template #default="{ row }">{{ row.teachercount || 0 }} 人</template>
+			</el-table-column>
+			<el-table-column label="操作" :width="isTeach ? 120 : 270" fixed="right">
+				<template #default="{ row }">
+					<el-button v-if="!isTeach" link type="primary" @click="showPrice(row.csid)">价格</el-button>
+					<el-button link type="primary" @click="showMember(row.csid)">人员</el-button>
+					<el-button link type="primary" @click="showVideos(row.csid)">课件</el-button>
+					<el-button v-if="!isTeach" link type="primary" @click="openTeachers(row)">教师授权</el-button>
+					<el-dropdown v-if="!isTeach" trigger="click" @command="cmd => handleMore(cmd, row)">
+						<el-button link class="moreBtn">更多<el-icon><ArrowDown /></el-icon></el-button>
+						<template #dropdown>
+							<el-dropdown-menu>
+								<el-dropdown-item command="modify">编辑</el-dropdown-item>
+								<el-dropdown-item command="delete" divided>删除</el-dropdown-item>
+							</el-dropdown-menu>
+						</template>
+					</el-dropdown>
+				</template>
+			</el-table-column>
+		</el-table>
+		<div class="tablefooter">
+			<el-button v-if="!isTeach" type="danger" :disabled="selectedKeys.length < 1" @click="delSubject()">删除选中数据</el-button>
+			<el-pagination v-model:current-page="page.current" v-model:page-size="page.limit" :total="page.total"
+				:page-sizes="[10, 20, 50]" layout="total, sizes, prev, pager, next, jumper"
+				@current-change="getData" @size-change="changeSize" />
 		</div>
-	</lay-layer>
+	</el-card>
+
+	<el-dialog v-model="showAddPage" title="添加课程" width="960px" top="5vh" destroy-on-close>
+		<el-form ref="addPageFrom" :model="model" :rules="rules" label-width="110px">
+			<el-form-item label="课程标题" prop="cstitle">
+				<el-input v-model="model.cstitle" placeholder="请填写课程标题" />
+			</el-form-item>
+			<el-form-item label="缩略图" prop="csthumb">
+				<myThumb v-model:src="model.csthumb" style="width:160px;height:120px" />
+			</el-form-item>
+			<el-form-item label="课程分类" prop="cscatid">
+				<el-tree-select v-model="model.cscatid" :data="cats" :props="treeProps" check-strictly
+					placeholder="选择分类" class="w-full" />
+			</el-form-item>
+			<el-form-item label="控制进度" prop="csprogress">
+				<el-radio-group v-model="model.csprogress">
+					<el-radio :value="0">禁止</el-radio>
+					<el-radio :value="1">允许</el-radio>
+				</el-radio-group>
+			</el-form-item>
+			<el-form-item label="人脸对比时间" prop="csfacetime">
+				<el-radio-group v-model="model.csfacetime">
+					<el-radio v-for="m in faceTimes" :key="m" :value="m">{{ m === 0 ? '不验证' : m + '分钟' }}</el-radio>
+				</el-radio-group>
+			</el-form-item>
+			<el-form-item label="课程简介" prop="csdescribe">
+				<el-input v-model="model.csdescribe" type="textarea" :rows="3" placeholder="请输入课程简介" />
+			</el-form-item>
+			<el-form-item label="课程详情" prop="cstext">
+				<myEditor v-model:content="model.cstext" />
+			</el-form-item>
+		</el-form>
+		<template #footer>
+			<el-button @click="showAddPage = false">取消</el-button>
+			<el-button type="primary" @click="submitAdd">确认</el-button>
+		</template>
+	</el-dialog>
+
+	<el-dialog v-model="showModifyPage" title="编辑课程" width="960px" top="5vh" destroy-on-close>
+		<el-form ref="modifyPageFrom" :model="modify" :rules="rules" label-width="110px">
+			<el-form-item label="课程标题" prop="cstitle">
+				<el-input v-model="modify.cstitle" placeholder="请填写课程标题" />
+			</el-form-item>
+			<el-form-item label="缩略图" prop="csthumb">
+				<myThumb v-model:src="modify.csthumb" style="width:160px;height:120px" />
+			</el-form-item>
+			<el-form-item label="课程分类" prop="cscatid">
+				<el-tree-select v-model="modify.cscatid" :data="cats" :props="treeProps" check-strictly
+					placeholder="选择分类" class="w-full" />
+			</el-form-item>
+			<el-form-item label="控制进度" prop="csprogress">
+				<el-radio-group v-model="modify.csprogress">
+					<el-radio :value="0">禁止</el-radio>
+					<el-radio :value="1">允许</el-radio>
+				</el-radio-group>
+			</el-form-item>
+			<el-form-item label="人脸对比时间" prop="csfacetime">
+				<el-radio-group v-model="modify.csfacetime">
+					<el-radio v-for="m in faceTimes" :key="m" :value="m">{{ m === 0 ? '不验证' : m + '分钟' }}</el-radio>
+				</el-radio-group>
+			</el-form-item>
+			<el-form-item label="课程简介" prop="csdescribe">
+				<el-input v-model="modify.csdescribe" type="textarea" :rows="3" placeholder="请输入课程简介" />
+			</el-form-item>
+			<el-form-item label="课程详情" prop="cstext">
+				<myEditor v-model:content="modify.cstext" />
+			</el-form-item>
+		</el-form>
+		<template #footer>
+			<el-button @click="showModifyPage = false">取消</el-button>
+			<el-button type="primary" @click="submitModify">确认</el-button>
+		</template>
+	</el-dialog>
+	<TeacherScopeDialog v-model="teacherDialog" scope="course_subject" :target-id="teacherTarget" :title="授课教师授权" @saved="getData" />
 </template>
-<style scoped></style>
 <script>
 import courseApi from '@/framework/api/admin/course.js';
 import myThumb from '@/views/components/desktop/Thumb.vue';
 import myEditor from '@/views/components/master/Editor.vue';
-import {withConfirm, withLayer} from "@/framework/utils/decorators.js";
+import baseMixin from '@/framework/mixins/baseMixin.js';
+import { withConfirm, withLayer } from "@/framework/utils/decorators.js";
+import ColumnSetting from '@/views/components/master/table/ColumnSetting.vue';
+import tableColumnsMixin from '@/framework/mixins/tableColumnsMixin.js';
+import TeacherScopeDialog from '@/views/components/master/TeacherScopeDialog.vue';
+
 export default {
+	// 列设置：默认显示前 7 个数据列，其余在"列设置"里按需打开
+	tableColumnScope: 'course/Subject',
+	tableColumnDefs: [
+		{ key: 'col1', label: '排序' },
+		{ key: 'csid', label: 'ID' },
+		{ key: 'col3', label: '缩略图' },
+		{ key: 'cstitle', label: '课程名称' },
+		{ key: 'catname', label: '课程分类' },
+		{ key: 'cstime', label: '发布时间' },
+		{ key: 'csnumber', label: '开通人数' }
+	],
+	mixins: [baseMixin, tableColumnsMixin],
+	components: {
+		ColumnSetting, myThumb, myEditor, TeacherScopeDialog },
 	data() {
 		return {
-			columns:[{
-				title:'复选',
-				type: "checkbox",
-				width:'80px',
-				fixed: "left"
-			},{
-				title:'排序',
-				customSlot: "cssequence",
-				key:'cssequence',
-				width:'80px'
-			},{
-				title:'ID',
-				key:'csid',
-				width:'20px'
-			},{
-				title:'缩略图',
-				customSlot: "csthumb",
-				key:'csthumb',
-				width:'60px'
-			},{
-				title:'课程名称',
-				key:'cstitle'
-			},{
-				title:'课程分类',
-				key:'catname',
-				width:'200px'
-			},{
-				title:'发布时间',
-				key:'cstime',
-				width:'200px'
-			},{
-                title:'开通人数',
-                key:'csnumber',
-                width:'80px'
-            },{
-				title:'操作',
-				customSlot:"operator",
-				key:"operator",
-				width:"240px"
-			}],
-			dataSource:[],
-			laycats:[],
-			search:{},
-			selectedKeys:[],
-			layout:['count', 'prev', 'page', 'next', 'limits',  'refresh', 'skip'],
-			page:{ current: 1, limit: 10, total: 0 },
-			model:{},
-			modify:{},
-			showAddPage:false,
-			showModifyPage:false,
-			showAddPageBtn:[
-				{
-					text: "确认",
-					callback: () => {
-						this.$refs['addPageFrom'].validate().then((res) => {
-							this.showAddPage = false;
-							this.addSubject();
-						}).catch( res => {
-							console.log(res);
-						});
-					}
-				},
-				{
-					text: "取消",
-					callback: () => {
-						this.showAddPage = false;
-					}
-				}
-			],
-			showModifyPageBtn:[
-				{
-					text: "确认",
-					callback: () => {
-						this.$refs['modifyPageFrom'].validate().then((res) => {
-							this.showModifyPage = false;
-							this.modifySubject();
-						}).catch( res => {
-							console.log(res);
-						});
-					}
-				},
-				{
-					text: "取消",
-					callback: () => {
-						this.showModifyPage = false;
-					}
-				}
-			]
-		}
+			dataSource: [],
+			cats: [],
+			search: {},
+			selectedKeys: [],
+			page: { current: 1, limit: 10, total: 0 },
+			model: {},
+			modify: {},
+			showAddPage: false,
+			showModifyPage: false,
+			teacherDialog: false,
+			teacherTarget: 0,
+			faceTimes: [0, 10, 20, 30, 40, 50, 60],
+			treeProps: { value: 'id', label: 'title', children: 'children' },
+			rules: {
+				cstitle: [{ required: true, message: '请填写课程标题', trigger: 'blur' }],
+				cscatid: [{ required: true, message: '请选择课程分类', trigger: 'change' }],
+			},
+		};
+	},
+	computed: {
+		isTeach() { return this.$route.path.startsWith('/desktop/teach'); },
 	},
 	async mounted() {
-		this.laycats = await courseApi.getCategroyTree();
+		if (!this.isTeach) this.cats = await courseApi.getCategroyTree();
 		await this.getData();
 	},
-	components:{
-		myThumb:myThumb,
-		myEditor:myEditor
-	},
-	methods:{
-		base:async function(fn){
-			await withLayer(fn,	null,this.getData);
+	methods: {
+		openTeachers(row) {
+			this.teacherTarget = Number(row.csid || 0);
+			this.teacherDialog = true;
 		},
-		getData:async function(){
-			await withLayer(
-					async () => {
-						const data = await courseApi.getSubjectList({
-							search:this.search,
-							limit:this.page.limit,
-							page:this.page.current
-						})
-						this.page.page = data.page;
-						this.page.total = data.total;
-						this.page.limit = data.limit;
-						this.dataSource = data.data;
-					},[null,null]
-			);
-		},
-		addSubject:function(){
-			this.base(async () => {
-				await courseApi.addSubject(this.model);
-			});
-		},
-		modifySubject:function(){
-			this.base(async () => {
-				await courseApi.modifySubject(this.modify);
-			});
-		},
-		modifySequence:function(row){
-			this.base(async () => {
-				await courseApi.modifySubject({
-					csid:row.csid,
-					cssequence:row.cssequence,
+		getData: async function () {
+			await withLayer(async () => {
+				const data = await courseApi.getSubjectList({
+					search: this.search,
+					limit: this.page.limit,
+					page: this.page.current
 				});
+				this.page.current = data.page;
+				this.page.limit = data.limit;
+				this.page.total = data.total;
+				this.dataSource = data.data;
+			}, null);
+		},
+		changeSize: function () {
+			this.page.current = 1;
+			this.getData();
+		},
+		/** 「更多」下拉分发：编辑、删除收进菜单，操作列从 250px 收到 200px */
+		handleMore: function (command, row) {
+			if (command === 'modify') this.showModify(row);
+			else if (command === 'delete') this.delSubject(row.csid);
+		},
+		showAdd: function () {
+			this.model = { csprogress: 0, csfacetime: 0 };
+			this.showAddPage = true;
+		},
+		submitAdd: function () {
+			this.$refs.addPageFrom.validate(async (valid) => {
+				if (!valid) return;
+				this.showAddPage = false;
+				await this.base(async () => {
+					await courseApi.addSubject(this.model);
+				}, '添加成功');
 			});
 		},
-		delSubject:function(id){
+		submitModify: function () {
+			this.$refs.modifyPageFrom.validate(async (valid) => {
+				if (!valid) return;
+				this.showModifyPage = false;
+				await this.base(async () => {
+					await courseApi.modifySubject(this.modify);
+				}, '修改成功');
+			});
+		},
+		modifySequence: function (row) {
+			this.base(async () => {
+				await courseApi.modifySubject({ csid: row.csid, cssequence: row.cssequence });
+			}, '排序已保存');
+		},
+		delSubject: function (id) {
+			const ids = id ? [id] : this.selectedKeys;
+			if (!ids || !ids.length) return;
 			withConfirm('确定要删除吗？', async () => {
-				await courseApi.delSubject(id?[id]:this.selectedKeys);
-			},this.getData)
+				await courseApi.delSubject(ids);
+			}, this.getData);
 		},
-		changePage:function({ current, limit }){
-			this.page.current = current
-			this.page.limit = limit
-			this.getData()
+		showVideos: function (id) {
+			this.$router.push((this.isTeach ? '/desktop/teach/course/course/' : '/desktop/master/course/course/') + id);
 		},
-		showVideos:function(id){
-			this.$router.push('/desktop/master/course/course/'+id);
+		showPrice: function (id) {
+			this.$router.push('/desktop/master/course/price/' + id);
 		},
-		showPrice:function(id){
-			this.$router.push('/desktop/master/course/price/'+id);
+		showMember: function (id) {
+			this.$router.push((this.isTeach ? '/desktop/teach/course/member/' : '/desktop/master/course/member/') + id);
 		},
-        showMember:function(id){
-            this.$router.push('/desktop/master/course/member/'+id);
-        },
-		showModify:function(course){
-			this.modify = course
-			this.showModifyPage = true
+		showModify: function (course) {
+			this.modify = { ...course };
+			this.showModifyPage = true;
 		}
 	}
 }

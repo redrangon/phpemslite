@@ -1,233 +1,198 @@
 <template>
-	<lay-card>
-		<lay-space size="lg">
-			<lay-space></lay-space>
-			<lay-space>
-				<span style='width:70px'> 关键字：</span>
-				<lay-input v-model="search.keyword" allow-clear style="width: 180px;"></lay-input>
-			</lay-space>
-			<lay-space>
-				<span style='width:70px'> 分类：</span>
-				<lay-tree-select v-model="search.contentcatid" :data="laycats" placeholder="选择分类" allow-clear></lay-tree-select>
-			</lay-space>
-			<lay-space>
-				<span style='width:70px'> 状态：</span>
-				<lay-select v-model="search.contentstatus" placeholder="选择状态" style="width: 120px;" allow-clear>
-					<lay-select-option :value="0" label="禁用"></lay-select-option>
-					<lay-select-option :value="1" label="启用"></lay-select-option>
-				</lay-select>
-			</lay-space>
-			<lay-space>
-				<lay-button type="primary" @click="getData">搜索</lay-button>
-			</lay-space>
-		</lay-space>
-	</lay-card>
-	<lay-card class="pagecontent">
-		<lay-table ref="tableRef" :default-toolbar="false" :columns="columns" v-model:selectedKeys="selectedKeys" :data-source="dataSource" id="contentid">
-			<template #toolbar>
-				<lay-button type="primary" size="sm" @click="showAddPage = true">添加内容</lay-button>
-			</template>
-			<template #contentsequence="{ row }">
-				<lay-input v-model="row.contentsequence" @change="modifySequence(row)"/>
-			</template>
-			<template #contentthumb="{ row }">
-				<lay-avatar :src="row.contentthumb?row.contentthumb:'/src/assets/images/noimages.png'" size="lg"></lay-avatar>
-			</template>
-			<template #contentstatus="{ row }">
-				<lay-switch :model-value="!!row.contentstatus" @change="modifyStatus(row, $event)"></lay-switch>
-			</template>
-			<template #footer>
-				<lay-row>
-					<lay-col md="12">
-						<lay-button type="danger" size="sm" @click="delContent()" :disabled="selectedKeys.length < 1">删除选中数据</lay-button>
-					</lay-col>
-					<lay-col md="12">
-						<lay-page v-model="page.current" :layout="layout" v-model:limit="page.limit" :total="page.total" @change="changePage" style="float:right;"></lay-page>
-					</lay-col>
-				</lay-row>
-			</template>
-			<template v-slot:operator="{ row }">
-				<lay-button size="xs" type="primary" @click="showModify(row)">编辑</lay-button>
-				<lay-button size="xs" type="danger" @click="delContent(row.contentid)">删除</lay-button>
-			</template>
-		</lay-table>
-	</lay-card>
-	<lay-layer v-model="showAddPage" :area="['1060px','80%']" :btn="showAddPageBtn" title="添加内容">
-		<div style="padding: 20px 50px 20px 20px;">
-			<lay-form :model="model" :pane="false" size="md" :labelWidth="100" class="form" ref="addPageFrom">
-				<lay-form-item label="内容标题" prop="contenttitle" required>
-					<lay-input v-model="model.contenttitle" placeholder="请填写内容标题"></lay-input>
-				</lay-form-item>
-				<lay-form-item label="缩略图" prop="contentthumb">
-					<myThumb v-model:src="model.contentthumb" style="width:160px;height:120px;"></myThumb>
-				</lay-form-item>
-				<lay-form-item label="内容分类" prop="contentcatid" required>
-					<lay-tree-select v-model="model.contentcatid" :data="laycats" placeholder="选择分类"></lay-tree-select>
-				</lay-form-item>
-				<lay-form-item label="标签" prop="contenttags">
-					<lay-input v-model="model.contenttags" placeholder="请填写标签"></lay-input>
-				</lay-form-item>
-				<lay-form-item label="关键字" prop="contentkeywords">
-					<lay-input v-model="model.contentkeywords" placeholder="请填写关键字"></lay-input>
-				</lay-form-item>
-				<lay-form-item label="外部链接" prop="contentlink">
-					<lay-input v-model="model.contentlink" placeholder="请填写外部链接"></lay-input>
-				</lay-form-item>
-				<lay-form-item label="排序" prop="contentsequence">
-					<lay-input-number v-model="model.contentsequence" placeholder="请填写排序值"></lay-input-number>
-				</lay-form-item>
-				<lay-form-item label="状态" prop="contentstatus">
-					<lay-radio v-model="model.contentstatus" name="contentstatus" :value="0" label="禁用"></lay-radio>
-					<lay-radio v-model="model.contentstatus" name="contentstatus" :value="1" label="启用"></lay-radio>
-				</lay-form-item>
-				<lay-form-item label="内容摘要" prop="contentdescribe">
-					<lay-textarea placeholder="请输入内容摘要" v-model="model.contentdescribe"></lay-textarea>
-				</lay-form-item>
-				<lay-form-item label="内容详情" prop="contenttext">
-					<myEditor v-model:content="model.contenttext"></myEditor>
-				</lay-form-item>
-			</lay-form>
+	<el-card shadow="never" class="pagecontent">
+		<el-form inline class="searchbar" @submit.prevent>
+			<div class="searchFields">
+				<el-form-item label="关键字">
+					<el-input v-model="search.keyword" clearable class="w180" @keyup.enter="getData" />
+				</el-form-item>
+				<el-form-item label="分类">
+					<el-tree-select v-model="search.contentcatid" :data="laycats" :props="treeProps" node-key="id"
+						check-strictly :render-after-expand="false" clearable placeholder="选择分类" class="w200" />
+				</el-form-item>
+				<el-form-item label="状态">
+					<el-select v-model="search.contentstatus" placeholder="选择状态" clearable class="w120">
+						<el-option :value="0" label="禁用" />
+						<el-option :value="1" label="启用" />
+					</el-select>
+				</el-form-item>
+			</div>
+			<div class="searchActions">
+				<el-button type="primary" @click="getData">搜索</el-button>
+			</div>
+		</el-form>
+	</el-card>
+	<el-card shadow="never" class="pagecontent">
+		<div class="tableToolbar">
+			<el-button type="primary" @click="openAdd">添加内容</el-button>
+			<ColumnSetting :columns="columnDefs" :model-value="visibleCols"
+				@update:model-value="setVisible" @reset="resetColumns" />
 		</div>
-	</lay-layer>
-	<lay-layer v-model="showModifyPage" :area="['1060px','80%']" :btn="showModifyPageBtn" title="编辑内容">
-		<div style="padding: 20px 50px 20px 20px;">
-			<lay-form :model="modify" :pane="false" size="md" :labelWidth="100" class="form" ref="modifyPageFrom">
-				<lay-form-item label="内容标题" prop="contenttitle" required>
-					<lay-input v-model="modify.contenttitle" placeholder="请填写内容标题"></lay-input>
-				</lay-form-item>
-				<lay-form-item label="缩略图" prop="contentthumb">
-					<myThumb v-model:src="modify.contentthumb" style="width:160px;height:120px;"></myThumb>
-				</lay-form-item>
-				<lay-form-item label="内容分类" prop="contentcatid" required>
-					<lay-tree-select v-model="modify.contentcatid" :data="laycats" placeholder="选择分类"></lay-tree-select>
-				</lay-form-item>
-				<lay-form-item label="标签" prop="contenttags">
-					<lay-input v-model="modify.contenttags" placeholder="请填写标签"></lay-input>
-				</lay-form-item>
-				<lay-form-item label="关键字" prop="contentkeywords">
-					<lay-input v-model="modify.contentkeywords" placeholder="请填写关键字"></lay-input>
-				</lay-form-item>
-				<lay-form-item label="外部链接" prop="contentlink">
-					<lay-input v-model="modify.contentlink" placeholder="请填写外部链接"></lay-input>
-				</lay-form-item>
-				<lay-form-item label="排序" prop="contentsequence">
-					<lay-input-number v-model="modify.contentsequence" placeholder="请填写排序值"></lay-input-number>
-				</lay-form-item>
-				<lay-form-item label="状态" prop="contentstatus">
-					<lay-radio v-model="modify.contentstatus" name="contentstatus" :value="0" label="禁用"></lay-radio>
-					<lay-radio v-model="modify.contentstatus" name="contentstatus" :value="1" label="启用"></lay-radio>
-				</lay-form-item>
-				<lay-form-item label="内容摘要" prop="contentdescribe">
-					<lay-textarea placeholder="请输入内容摘要" v-model="modify.contentdescribe"></lay-textarea>
-				</lay-form-item>
-				<lay-form-item label="内容详情" prop="contenttext">
-					<myEditor v-model:content="modify.contenttext"></myEditor>
-				</lay-form-item>
-			</lay-form>
+		<el-table :data="dataSource" v-loading="loading" border stripe @selection-change="onSelectionChange">
+			<el-table-column type="selection" width="48" />
+			<el-table-column v-if="colVisible('col1')" label="排序" width="90">
+				<template #default="{ row }">
+					<el-input v-model="row.contentsequence" size="small" @change="modifySequence(row)" />
+				</template>
+			</el-table-column>
+			<el-table-column v-if="colVisible('contentid')" prop="contentid" label="ID" width="60" />
+			<el-table-column v-if="colVisible('col3')" label="缩略图" width="80" align="center">
+				<template #default="{ row }">
+					<el-avatar :size="40" :src="row.contentthumb ? row.contentthumb : ''">
+						{{ row.contenttitle?.slice(0, 1) }}
+					</el-avatar>
+				</template>
+			</el-table-column>
+			<el-table-column v-if="colVisible('contenttitle')" prop="contenttitle" label="内容标题" min-width="220" show-overflow-tooltip />
+			<el-table-column v-if="colVisible('catname')" prop="catname" label="内容分类" width="130" show-overflow-tooltip />
+			<el-table-column v-if="colVisible('col6')" label="状态" width="80" align="center">
+				<template #default="{ row }">
+					<el-switch :model-value="!!row.contentstatus" @change="modifyStatus(row, $event)" />
+				</template>
+			</el-table-column>
+			<el-table-column v-if="colVisible('contentinputtime')" prop="contentinputtime" label="发布时间" width="180" />
+			<el-table-column label="操作" width="120" fixed="right">
+				<template #default="{ row }">
+					<el-button size="small" type="primary" link @click="showModify(row)">编辑</el-button>
+					<el-button size="small" type="danger" link @click="delContent(row.contentid)">删除</el-button>
+				</template>
+			</el-table-column>
+		</el-table>
+		<div class="tablefooter">
+			<el-button type="danger" :disabled="selectedKeys.length < 1" @click="delContent()">
+				删除选中数据
+			</el-button>
+			<el-pagination background layout="total, sizes, prev, pager, next, jumper" :total="page.total"
+				:current-page="page.current" :page-size="page.limit" :page-sizes="[10, 20, 50, 100]"
+				@current-change="onPageChange" @size-change="onSizeChange" />
 		</div>
-	</lay-layer>
+	</el-card>
+
+	<el-dialog v-model="showAddPage" title="添加内容" width="1060px" top="5vh" destroy-on-close>
+		<el-form :model="model" :rules="rules" label-width="100px" ref="addPageFrom">
+			<el-form-item label="内容标题" prop="contenttitle">
+				<el-input v-model="model.contenttitle" placeholder="请填写内容标题" />
+			</el-form-item>
+			<el-form-item label="缩略图" prop="contentthumb">
+				<myThumb v-model:src="model.contentthumb" style="width:160px;height:120px;"></myThumb>
+			</el-form-item>
+			<el-form-item label="内容分类" prop="contentcatid">
+				<el-tree-select v-model="model.contentcatid" :data="laycats" :props="treeProps" node-key="id"
+					check-strictly :render-after-expand="false" placeholder="选择分类" class="w-full" />
+			</el-form-item>
+			<el-form-item label="标签" prop="contenttags">
+				<el-input v-model="model.contenttags" placeholder="请填写标签" />
+			</el-form-item>
+			<el-form-item label="关键字" prop="contentkeywords">
+				<el-input v-model="model.contentkeywords" placeholder="请填写关键字" />
+			</el-form-item>
+			<el-form-item label="外部链接" prop="contentlink">
+				<el-input v-model="model.contentlink" placeholder="请填写外部链接" />
+			</el-form-item>
+			<el-form-item label="排序" prop="contentsequence">
+				<el-input-number v-model="model.contentsequence" placeholder="请填写排序值" />
+			</el-form-item>
+			<el-form-item label="状态" prop="contentstatus">
+				<el-radio-group v-model="model.contentstatus">
+					<el-radio :value="0">禁用</el-radio>
+					<el-radio :value="1">启用</el-radio>
+				</el-radio-group>
+			</el-form-item>
+			<el-form-item label="内容摘要" prop="contentdescribe">
+				<el-input type="textarea" :rows="3" placeholder="请输入内容摘要" v-model="model.contentdescribe" />
+			</el-form-item>
+			<el-form-item label="内容详情" prop="contenttext">
+				<myEditor v-model:content="model.contenttext"></myEditor>
+			</el-form-item>
+		</el-form>
+		<template #footer>
+			<el-button @click="showAddPage = false">取消</el-button>
+			<el-button type="primary" @click="submitAdd">确认</el-button>
+		</template>
+	</el-dialog>
+
+	<el-dialog v-model="showModifyPage" title="编辑内容" width="1060px" top="5vh" destroy-on-close>
+		<el-form :model="modify" :rules="rules" label-width="100px" ref="modifyPageFrom">
+			<el-form-item label="内容标题" prop="contenttitle">
+				<el-input v-model="modify.contenttitle" placeholder="请填写内容标题" />
+			</el-form-item>
+			<el-form-item label="缩略图" prop="contentthumb">
+				<myThumb v-model:src="modify.contentthumb" style="width:160px;height:120px;"></myThumb>
+			</el-form-item>
+			<el-form-item label="内容分类" prop="contentcatid">
+				<el-tree-select v-model="modify.contentcatid" :data="laycats" :props="treeProps" node-key="id"
+					check-strictly :render-after-expand="false" placeholder="选择分类" class="w-full" />
+			</el-form-item>
+			<el-form-item label="标签" prop="contenttags">
+				<el-input v-model="modify.contenttags" placeholder="请填写标签" />
+			</el-form-item>
+			<el-form-item label="关键字" prop="contentkeywords">
+				<el-input v-model="modify.contentkeywords" placeholder="请填写关键字" />
+			</el-form-item>
+			<el-form-item label="外部链接" prop="contentlink">
+				<el-input v-model="modify.contentlink" placeholder="请填写外部链接" />
+			</el-form-item>
+			<el-form-item label="排序" prop="contentsequence">
+				<el-input-number v-model="modify.contentsequence" placeholder="请填写排序值" />
+			</el-form-item>
+			<el-form-item label="状态" prop="contentstatus">
+				<el-radio-group v-model="modify.contentstatus">
+					<el-radio :value="0">禁用</el-radio>
+					<el-radio :value="1">启用</el-radio>
+				</el-radio-group>
+			</el-form-item>
+			<el-form-item label="内容摘要" prop="contentdescribe">
+				<el-input type="textarea" :rows="3" placeholder="请输入内容摘要" v-model="modify.contentdescribe" />
+			</el-form-item>
+			<el-form-item label="内容详情" prop="contenttext">
+				<myEditor v-model:content="modify.contenttext"></myEditor>
+			</el-form-item>
+		</el-form>
+		<template #footer>
+			<el-button @click="showModifyPage = false">取消</el-button>
+			<el-button type="primary" @click="submitModify">确认</el-button>
+		</template>
+	</el-dialog>
 </template>
-<style scoped></style>
+<style scoped>
+</style>
 <script>
 import contentApi from '@/framework/api/admin/content.js';
-import {layer} from '@layui/layui-vue';
 import myThumb from '@/views/components/desktop/Thumb.vue';
-import {ref} from 'vue';
 import myEditor from '@/views/components/master/Editor.vue';
 import baseMixin from '@/framework/mixins/baseMixin.js';
+import { TREE_PROPS } from '@/framework/utils/dataProps';
+import ColumnSetting from '@/views/components/master/table/ColumnSetting.vue';
+import tableColumnsMixin from '@/framework/mixins/tableColumnsMixin.js';
 export default {
-	mixins: [baseMixin],
+	// 列设置：默认显示前 7 个数据列，其余在"列设置"里按需打开
+	tableColumnScope: 'content/Content',
+	tableColumnDefs: [
+		{ key: 'col1', label: '排序' },
+		{ key: 'contentid', label: 'ID' },
+		{ key: 'col3', label: '缩略图' },
+		{ key: 'contenttitle', label: '内容标题' },
+		{ key: 'catname', label: '内容分类' },
+		{ key: 'col6', label: '状态' },
+		{ key: 'contentinputtime', label: '发布时间' }
+	],
+	mixins: [baseMixin, tableColumnsMixin],
 	data() {
 		return {
-			columns:[{
-				title:'复选',
-				type: "checkbox",
-				width:'80px',
-				fixed: "left"
-			},{
-				title:'排序',
-				customSlot: "contentsequence",
-				key:'contentsequence',
-				width:'80px'
-			},{
-				title:'ID',
-				key:'contentid',
-				width:'60px'
-			},{
-				title:'缩略图',
-				customSlot: "contentthumb",
-				key:'contentthumb',
-				width:'80px'
-			},{
-				title:'内容标题',
-				key:'contenttitle'
-			},{
-				title:'内容分类',
-				key:'catname',
-				width:'150px'
-			},{
-				title:'状态',
-				customSlot: "contentstatus",
-				key:'contentstatus',
-				width:'80px'
-			},{
-				title:'发布时间',
-				key:'contentinputtime',
-				width:'180px'
-			},{
-				title:'操作',
-				customSlot:"operator",
-				key:"operator",
-				width:"100px"
-			}],
 			dataSource:[],
+			loading:false,
 			laycats:[],
+			treeProps: TREE_PROPS,
 			search:{},
 			selectedKeys:[],
-			layout:['count', 'prev', 'page', 'next', 'limits',  'refresh', 'skip'],
 			page:{ current: 1, limit: 10, total: 0 },
 			model:{},
 			modify:{},
+			rules:{
+				contenttitle:[{required:true, message:'请填写内容标题', trigger:'blur'}],
+				contentcatid:[{required:true, message:'请选择内容分类', trigger:'change'}]
+			},
 			showAddPage:false,
-			showModifyPage:false,
-			showAddPageBtn:[
-				{
-					text: "确认",
-					callback: () => {
-						this.$refs['addPageFrom'].validate().then((res) => {
-							this.showAddPage = false;
-							this.addContent();
-						}).catch( res => {
-							console.log(res);
-						});
-					}
-				},
-				{
-					text: "取消",
-					callback: () => {
-						this.showAddPage = false;
-					}
-				}
-			],
-			showModifyPageBtn:[
-				{
-					text: "确认",
-					callback: () => {
-						this.$refs['modifyPageFrom'].validate().then((res) => {
-							this.showModifyPage = false;
-							this.modifyContent();
-						}).catch( res => {
-							console.log(res);
-						});
-					}
-				},
-				{
-					text: "取消",
-					callback: () => {
-						this.showModifyPage = false;
-					}
-				}
-			]
+			showModifyPage:false
 		}
 	},
 	async mounted() {
@@ -235,22 +200,53 @@ export default {
 		await this.getData();
 	},
 	components:{
+		ColumnSetting,
 		myThumb:myThumb,
 		myEditor:myEditor
 	},
 	methods:{
 		getData:async function(){
+			this.loading = true;
 			await this.execute(async () => {
 				const data = await contentApi.getContentList({
 					search:this.search,
 					limit:this.page.limit,
 					page:this.page.current
 				})
-				this.page.page = data.page;
+				this.page.current = data.page;
 				this.page.total = data.total;
 				this.page.limit = data.limit;
 				this.dataSource = data.data;
 			}, null, null);
+			this.loading = false;
+		},
+		onSelectionChange:function(rows){
+			this.selectedKeys = rows.map(row => row.contentid);
+		},
+		onPageChange:function(current){
+			this.page.current = current;
+			this.getData();
+		},
+		onSizeChange:function(limit){
+			this.page.limit = limit;
+			this.page.current = 1;
+			this.getData();
+		},
+		openAdd:function(){
+			this.model = {contentstatus:1, contentsequence:0};
+			this.showAddPage = true;
+		},
+		submitAdd:async function(){
+			const valid = await this.$refs['addPageFrom'].validate().catch(() => false);
+			if(!valid) return;
+			this.showAddPage = false;
+			this.addContent();
+		},
+		submitModify:async function(){
+			const valid = await this.$refs['modifyPageFrom'].validate().catch(() => false);
+			if(!valid) return;
+			this.showModifyPage = false;
+			this.modifyContent();
 		},
 		addContent:function(){
 			this.base(async () => {
@@ -283,14 +279,9 @@ export default {
 				await contentApi.delContent(id?[id]:this.selectedKeys);
 			}, this.getData);
 		},
-		changePage:function({ current, limit }){
-			this.page.current = current
-			this.page.limit = limit
-			this.getData()
-		},
 		showModify:function(content){
-			this.modify = content
-			this.showModifyPage = true
+			this.modify = {...content};
+			this.showModifyPage = true;
 		}
 	}
 }

@@ -1,346 +1,276 @@
 <template>
-	<div>
-		<lay-card>
-			<lay-space direction="vertical">
-				<lay-space size="lg">
-					<lay-space></lay-space>
-					<lay-space>
-						<span style='width:70px'> 通行证ID</span><lay-input v-model="search.ehpassport" allow-clear style="width: 180px;"></lay-input>
-					</lay-space>
-					<lay-space>
-						<span style='width:70px'> 考试分数</span>
-						<lay-input-number v-model="search.minscore" :max="100" :min="0" :step="10"></lay-input-number> -
-						<lay-input-number v-model="search.maxscore" :max="100" :min="0" :step="10"></lay-input-number>
-					</lay-space>
-                    <lay-space>
-                        <span style='width:70px'> 考试类型</span>
-                        <lay-select v-model="search.ehtype" :allow-clear="true" placeholder="请选择考试类型">
-                            <lay-select-option :value="1" label="模拟考试"></lay-select-option>
-                            <lay-select-option :value="2" label="正式考试"></lay-select-option>
-                        </lay-select>
-                    </lay-space>
-					<lay-space>
-						<lay-button type="primary" @click="getData">搜索</lay-button>
-						<lay-button style="display: none" type="danger" @click="examStats">成绩分析</lay-button>
-					</lay-space>
-				</lay-space>
-				<lay-space size="lg">
-					<lay-space></lay-space>
-					<lay-space>
-						<span style='width:70px'> 考试时间</span>
-						<lay-date-picker v-model="search.range" :allow-clear="true" :placeholder="['开始日期','结束日期']" range></lay-date-picker>
-					</lay-space>
-				</lay-space>
-			</lay-space>
-		</lay-card>
-		<lay-card>
-			<lay-table ref="tableRef" :columns="columns" :data-source="dataSource" :default-toolbar="false">
-				<template #toolbar>
-					{{ basic.basic }} 成绩统计
-					<lay-button style="float:right;" type="primary" @click="exportScore">导出成绩</lay-button>
-				</template>
-                <template v-slot:ehtype="{ row }">
-                    <span v-if="row.ehtype === 2">正式考试</span>
-                    <span v-else>模拟考试</span>
-                </template>
-				<template v-slot:ehtime="{ row }">
-					{{Math.floor(row.ehtime / 60)}}分{{row.ehtime % 60}}秒
-				</template>
-				<template #footer>
-					<lay-page v-model="page.current" v-model:limit="page.limit" :layout="layout" :total="page.total" style="float:right;" @change="changePage"></lay-page>
-				</template>
-				<template v-slot:operator="{ row }">
-					<lay-button size="xs" type="primary" @click="readPaper(row.ehid)">阅卷</lay-button>
-					<lay-button v-if="row.ehneedresit !== 1" size="xs" type="danger" @click="resitPage(row.ehid)">撤销</lay-button>
-					<lay-button v-if="row.ehneedresit === 1" size="xs" type="primary" @click="showLog(row.ehid)">日志</lay-button>
-					<lay-button v-else size="xs" type="primary" @click="openCamera(row.ehid)">照片</lay-button>
-				</template>
-			</lay-table>
-		</lay-card>
-		<lay-layer v-model="showLogsPage" :area="['800px']" title="操作日志">
-			<div style="padding: 20px;">
-				<lay-table ref="logsTableRef" :columns="logColumns" :data-source="logSource" :default-toolbar="false">
-					<template v-slot:logtype="{ row }">
-						<span v-if="row.ehltype === 1" style="color:red;">撤销成绩</span>
-						<span v-else-if="row.ehltype === 2" style="color:red;">撤销主观题评分</span>
-						<span v-else>未知操作</span>
-					</template>
-					<template #footer>
-						<lay-page v-model="logPage.current" v-model:limit="logPage.limit" :layout="layout" :total="logPage.total" style="float:right;" @change="changeLogPage"></lay-page>
-					</template>
-				</lay-table>
+	<el-card shadow="never" class="pagecontent">
+		<el-form :inline="true" class="searchbar">
+			<div class="searchFields">
+				<el-form-item label="通行证ID">
+					<el-input v-model="search.ehpassport" clearable class="w180" placeholder="请输入通行证ID" />
+				</el-form-item>
+				<el-form-item label="考试分数">
+					<el-input-number v-model="search.minscore" :max="100" :min="0" :step="10" controls-position="right" class="w110" />
+					<span style="margin:0 6px">-</span>
+					<el-input-number v-model="search.maxscore" :max="100" :min="0" :step="10" controls-position="right" class="w110" />
+				</el-form-item>
+				<el-form-item label="考试类型">
+					<el-select v-model="search.ehtype" clearable placeholder="请选择考试类型" class="w140">
+						<el-option :value="1" label="模拟考试" />
+						<el-option :value="2" label="正式考试" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="考试时间">
+					<el-date-picker v-model="search.range" type="daterange" value-format="YYYY-MM-DD" range-separator="至"
+						start-placeholder="开始日期" end-placeholder="结束日期" class="w260" />
+				</el-form-item>
 			</div>
-		</lay-layer>
-		<lay-layer v-model="showResitPage" :area="['700px']" :btn="showResitPageBtns" title="撤销成绩">
-			<div style="padding: 20px;">
-				<lay-form ref="resitPageForm" :label-width="100">
-					<lay-form-item label="撤销原因">
-						<lay-input v-model="resit.reason" :rows="4" placeholder="请输入撤销原因" type="textarea"></lay-input>
-					</lay-form-item>
-				</lay-form>
+			<div class="searchActions">
+				<el-button type="primary" @click="searchData">搜索</el-button>
 			</div>
-		</lay-layer>
-		<lay-layer v-model="showFacePage" :area="['800px']" title="查看详情">
-			<div style="padding: 20px;">
-				<table class="table">
-					<thead>
-                        <tr><th colspan="5">考生信息</th></tr>
-					</thead>
-					<tbody>
-					<tr>
-						<td>姓名</td>
-						<td>{{ face.pmname }}</td>
-						<td>学号</td>
-						<td>{{ face.pmpassport }}</td>
-						<td rowspan="3"><img :src="face.pmphoto" width="90"></td>
-					</tr>
-					<tr>
-						<td>抽卷IP</td>
-						<td>{{ face.ehstartip }}</td>
-						<td>交卷IP</td>
-						<td>{{ face.ehendip }}</td>
-					</tr>
-					<tr>
-						<td>抽卷设备</td>
-						<td>{{ face.ehstartclient }}</td>
-						<td>交卷设备</td>
-						<td>{{ face.ehendclient }}</td>
-					</tr>
-					</tbody>
-				</table>
-				<lay-container fluid style="padding:20px 0;">
-					<lay-row space="10">
-						<lay-col v-for="(img,iid) in face.ehfaces" md="6" sm="12" xs="24">
-							<div class="grid-demo">
-								<img :src="img" width="100%" />
-							</div>
-						</lay-col>
-					</lay-row>
-				</lay-container>
-			</div>
-		</lay-layer>
-	</div>
+		</el-form>
+	</el-card>
+
+	<el-card shadow="never" class="pagecontent">
+		<div class="tableTitle">
+			<span>{{ basic.basic }} 成绩统计</span>
+			<el-space>
+				<el-button type="primary" @click="exportScore">导出成绩</el-button>
+				<ColumnSetting :columns="columnDefs" :model-value="visibleCols"
+					@update:model-value="setVisible" @reset="resetColumns" />
+			</el-space>
+		</div>
+		<el-table :data="dataSource" row-key="ehid" class="w-full">
+			<el-table-column v-if="colVisible('ehid')" prop="ehid" label="ID" width="56" />
+			<el-table-column v-if="colVisible('mname')" prop="mname" label="姓名" width="80" show-overflow-tooltip />
+			<el-table-column v-if="colVisible('ehpassport')" prop="ehpassport" label="通行证ID" min-width="110" show-overflow-tooltip />
+			<el-table-column v-if="colVisible('ehscore')" prop="ehscore" label="分数" width="70" />
+			<el-table-column v-if="colVisible('ehexam')" prop="ehexam" label="考试名称" min-width="120" show-overflow-tooltip />
+			<el-table-column v-if="colVisible('col6')" label="类型" width="80">
+				<template #default="{ row }">
+					<span v-if="row.ehtype === 2">正式考试</span>
+					<span v-else>模拟考试</span>
+				</template>
+			</el-table-column>
+			<el-table-column v-if="colVisible('ehstarttime')" prop="ehstarttime" label="考试时间" width="155" />
+			<el-table-column v-if="colVisible('col8')" label="考试用时" width="80">
+				<template #default="{ row }">{{ Math.floor(row.ehtime / 60) }}分{{ row.ehtime % 60 }}秒</template>
+			</el-table-column>
+			<el-table-column label="操作" width="190" fixed="right">
+				<template #default="{ row }">
+					<el-button v-if="!$route.path.startsWith('/desktop/teach')" type="primary" link @click="readPaper(row.ehid)">阅卷</el-button>
+					<el-button v-if="!$route.path.startsWith('/desktop/teach') && row.ehneedresit !== 1" type="danger" link @click="resitPage(row.ehid)">撤销</el-button>
+					<el-button v-if="row.ehneedresit === 1" type="primary" link @click="showLog(row.ehid)">日志</el-button>
+					<el-button v-else type="primary" link @click="showFace(row.ehid)">照片</el-button>
+				</template>
+			</el-table-column>
+		</el-table>
+		<div class="tablefooter">
+			<el-pagination background layout="total, sizes, prev, pager, next, jumper" :total="page.total"
+				v-model:current-page="page.current" v-model:page-size="page.limit"
+				:page-sizes="[20, 50, 100]" @current-change="getData" @size-change="getData" />
+		</div>
+	</el-card>
+
+	<el-dialog v-model="showLogsPage" title="操作日志" width="800px">
+		<el-table :data="logSource" row-key="ehlid" class="w-full">
+			<el-table-column prop="ehlid" label="ID" width="70" />
+			<el-table-column prop="ehlusername" label="操作人" width="140" show-overflow-tooltip />
+			<el-table-column label="操作类型" width="150">
+				<template #default="{ row }">
+					<span v-if="row.ehltype === 1" style="color:#f56c6c">撤销成绩</span>
+					<span v-else-if="row.ehltype === 2" style="color:#f56c6c">撤销主观题评分</span>
+					<span v-else>未知操作</span>
+				</template>
+			</el-table-column>
+			<el-table-column prop="ehlinfo" label="操作原因" min-width="180" show-overflow-tooltip />
+			<el-table-column prop="ehltime" label="操作时间" width="170" />
+		</el-table>
+		<div class="tablefooter">
+			<el-pagination background layout="total, sizes, prev, pager, next" :total="logPage.total"
+				v-model:current-page="logPage.current" v-model:page-size="logPage.limit"
+				:page-sizes="[20, 50, 100]" @current-change="getLogData" @size-change="getLogData" />
+		</div>
+	</el-dialog>
+
+	<el-dialog v-model="showResitPage" title="撤销成绩" width="700px">
+		<el-form ref="resitPageForm" :model="resit" :rules="resitRules" label-width="100px">
+			<el-form-item label="撤销原因" prop="reason">
+				<el-input v-model="resit.reason" type="textarea" :rows="4" placeholder="请输入撤销原因" />
+			</el-form-item>
+		</el-form>
+		<template #footer>
+			<el-button @click="showResitPage = false">关闭</el-button>
+			<el-button type="primary" @click="submitResit">提交</el-button>
+		</template>
+	</el-dialog>
+
+	<el-dialog v-model="showFacePage" title="查看详情" width="800px">
+		<el-descriptions :column="2" border>
+			<el-descriptions-item label="姓名">{{ face.pmname }}</el-descriptions-item>
+			<el-descriptions-item label="学号">{{ face.pmpassport }}</el-descriptions-item>
+			<el-descriptions-item label="抽卷IP">{{ face.ehstartip }}</el-descriptions-item>
+			<el-descriptions-item label="交卷IP">{{ face.ehendip }}</el-descriptions-item>
+			<el-descriptions-item label="抽卷设备">{{ face.ehstartclient }}</el-descriptions-item>
+			<el-descriptions-item label="交卷设备">{{ face.ehendclient }}</el-descriptions-item>
+			<el-descriptions-item label="证件照">
+				<el-image v-if="face.pmphoto" :src="face.pmphoto" :preview-src-list="[face.pmphoto]"
+					fit="contain" style="width:90px;height:110px" />
+				<span v-else>无</span>
+			</el-descriptions-item>
+		</el-descriptions>
+		<div class="faceGrid" v-if="face.ehfaces && face.ehfaces.length">
+			<el-image v-for="(img, iid) in face.ehfaces" :key="iid" :src="img" :preview-src-list="face.ehfaces"
+				:initial-index="iid" fit="cover" class="faceImg" />
+		</div>
+		<el-empty v-else description="本次考试未采集到抓拍照片" :image-size="80" />
+	</el-dialog>
 </template>
 <style scoped>
-.table {
-	border-collapse:collapse;
-	border:1px solid #aaa;
-	width:100%;
-	text-align: center;
+.faceGrid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 10px;
+	margin-top: 16px;
+	max-height: 40vh;
+	overflow-y: auto;
 }
-.table thead{
-	background-color: #fafafa;
-	font-weight: bold;
-}
-.table th {
-	border:1px solid #ddd;
-	padding:10px;
-	width:80px;
-}
-.table td {
-	padding:10px;
-	border:1px solid #ddd;
-	min-width:80px;
-}
-.table .left{
-	text-align: left;
+.faceImg {
+	width: 100%;
+	height: 120px;
+	border-radius: 3px;
 }
 </style>
 <script>
 import examApi from '@/framework/api/admin/exam.js';
 import baseMixin from "@/framework/mixins/baseMixin.js";
-import {layer} from '@layui/layui-vue';
+import { ElMessage } from 'element-plus';
+import ColumnSetting from '@/views/components/master/table/ColumnSetting.vue';
+import tableColumnsMixin from '@/framework/mixins/tableColumnsMixin.js';
 
 export default {
-	mixins: [baseMixin],
+	// 列设置：默认显示前 7 个数据列，其余在"列设置"里按需打开
+	tableColumnScope: 'exam/ExamScore',
+	tableColumnDefs: [
+		{ key: 'ehid', label: 'ID' },
+		{ key: 'mname', label: '姓名' },
+		{ key: 'ehpassport', label: '通行证ID' },
+		{ key: 'ehscore', label: '分数' },
+		{ key: 'ehexam', label: '考试名称' },
+		{ key: 'col6', label: '类型' },
+		{ key: 'ehstarttime', label: '考试时间' },
+		{ key: 'col8', label: '考试用时', defaultHidden: true }
+	],
+	components: { ColumnSetting },
+	mixins: [baseMixin, tableColumnsMixin],
 	data() {
 		return {
-			columns:[{
-				title:'ID',
-				key:'ehid',
-				width:'80px'
-			},{
-				title:'姓名',
-				key:'mname',
-				width:'120px'
-			},{
-				title:'通行证ID',
-				key:'ehpassport'
-			},{
-				title:'分数',
-				key:'ehscore',
-				width:'80px'
-			},{
-				title:'考试名称',
-				key:'ehexam'
-			},{
-                title:'类型',
-                key:'ehtype',
-                customSlot:"ehtype",
-                width:'80px'
-            },{
-				title:'考试时间',
-				key:'ehstarttime',
-				width:'160px'
-			},{
-				title:'考试用时',
-				key:'ehtime',
-				customSlot:"ehtime",
-				width:'100px'
-			},{
-				title:'操作',
-				customSlot:"operator",
-				key:"operator",
-				width:"150px"
-			}],
-			logColumns:[{
-				title:'ID',
-				key:'ehlid',
-				width: "60px"
-			},{
-				title:'操作人',
-				key:'ehlusername',
-				width:'150px'
-			},{
-				title:'操作类型',
-				key:'ehltype',
-				customSlot:'logtype'
-			},{
-				title:'操作原因',
-				key:'ehlinfo'
-			},{
-				title:'操作时间',
-				key:'ehltime',
-				width:'160px'
-			}],
-			dataSource:[],
-			logSource:[],
-			basic:{},
-			face:{},
-			layout:['count', 'prev', 'page', 'next', 'limits',  'refresh', 'skip'],
-			page:{
-				limit:20,
-				current:1,
-				total:0
+			dataSource: [],
+			logSource: [],
+			basic: {},
+			face: {},
+			page: {
+				limit: 20,
+				current: 1,
+				total: 0
 			},
-			logPage:{
-				limit:20,
-				current:1,
-				total:0
+			logPage: {
+				limit: 20,
+				current: 1,
+				total: 0
 			},
-			search:{},
-			basicId:0,
-			passport:"",
-			showFacePage:false,
-			showResitPage:false,
-			showLogsPage:false,
-			showResitPageBtns:[
-				{
-					text: "提交",
-					callback: () => {
-						this.$refs['resitPageForm'].validate().then((res) => {
-							this.showResitPage = false;
-							this.base(async() => {
-								await examApi.delExamHistory(this.resit);
-							});
-						}).catch( res => {
-							//
-						});
-					}
-				},
-				{
-					text: "关闭",
-					callback: () => {
-						this.showResitPage = false;
-					}
-				}
-			],
-			resit:{
-				reason:'',
-				ehId:0
+			search: {},
+			basicId: 0,
+			logEhId: 0,
+			showFacePage: false,
+			showResitPage: false,
+			showLogsPage: false,
+			resit: {
+				reason: '',
+				ehId: 0
+			},
+			resitRules: {
+				reason: [{ required: true, message: '请输入撤销原因', trigger: 'blur' }]
 			}
 		}
 	},
 	async mounted() {
 		this.basicId = this.$route.params.basicid;
-		this.passport = this.$route.params.passport;
 		this.basic = await examApi.getBasic(this.basicId);
-		await this.getData()
+		await this.getData();
 	},
-	components:{},
-	methods:{
-		getData:async function(){
-			await this.execute( async () =>{
+	methods: {
+		getData: async function () {
+			await this.execute(async () => {
 				const data = await examApi.getExamHistoryList({
-					search:{
+					search: {
 						...this.search,
-						ehstatus:1
+						ehstatus: 1
 					},
-                    basicId:this.basicId,
-					limit:this.page.limit,
-					page:this.page.current
-				})
+					basicId: this.basicId,
+					limit: this.page.limit,
+					page: this.page.current
+				});
 				this.page.current = data.page;
 				this.page.limit = data.limit;
 				this.page.total = data.total;
 				this.dataSource = data.data;
-			},null,null);
+			}, null, null);
 		},
-		changeLogPage:function({ current, limit }){
-			this.logPage.current = current
-			this.logPage.limit = limit
-			this.getLogData();
+		searchData: function () {
+			this.page.current = 1;
+			this.getData();
 		},
-		resitPage:function(ehId){
-			this.showResitPage = true;
-			this.resit.ehId = ehId;
-		},
-		showLog:async function(ehId)
-		{
-			this.logEhId = ehId;
-			await this.getLogData();
-			this.showLogsPage = true;
-		},
-		getLogData:async function(){
-			await this.execute(async() => {
+		getLogData: async function () {
+			await this.execute(async () => {
 				const data = await examApi.getExamHistoryLog(this.logEhId);
 				this.logSource = data.data;
 				this.logPage.current = data.page;
 				this.logPage.limit = data.limit;
 				this.logPage.total = data.total;
-			},null,null);
+			}, null, null);
 		},
-		openCamera:async function(ehId){
-			this.showFacePage = true;
-			this.face = await examApi.getExamHistoryFace(ehId);
+		resitPage: function (ehId) {
+			this.resit = { reason: '', ehId: ehId };
+			this.showResitPage = true;
 		},
-		readPaper:function(ehId){
+		submitResit: function () {
+			this.$refs.resitPageForm.validate(async (valid) => {
+				if (!valid) return;
+				this.showResitPage = false;
+				await this.base(async () => {
+					await examApi.delExamHistory(this.resit);
+				});
+				await this.getData();
+			});
+		},
+		showLog: async function (ehId) {
+			this.logEhId = ehId;
+			await this.getLogData();
+			this.showLogsPage = true;
+		},
+		showFace: async function (ehId) {
+			try {
+				this.face = await examApi.getExamHistoryFace(ehId);
+				this.showFacePage = true;
+			} catch (e) {
+				ElMessage.warning('未获取到该场考试的抓拍信息');
+			}
+		},
+		readPaper: function (ehId) {
 			this.$router.push('/desktop/master/exam/view/' + ehId);
 		},
-		examStats:function(){
-			this.$router.push('/desktop/master/exam/stats/' + this.basicid)
-		},
-		changePage:function({ current, limit }){
-			this.page.current = current
-			this.page.limit = limit
-			this.getData()
-		},
-		exportScore:async function(){
-			const id = layer.load(0);
-			const data = await examApi.exportExamHistory({
-				search:this.search,
-                basicId:this.basicId,
-			})
-			const a = document.createElement("a");
-			a.download = "data.xlsx";
-			// 创建二进制对象
-			const blob = new Blob([data]);
-			const downloadURL = (window.URL || window.webkitURL).createObjectURL(blob);
-			a.href = downloadURL;
-			a.click();
-			URL.revokeObjectURL(downloadURL);
-			layer.close(id);
-		},
+		exportScore: async function () {
+			await this.execute(async () => {
+				const data = await examApi.exportExamHistory({
+					search: this.search,
+					basicId: this.basicId,
+				});
+				const a = document.createElement("a");
+				a.download = "data.xlsx";
+				const blob = new Blob([data]);
+				const downloadURL = (window.URL || window.webkitURL).createObjectURL(blob);
+				a.href = downloadURL;
+				a.click();
+				URL.revokeObjectURL(downloadURL);
+			}, null, null);
+		}
 	}
 }
 </script>

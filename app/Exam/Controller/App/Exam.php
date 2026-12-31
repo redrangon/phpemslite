@@ -40,12 +40,14 @@ class Exam extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -78,43 +80,15 @@ class Exam extends Controller implements ControllerInterface
     }
     public function Data(): array
     {
-        $user = $this->request->getUser();
-        $hasExamNumber = true;
-        if($this->basic->basicexam['model'] == 2)
-        {
-            $paperIds = $this->basic->basicexam['self'];
-            if($this->basic->basicexam['examnumber'] > 0)
-            {
-                $historyNumber = History::getQuery()->where('ehtype', 2)
-                    ->where('ehpassport', $user->userpassport)
-                    ->where('ehbasicid', $this->basic->basicid)
-                    ->where('ehplanid', 0)
-                    ->count();
-                if($historyNumber >= $this->basic->basicexam['examnumber'])$hasExamNumber = false;
-            }
-        }
-        else $paperIds = $this->basic->basicexam['auto'];
-        if(!empty($paperIds))
-        {
-            $session = ExamPaperSession::getQuery()->where('examsessiontype',$this->basic->basicexam['model'] == 2?2:1)
-                ->where('examsessionpassport',$this->request->getUser()->userpassport)
-                ->where('examsessionbasicid',$this->basic->basicid)
-                ->first();
-            if($session)$session['examsessionstarttime'] = date('Y-m-d H:i:s',$session['examsessionstarttime']);
-            $papers = ExamPaper::getQuery()->whereIn('examid', $paperIds)->get();
-            array_walk($papers,function(&$item){
-                $item['examsetting'] = json_decode($item['examsetting'],true);
-                $item['examquestions'] = json_decode($item['examquestions'],true);
-                $item['examscore'] = json_decode($item['examscore'],true);
-            });
-            return ['papers' => $papers,'session' => $session,'hasnumber' => $hasExamNumber];
-        }
-        error(['error' => '当前考场未配置试卷']);
+        return \PHPEMS\App\Exam\Service\ExamMockService::paperData(
+            $this->basic,
+            (string)$this->request->getUser()->userpassport
+        );
     }
 
     public function Subject(): array
     {
-        $subject = Subject::find($this->basic->basicsubject);
+        $subject = Subject::find($this->basic->basicsubjectid);
         return $subject->getRaw();
     }
 

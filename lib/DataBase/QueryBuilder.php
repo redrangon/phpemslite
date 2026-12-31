@@ -5,6 +5,14 @@ namespace PHPEMS\Lib\DataBase;
 use Closure;
 use PDOException;
 
+/**
+ * 链式查询构建器。
+ *
+ * 嵌套 where 处用 `new static($this->connection, '')` 克隆子构建器，
+ * 因此子类不得改动构造函数签名。
+ *
+ * @phpstan-consistent-constructor
+ */
 class QueryBuilder
 {
     protected $connection;
@@ -142,21 +150,21 @@ class QueryBuilder
 
     // ===== JOIN =====
 
-    public function join(string $table, $first, string $operator = null, string $second = null): self
+    public function join(string $table, $first, ?string $operator = null, ?string $second = null): self
     {
         $conditions = $this->normalizeJoinConditions($first, $operator, $second);
         $this->joins[] = ['type' => 'INNER', 'table' => $this->buildTableName($table), 'conditions' => $conditions];
         return $this;
     }
 
-    public function leftJoin(string $table, $first, string $operator = null, string $second = null): self
+    public function leftJoin(string $table, $first, ?string $operator = null, ?string $second = null): self
     {
         $conditions = $this->normalizeJoinConditions($first, $operator, $second);
         $this->joins[] = ['type' => 'LEFT', 'table' => $this->buildTableName($table), 'conditions' => $conditions];
         return $this;
     }
 
-    public function rightJoin(string $table, $first, string $operator = null, string $second = null): self
+    public function rightJoin(string $table, $first, ?string $operator = null, ?string $second = null): self
     {
         $conditions = $this->normalizeJoinConditions($first, $operator, $second);
         $this->joins[] = ['type' => 'RIGHT', 'table' => $this->buildTableName($table), 'conditions' => $conditions];

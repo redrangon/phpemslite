@@ -1,0 +1,97 @@
+schema: course/v1
+meta:
+  title: 内容块完整示例
+  summary: 演示 v1 规范允许的全部十二种内容块类型。
+  cover: /assets/course/blocks-cover.png
+  tags:
+    - 示例
+    - 内容块
+  locale: zh-CN
+  level: intermediate
+  estimatedMinutes: 12
+scenes:
+  - id: scene-blocks
+    title: 内容块演示
+    steps:
+      - id: step-blocks
+        title: 十二种内容块
+        narration: |
+          这一节集中演示标题、图片、视频、音频、提示框、代码、分割线、表格、记忆卡片、填空和附件的组合方式。
+          实际课件中不需要把全部块堆在同一步骤里，应当按讲解节奏拆分。
+        blocks:
+          - id: blk-markdown
+            type: markdown
+            content: |
+              ## Markdown
+
+              这是普通正文，可以包含**强调**、列表和链接。
+
+              - 第一项
+              - 第二项
+          - id: blk-image
+            type: image
+            src: /assets/course/example-diagram.png
+            alt: 一张用于演示的变量关系示意图
+            caption: 图片说明会显示在图片下方
+          - id: blk-video
+            type: video
+            src: /assets/course/example-video.mp4
+            poster: /assets/course/example-video-poster.jpg
+            title: 视频演示
+          - id: blk-audio
+            type: audio
+            src: /assets/course/example-audio.mp3
+            title: 音频演示
+            transcript: |
+              这段音频用于演示 transcript 字段。播放器可以把这段文字用于无障碍阅读。
+          - id: blk-callout
+            type: callout
+            variant: warning
+            title: 注意事项
+            content: 提示框的 variant 只能是 info、warning、success、danger。
+          - id: blk-code
+            type: code
+            language: php
+            content: |
+              <?php
+              $age = 18;
+              echo $age;
+          - id: q-block-demo
+            type: quiz
+            question: 下面哪一项是 quiz 块的必填字段？
+            options:
+              - id: id-field
+                text: id
+              - id: question-field
+                text: question
+              - id: both
+                text: id 和 question 都是必填
+            answer: both
+            explanation: quiz 块必须有稳定 id，同时必须有 question、options 和 answer。
+          - id: blk-table
+            type: table
+            caption: 内容块用途速查
+            headers: [块类型, 主要用途]
+            rows:
+              - [table, 多列静态对照]
+              - [flashcard, 正反面记忆]
+              - [fill, 单词或短语填空]
+              - [attachment, 补充资料下载]
+          - id: blk-flashcard
+            type: flashcard
+            front: 哪一种块适合做正反面记忆？
+            back: flashcard，块 id 必填。
+            hint: 想一想翻卡片的动作。
+          - id: blk-fill
+            type: fill
+            question: 填空块的哪个字段保存可接受答案？
+            answers: [answers, 答案]
+            caseSensitive: false
+            explanation: fill 使用 answers 数组保存 1 到 6 个可接受答案。
+          - id: blk-attachment
+            type: attachment
+            src: https://www.php.net/manual/zh/language.variables.basics.php
+            title: PHP 变量基础
+            description: 附件块也可以指向外部参考资料或站内受控文件。
+          - id: blk-divider
+            type: divider

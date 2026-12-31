@@ -119,6 +119,17 @@ class DB
     }
 
     /**
+     * 当前连接是否处于事务中。
+     *
+     * 供需要“复用外层事务、否则自开事务”的写入方判断；PDO 的
+     * inTransaction() 在 PHP 8 下可用，这里只做转发。
+     */
+    public function inTransaction(): bool
+    {
+        return $this->pdo->inTransaction();
+    }
+
+    /**
      * @throws PDOException
      */
     public function transaction(Closure $callback)
@@ -128,7 +139,8 @@ class DB
             $result = $callback();
             $this->commit();
             return $result;
-        } catch (PDOException $e) {
+        } catch (\Throwable $e) {
+            // 任何异常（含业务 ApiException）都必须回滚，否则会留下半截数据
             $this->rollBack();
             throw $e;
         }

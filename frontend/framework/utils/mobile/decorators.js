@@ -1,5 +1,5 @@
 import {showFailToast,showSuccessToast,showConfirmDialog,showLoadingToast,closeToast } from 'vant'
-import {layer} from "@layui/layui-vue";
+import { describeError } from '@/framework/http'
 
 export const withLayer = async (fn, msgOptions = null,final = null) => {
     if(msgOptions === null)
@@ -10,7 +10,8 @@ export const withLayer = async (fn, msgOptions = null,final = null) => {
         await fn();
         if(msgOptions[0])showSuccessToast(msgOptions[0]);
     }catch (e) {
-        showFailToast(e.message || msgOptions[1]);
+        // 401 / 403 已由 http 拦截器跳转接管，这里不重复弹
+        if(!e?.silent)showFailToast(describeError(e, msgOptions[1]));
     }finally {
         if(final)await final();
     }
@@ -25,7 +26,7 @@ export const withConfirm = (msg = '确定要删除吗？',delFn,afterFn = null) 
             showSuccessToast('操作成功')
         }
         catch (e) {
-            showFailToast(e.message || '操作失败');
+            if(!e?.silent)showFailToast(describeError(e, '操作失败'));
         }finally {
             if(afterFn)await afterFn();
         }

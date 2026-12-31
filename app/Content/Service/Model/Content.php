@@ -8,6 +8,32 @@ use PHPEMS\Lib\Rules\Model;
  * Content 模型
  * 表名: content
  */
+/**
+ * Content 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $contentid
+ * @property int $contentcatid
+ * @property int $contentmoduleid
+ * @property int $contentuserid
+ * @property string $contentusername
+ * @property string $contentmodifier
+ * @property string $contenttitle
+ * @property string $contenttags
+ * @property string $contentkeywords
+ * @property string $contentthumb
+ * @property string $contentlink
+ * @property int $contentinputtime
+ * @property int $contentmodifytime
+ * @property int $contentsequence
+ * @property string $contentdescribe
+ * @property string $contentinfo
+ * @property int $contentstatus
+ * @property string $contenttemplate
+ * @property string $contenttext
+ * @property int|null $contentview
+ */
 class Content extends Model
 {
     protected static $dbName = 'mysql.default';

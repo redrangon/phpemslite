@@ -42,12 +42,14 @@ class User extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -89,8 +91,9 @@ class User extends Controller implements ControllerInterface
         $query = UserLog::getQuery()->where('uluserid', $userid)->orderBy('ultime', 'desc');
         if($search['range']??false)
         {
-            $query->where('ultime', '>=', strtotime($search['range'][0])??0);
-            $query->where('ultime', '<=', strtotime($search['range'][1])??TIME);
+            // 日期非法时 strtotime() 返回 false，归一成 0（等价于不匹配任何记录）
+            $query->where('ultime', '>=', strtotime($search['range'][0]) ?: 0);
+            $query->where('ultime', '<=', strtotime($search['range'][1]) ?: 0);
         }
         $data = $query->paginate($page, $limit);
         array_walk($data['data'],function(&$item){
@@ -130,8 +133,7 @@ class User extends Controller implements ControllerInterface
             'usergender' => $this->request->usergender??'男',
         ];
         $user = \PHPEMS\App\User\Service\Model\User::fillWithInit($data);
-        $result = $user->toValidate();
-        if($result !== true)return $result;
+        $user->toValidate();
         if(!$user->save())error(['error' => '添加用户失败']);
         return [];
     }
@@ -167,7 +169,7 @@ class User extends Controller implements ControllerInterface
     public function modifyPassword():array
     {
         $password = $this->request->password;
-        $userid = $this->request->userid;
+        $userid = $this->request->userId;
         $user = \PHPEMS\App\User\Service\Model\User::find($userid);
         if(!$user->userid)error(['error' => '修改密码失败']);
         $data = [
@@ -258,14 +260,16 @@ class User extends Controller implements ControllerInterface
             if($result['success'])
             {
                 $group = UserGroup::findDefaultGroup();
-                $data = ExcelProvider::importExcel($result['path'])??[];
-                if(empty($data))throw new Exception('导入文件数据为空');
+                $data = ExcelProvider::importExcel($result['path']);
+                if(empty($data))error('导入文件数据为空', 422, 'user.import_empty');
                 UserService::importUser($data, $group->groupId);
                 return ['msg' => '导入成功'];
             }
-            else error($result['error']);
+            else error(['error' => $result['error'] ?? '上传失败', 'errcode' => 'attach.upload_failed']);
+        }catch (\PHPEMS\Lib\Rules\ApiException $e){
+            throw $e;
         }catch (Throwable $e){
-            error($e);
+            error(['error' => $e->getMessage()]);
         }
     }
 

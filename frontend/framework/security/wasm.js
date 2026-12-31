@@ -8,8 +8,8 @@ export const decrypt = function(data,keyId){
             return JSON.parse(decryptedJson);
         } catch (e) {
             return {
-                code: 300,
-                msg: '数据解析失败'
+                code: 400,
+                error: '数据解析失败'
             };
         }
     }else return data;

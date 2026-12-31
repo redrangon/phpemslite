@@ -1,5 +1,5 @@
 /*
- Navicat Premium Data Transfer
+ Navicat Premium Dump SQL
 
  Source Server         : localhost
  Source Server Type    : MySQL
@@ -11,7 +11,7 @@
  Target Server Version : 80029 (8.0.29)
  File Encoding         : 65001
 
- Date: 20/10/2026 11:24:04
+ Date: 31/12/2026 14:35:11
 */
 
 SET NAMES utf8mb4;
@@ -64,6 +64,115 @@ CREATE TABLE `x2_ask_answer`  (
 -- ----------------------------
 
 -- ----------------------------
+-- Table structure for x2_attach
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_attach`;
+CREATE TABLE `x2_attach`  (
+  `attachid` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '附件主键',
+  `attachkey` char(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '对外唯一标识（32位hex随机）',
+  `attachscope` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT 'public' COMMENT '级别：public/private',
+  `attachpath` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '相对路径，仅服务端使用',
+  `attachname` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '原始文件名',
+  `attachext` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '落盘扩展名',
+  `attachmime` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '服务端 finfo 结果',
+  `attachsize` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '字节数',
+  `attachhash` char(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT 'sha256，用于去重',
+  `attachowner` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '归属人 passport，public 可为空',
+  `attachreftype` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '业务类型，如 member.photo',
+  `attachrefid` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '业务主键',
+  `attachstatus` tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT '1正常 0已删除',
+  `attachtime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  `attachupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  `attachdeletetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '软删时间',
+  PRIMARY KEY (`attachid`) USING BTREE,
+  UNIQUE INDEX `uniq_attachkey`(`attachkey` ASC) USING BTREE,
+  INDEX `idx_owner_scope`(`attachowner` ASC, `attachscope` ASC) USING BTREE,
+  INDEX `idx_ref`(`attachreftype` ASC, `attachrefid` ASC) USING BTREE,
+  INDEX `idx_status_time`(`attachstatus` ASC, `attachtime` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '附件登记' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_attach
+-- ----------------------------
+INSERT INTO `x2_attach` VALUES (5, 'b1edccc3b62292665a6b88497a41bc03', 'public', 'storage/attach/public/20261230/8e4c8db5f40294b0627284b466177e40.pdf', '讲义-0单元(2)_修复版.pdf', 'pdf', 'application/pdf', 1480329, 'eba148b7236a858212a96b69d424348956e8100634096b8ff2e7882902885126', '0025896gd42safx0001', '', '', 1, 1798594366, 1798594366, 0);
+INSERT INTO `x2_attach` VALUES (6, '6f86ba8537436ab2803096c26d1a4732', 'public', 'storage/attach/public/20261230/dd9c2386c952d5ab9dab0ce28e0fc161.png', '1dd1c5cea4c0213ecec6678d4c5ee3d7.png', 'png', 'image/png', 170900, '11311e23112d003fff9075ab61b861037bd3dd085b597061752e102c74910eb9', '0025896gd42safx0001', '', '', 1, 1798595637, 1798595637, 0);
+
+-- ----------------------------
+-- Table structure for x2_attach_log
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_attach_log`;
+CREATE TABLE `x2_attach_log`  (
+  `logid` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '日志主键',
+  `logattachid` bigint UNSIGNED NOT NULL DEFAULT 0 COMMENT '附件ID',
+  `logkey` char(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '附件key',
+  `logpassport` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '访问者 passport',
+  `logip` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '访问者IP',
+  `logaction` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT 'open' COMMENT '动作：open/download',
+  `logtime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '访问时间',
+  PRIMARY KEY (`logid`) USING BTREE,
+  INDEX `idx_attach`(`logattachid` ASC) USING BTREE,
+  INDEX `idx_time`(`logtime` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '私有附件访问日志' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_attach_log
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for x2_audit_chain
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_audit_chain`;
+CREATE TABLE `x2_audit_chain`  (
+  `chainid` tinyint UNSIGNED NOT NULL DEFAULT 1,
+  `chainlastid` bigint UNSIGNED NOT NULL DEFAULT 0,
+  `chainhash` char(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `chaincount` bigint UNSIGNED NOT NULL DEFAULT 0,
+  `chainanchortime` int UNSIGNED NOT NULL DEFAULT 0,
+  `chainanchorhash` char(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `chainanchorsig` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+  PRIMARY KEY (`chainid`) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '安全审计哈希链头' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_audit_chain
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for x2_audit_log
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_audit_log`;
+CREATE TABLE `x2_audit_log`  (
+  `logid` bigint UNSIGNED NOT NULL,
+  `logtraceid` char(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `loguserid` int UNSIGNED NOT NULL DEFAULT 0,
+  `logusername` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `logrole` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `logip` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `logua` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `logmodule` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `logaction` varchar(96) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `logtargettype` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `logtargetid` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `logresult` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'success',
+  `logrisk` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'low',
+  `logdetail` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL,
+  `logprevhash` char(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `loghash` char(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `loghashalgo` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'sha256',
+  `logtime` int UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`logid`) USING BTREE,
+  INDEX `idx_audit_time`(`logtime` ASC) USING BTREE,
+  INDEX `idx_audit_user`(`loguserid` ASC) USING BTREE,
+  INDEX `idx_audit_action`(`logmodule` ASC, `logaction` ASC) USING BTREE,
+  INDEX `idx_audit_target`(`logtargettype` ASC, `logtargetid` ASC) USING BTREE,
+  INDEX `idx_audit_result_risk`(`logresult` ASC, `logrisk` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '安全审计日志' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_audit_log
+-- ----------------------------
+
+-- ----------------------------
 -- Table structure for x2_cert
 -- ----------------------------
 DROP TABLE IF EXISTS `x2_cert`;
@@ -85,7 +194,6 @@ CREATE TABLE `x2_cert`  (
 -- ----------------------------
 -- Records of x2_cert
 -- ----------------------------
-INSERT INTO `x2_cert` VALUES (1, '测试凭证', '', 'storage/attach/public/20260728/7e4c63d85e4d92041c626974b6b1e137.jpg', 365, 0, NULL, 'storage/attach/public/20260728/41e40e1abcf03c20399a82f8b708d875.jpg', '111', '111', '<p>1111</p>');
 
 -- ----------------------------
 -- Table structure for x2_cert_member
@@ -105,11 +213,422 @@ CREATE TABLE `x2_cert_member`  (
   INDEX `cemstatus`(`cemstatus` ASC) USING BTREE,
   INDEX `cemsn`(`cemsn` ASC) USING BTREE,
   INDEX `cemceid`(`cemceid` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_cert_member
 -- ----------------------------
+INSERT INTO `x2_cert_member` VALUES (4, 1, '00000d69ad4e72d9e9801269', 1797675511, 1, 'TESTSN0001', 1829211511);
+
+-- ----------------------------
+-- Table structure for x2_coach_enrollment
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_coach_enrollment`;
+CREATE TABLE `x2_coach_enrollment`  (
+  `ceid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '报名ID',
+  `ceprojectid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '项目ID',
+  `cepassport` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '学员账号',
+  `ceuserid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '学员用户ID',
+  `ceprojectversion` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '报名时项目版本',
+  `cestarttime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '报名开始时间',
+  `ceendtime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '项目完成时间',
+  `cestatus` tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT '状态：1进行中 2已完成 3已退出',
+  `cecreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  `ceupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  PRIMARY KEY (`ceid`) USING BTREE,
+  UNIQUE INDEX `uk_ceproject_passport`(`ceprojectid` ASC, `cepassport` ASC) USING BTREE,
+  INDEX `idx_cepassport`(`cepassport` ASC) USING BTREE,
+  INDEX `idx_cestatus`(`cestatus` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '辅导报名' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_coach_enrollment
+-- ----------------------------
+INSERT INTO `x2_coach_enrollment` VALUES (3, 1, '0025896gd42safx0001', 1, 1, 1798617530, 0, 1, 1798617530, 1798617530);
+INSERT INTO `x2_coach_enrollment` VALUES (4, 1, '00000d69ad4e72d9e9801269', 2, 1, 1798619410, 0, 1, 1798619410, 1798619410);
+
+-- ----------------------------
+-- Table structure for x2_coach_exam_attempt
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_coach_exam_attempt`;
+CREATE TABLE `x2_coach_exam_attempt`  (
+  `ceaid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '考试尝试ID',
+  `ceaenrollid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '报名ID',
+  `ceastageid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '阶段ID',
+  `ceapapermode` tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT '组卷方式：1手动 2随机',
+  `ceapaperid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '试卷ID',
+  `ceasessionid` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '答题会话ID',
+  `ceaehid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '成绩记录ID',
+  `ceascore` decimal(6, 2) NOT NULL DEFAULT 0.00 COMMENT '本次得分',
+  `ceaispass` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '是否通过',
+  `ceapassseq` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '通过序号',
+  `ceastartedat` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '开始时间',
+  `ceafinishedat` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '结束时间',
+  `ceastatus` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT 'started' COMMENT '状态：started/reviewing/finished/abandoned',
+  `ceacreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  `ceaupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  PRIMARY KEY (`ceaid`) USING BTREE,
+  INDEX `idx_ceaenroll_stage`(`ceaenrollid` ASC, `ceastageid` ASC) USING BTREE,
+  INDEX `idx_ceasessionid`(`ceasessionid` ASC) USING BTREE,
+  INDEX `idx_ceaehid`(`ceaehid` ASC) USING BTREE,
+  INDEX `idx_ceastatus`(`ceastatus` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '阶段考试尝试' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_coach_exam_attempt
+-- ----------------------------
+INSERT INTO `x2_coach_exam_attempt` VALUES (11, 4, 3, 0, 2, '4df80ffacb8130eb1a74a16159ca164206f9cbad618406c30084f037b53d5997', 11, 12.90, 0, 0, 1798619477, 1798619488, 'reviewing', 1798619477, 1798619488);
+
+-- ----------------------------
+-- Table structure for x2_coach_exam_history
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_coach_exam_history`;
+CREATE TABLE `x2_coach_exam_history`  (
+  `cehid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '成绩ID',
+  `cehattemptid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '考试尝试ID',
+  `cehenrollid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '报名ID',
+  `cehstageid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '阶段ID',
+  `cehpaperid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '试卷ID',
+  `cehpassport` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '通行证',
+  `cehexam` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '考试名称',
+  `cehscore` decimal(6, 2) NOT NULL DEFAULT 0.00 COMMENT '得分',
+  `cehispass` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '是否通过',
+  `cehstatus` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '状态：0待阅卷 1已阅卷',
+  `cehneedresit` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '是否作废',
+  `cehteacher` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '阅卷人',
+  `cehdecidetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '阅卷时间',
+  `cehstarttime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '开始时间',
+  `cehendtime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '结束时间',
+  `cehtime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '用时（秒）',
+  `cehstats` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '统计快照',
+  `cehstartip` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '开始IP',
+  `cehendip` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '结束IP',
+  `cehstartclient` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '开始客户端',
+  `cehendclient` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '结束客户端',
+  `cehcreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  `cehupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  PRIMARY KEY (`cehid`) USING BTREE,
+  UNIQUE INDEX `uk_cehattemptid`(`cehattemptid` ASC) USING BTREE,
+  INDEX `idx_cehenroll_stage`(`cehenrollid` ASC, `cehstageid` ASC) USING BTREE,
+  INDEX `idx_cehpassport`(`cehpassport` ASC) USING BTREE,
+  INDEX `idx_cehstatus`(`cehstatus` ASC) USING BTREE,
+  INDEX `idx_cehendtime`(`cehendtime` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '辅导阶段考试成绩' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_coach_exam_history
+-- ----------------------------
+INSERT INTO `x2_coach_exam_history` VALUES (11, 11, 4, 3, 2, '00000d69ad4e72d9e9801269', '历史七上复习', 12.90, 0, 0, 0, '', 0, 1798619477, 1798619488, 11, '', '127.0.0.1', '127.0.0.1', '电脑:Edge', '电脑:Edge', 1798619488, 1798619488);
+
+-- ----------------------------
+-- Table structure for x2_coach_exam_history_detail
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_coach_exam_history_detail`;
+CREATE TABLE `x2_coach_exam_history_detail`  (
+  `cehdid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '明细ID',
+  `cehdehid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '成绩ID',
+  `cehdscores` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '逐题得分',
+  `cehdsetting` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '试卷设置快照',
+  `cehdquestion` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '题目快照',
+  `cehdanswer` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '考生答案',
+  `cehdtimes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '答题时间轨迹',
+  `cehdcreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  `cehdupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  PRIMARY KEY (`cehdid`) USING BTREE,
+  UNIQUE INDEX `uk_cehdehid`(`cehdehid` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '辅导阶段考试成绩明细' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_coach_exam_history_detail
+-- ----------------------------
+INSERT INTO `x2_coach_exam_history_detail` VALUES (11, 11, '{\"448\":4.3,\"449\":4.3,\"454\":0,\"455\":4.3,\"461\":0,\"464\":0,\"451\":0,\"452\":0,\"457\":0,\"458\":0,\"460\":0,\"969\":0}', '{\"totalScore\":100,\"totalTime\":60,\"passMark\":60,\"shuffleOptions\":0,\"questionTypeSort\":[1,7],\"scaleModel\":0,\"type\":1,\"questionTypes\":{\"1\":{\"number\":\"20\",\"score\":\"2\",\"describe\":\"\",\"easyNumber\":\"8\",\"middleNumber\":\"10\",\"hardNumber\":\"2\"},\"7\":{\"number\":\"20\",\"score\":\"3\",\"describe\":\"\",\"easyNumber\":\"8\",\"middleNumber\":\"8\",\"hardNumber\":\"4\"}},\"questionScore\":{\"448\":2,\"449\":2,\"454\":2,\"455\":2,\"461\":2,\"464\":2,\"451\":2,\"452\":2,\"457\":2,\"458\":2,\"460\":2,\"450\":3,\"453\":3,\"459\":3,\"463\":3,\"465\":3,\"1027\":3,\"968\":3,\"969\":3}}', '{\"1\":{\"questions\":[{\"questionid\":448,\"questiontype\":1,\"question\":\"我国境内目前已知最早的古人类之一，距今约170万年，发现于云南元谋的是（　）\",\"questionhtml\":[\"元谋人\",\"蓝田人\",\"北京人\",\"山顶洞人\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[89]},{\"questionid\":449,\"questiontype\":1,\"question\":\"元谋人距今约多少年（　）\",\"questionhtml\":[\"170万年\",\"70万—20万年\",\"3万年\",\"5300年\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[89]},{\"questionid\":454,\"questiontype\":1,\"question\":\"北京人生活在距今约70万—20万年，其遗址位于（　）\",\"questionhtml\":[\"北京周口店龙骨山\",\"云南元谋县\",\"陕西蓝田\",\"浙江余杭\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[91]},{\"questionid\":455,\"questiontype\":1,\"question\":\"北京人使用的火是（　）\",\"questionhtml\":[\"天然火\",\"人工取火\",\"钻木取火\",\"击石取火\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[91]},{\"questionid\":461,\"questiontype\":1,\"question\":\"山顶洞人距今约（　）\",\"questionhtml\":[\"3万年\",\"70万年\",\"170万年\",\"1万年\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[93]},{\"questionid\":464,\"questiontype\":1,\"question\":\"研究古人类历史和古环境变迁的重要依据是（　）\",\"questionhtml\":[\"化石\",\"神话传说\",\"甲骨卜辞\",\"青铜铭文\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[94]},{\"questionid\":451,\"questiontype\":1,\"question\":\"亚洲北部迄今所知最古老的直立人是（　）\",\"questionhtml\":[\"蓝田人\",\"元谋人\",\"北京人\",\"山顶洞人\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[90]},{\"questionid\":452,\"questiontype\":1,\"question\":\"蓝田人在人类进化中属于（　）\",\"questionhtml\":[\"直立人\",\"早期智人\",\"晚期智人\",\"现代人\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[90]},{\"questionid\":457,\"questiontype\":1,\"question\":\"下列关于周口店北京人遗址地位的说法，正确的是（　）\",\"questionhtml\":[\"是迄今所知世界上内涵最丰富、材料最齐全的直立人遗址之一\",\"是我国已发现年代最早的直立人遗址\",\"是世界上最早使用人工取火的遗址\",\"是我国第一个奴隶制王朝的都城遗址\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[92]},{\"questionid\":458,\"questiontype\":1,\"question\":\"周口店北京人遗址对研究人类起源的重要意义在于（　）\",\"questionhtml\":[\"是内涵最丰富、材料最齐全的直立人遗址之一\",\"出土了世界上最早的水稻\",\"发现了最早的青铜礼器\",\"保存了最早的宫殿建筑\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[92]},{\"questionid\":460,\"questiontype\":1,\"question\":\"下列属于山顶洞人生活特点的是（　）\",\"questionhtml\":[\"知道人工取火，掌握磨光和钻孔技术\",\"只会使用天然火，不会取火\",\"使用磨制石器并最早种植水稻\",\"会制造陶器但不会缝制衣服\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[93]}],\"rowsQuestions\":[]},\"7\":{\"questions\":[{\"questionid\":450,\"questiontype\":7,\"question\":\"元谋人发现于何地？在我国人类起源研究中有何地位？\",\"questionhtml\":[],\"questionisparent\":0,\"questionanswer\":\"发现于云南元谋县。距今约170万年，是我国境内目前已知最早的古人类之一。\",\"questionselecttype\":0,\"points\":[89]},{\"questionid\":453,\"questiontype\":7,\"question\":\"蓝田人在人类进化史上处于什么阶段？\",\"questionhtml\":[],\"questionisparent\":0,\"questionanswer\":\"处于直立人阶段，是亚洲北部迄今所知最古老的直立人。\",\"questionselecttype\":0,\"points\":[90]},{\"questionid\":459,\"questiontype\":7,\"question\":\"为什么说周口店北京人遗址具有重要价值？\",\"questionhtml\":[],\"questionisparent\":0,\"questionanswer\":\"它是迄今所知世界上内涵最丰富、材料最齐全的直立人遗址之一，为研究人类的起源和古人类演化的历史提供了丰富材料，具有重要意义。\",\"questionselecttype\":0,\"points\":[92]},{\"questionid\":463,\"questiontype\":7,\"question\":\"化石对研究人类历史有什么作用？\",\"questionhtml\":[],\"questionisparent\":0,\"questionanswer\":\"化石是研究古人类历史和古环境变迁的重要依据。通过化石可以推断古人类的体质特征、生活年代和生存环境，从而了解人类的起源和演化过程。\",\"questionselecttype\":0,\"points\":[94]},{\"questionid\":465,\"questiontype\":7,\"question\":\"为什么说化石是研究古人类历史的重要依据？\",\"questionhtml\":[],\"questionisparent\":0,\"questionanswer\":\"化石保存了古人类的遗骸和活动遗迹，据此可以推断古人类的体质特征、生活年代和生存环境，从而认识人类的起源与演化。\",\"questionselecttype\":0,\"points\":[94]},{\"questionid\":1027,\"questiontype\":7,\"question\":\"蓝田人与北京人在体质特征上有什么共同点？\",\"questionhtml\":[],\"questionisparent\":0,\"questionanswer\":\"都保留了猿的某些特征，但已经能够直立行走，会制作和使用打制石器；其中北京人的上肢与现代人基本相同，能够用手进行劳动。\",\"questionselecttype\":0,\"points\":[90]}],\"rowsQuestions\":[{\"questionid\":967,\"questiontype\":7,\"question\":\"材料一：在北京人遗址中，考古工作者发现了大量打制石器、成堆的灰烬层、烧骨和烧石，有的灰烬层厚达6米。材料二：北京人遗址出土的动物化石种类繁多，既有鹿、马等食草动物，也有虎、豹等猛兽。请结合材料回答：\",\"questionhtml\":\"[]\",\"questionisparent\":1,\"questionanswer\":\"\",\"questionselecttype\":0,\"points\":[91],\"children\":[{\"questionid\":968,\"questiontype\":7,\"question\":\"材料一中的灰烬层和烧骨说明了什么？用火对北京人的生存有什么意义？\",\"questionhtml\":null,\"questionlevel\":3,\"questionparent\":967,\"questionanswer\":\"说明北京人已经会使用火，并且会长时间保存火种。用火可以烧烤食物、照明、取暖、驱赶野兽，改善了生存条件，增强了人类适应自然的能力，是人类进化过程中的重要标志。\",\"questionselecttype\":0},{\"questionid\":969,\"questiontype\":1,\"question\":\"北京人生活的年代距今约（　）\",\"questionhtml\":[\"70万—20万年\",\"170万年\",\"3万年\",\"1万年\"],\"questionlevel\":1,\"questionparent\":967,\"questionanswer\":\"A\",\"questionselecttype\":0}]}]}}', '{\"448\":\"A\",\"449\":\"A\",\"454\":\"B\",\"455\":\"A\"}', '[]', 1798619488, 1798619488);
+
+-- ----------------------------
+-- Table structure for x2_coach_exam_session
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_coach_exam_session`;
+CREATE TABLE `x2_coach_exam_session`  (
+  `cesid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '会话ID',
+  `cesattemptid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '考试尝试ID',
+  `cesenrollid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '报名ID',
+  `cesstageid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '阶段ID',
+  `cespaperid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '试卷ID',
+  `cespassport` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '通行证',
+  `cessessionid` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '会话标识',
+  `cesexam` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '考试名称',
+  `cesquestions` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '题目快照',
+  `cessetting` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '试卷设置快照',
+  `cesanswers` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '考生答案',
+  `cessigns` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '题目标记',
+  `cesstarttime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '开始时间',
+  `cesstatus` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT 'answering' COMMENT '状态：answering/finished/abandoned',
+  `cestoken` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '会话令牌',
+  `cesip` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '开始IP',
+  `cesclient` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '开始客户端',
+  `cescreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  `cesupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  PRIMARY KEY (`cesid`) USING BTREE,
+  UNIQUE INDEX `uk_cessessionid`(`cessessionid` ASC) USING BTREE,
+  INDEX `idx_cesattemptid`(`cesattemptid` ASC) USING BTREE,
+  INDEX `idx_cesenroll_stage`(`cesenrollid` ASC, `cesstageid` ASC) USING BTREE,
+  INDEX `idx_cespassport`(`cespassport` ASC) USING BTREE,
+  INDEX `idx_cesstatus`(`cesstatus` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '辅导阶段考试会话' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_coach_exam_session
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for x2_coach_lesson_point
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_coach_lesson_point`;
+CREATE TABLE `x2_coach_lesson_point`  (
+  `clpid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '映射ID',
+  `clpcourseid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '原课时ID',
+  `clppointid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '考试知识点ID',
+  `clpweight` int UNSIGNED NOT NULL DEFAULT 1 COMMENT '权重',
+  `clprequired` tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT '是否必修映射',
+  `clpversion` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '映射版本',
+  `clpstatus` tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT '状态：1启用 0停用',
+  `clpcreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  `clpupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  PRIMARY KEY (`clpid`) USING BTREE,
+  UNIQUE INDEX `uk_clpcourse_point_version`(`clpcourseid` ASC, `clppointid` ASC, `clpversion` ASC) USING BTREE,
+  INDEX `idx_clppointid`(`clppointid` ASC) USING BTREE,
+  INDEX `idx_clpstatus`(`clpstatus` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '课时与考试知识点映射' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_coach_lesson_point
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for x2_coach_lesson_progress
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_coach_lesson_progress`;
+CREATE TABLE `x2_coach_lesson_progress`  (
+  `clspid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '计划课时进度ID',
+  `clspenrollid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '报名ID',
+  `clspstageid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '阶段ID',
+  `clspcourseid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '原课时ID',
+  `clspstatus` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '状态：1已完成 0未完成',
+  `clspprogress` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '视频播放位置（秒）',
+  `clspfinishtime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '完成时间',
+  `clspcourselogid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '全局学习记录ID',
+  `clspcreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  `clspupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  PRIMARY KEY (`clspid`) USING BTREE,
+  UNIQUE INDEX `uk_clspenroll_stage_course`(`clspenrollid` ASC, `clspstageid` ASC, `clspcourseid` ASC) USING BTREE,
+  INDEX `idx_clspstatus`(`clspstatus` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '计划内课时完成进度' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_coach_lesson_progress
+-- ----------------------------
+INSERT INTO `x2_coach_lesson_progress` VALUES (7, 3, 3, 8, 0, 0, 0, 0, 1798619164, 1798619164);
+INSERT INTO `x2_coach_lesson_progress` VALUES (8, 4, 3, 8, 1, 100, 1798619440, 0, 1798619410, 1798619440);
+
+-- ----------------------------
+-- Table structure for x2_coach_project
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_coach_project`;
+CREATE TABLE `x2_coach_project`  (
+  `cpid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '项目ID',
+  `cpname` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '项目名称',
+  `cpsubjectid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '主考试科目ID',
+  `cpcover` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '项目封面',
+  `cpintro` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '项目简介',
+  `cpgoal` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '学习目标',
+  `cpaudience` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '适合人群',
+  `cpdays` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '总周期天数',
+  `cpversion` int UNSIGNED NOT NULL DEFAULT 1 COMMENT '项目版本',
+  `cpstatus` tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT '状态：1上架 0下架',
+  `cpcreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  `cpupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  PRIMARY KEY (`cpid`) USING BTREE,
+  INDEX `idx_cpstatus`(`cpstatus` ASC) USING BTREE,
+  INDEX `idx_cpsubjectid`(`cpsubjectid` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '辅导项目模板' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_coach_project
+-- ----------------------------
+INSERT INTO `x2_coach_project` VALUES (1, '植物学细胞结构辅导', 1, '', '面向植物学基础的第一阶段辅导，覆盖细胞结构与组织类型。', '掌握植物细胞壁、质体、液泡与组织类型', '植物学初学者', 30, 1, 1, 1797524150, 1797524150);
+
+-- ----------------------------
+-- Table structure for x2_coach_project_teacher
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_coach_project_teacher`;
+CREATE TABLE `x2_coach_project_teacher`  (
+  `cptid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '授权ID',
+  `cptprojectid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '辅导项目ID',
+  `cptuserid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '教师用户ID',
+  `cptoperatorid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '授权管理员ID',
+  `cptcreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '授权时间',
+  PRIMARY KEY (`cptid`) USING BTREE,
+  UNIQUE INDEX `uk_coach_project_teacher`(`cptprojectid` ASC, `cptuserid` ASC) USING BTREE,
+  INDEX `idx_coach_project_teacher_user`(`cptuserid` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '辅导项目管理教师' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_coach_project_teacher
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for x2_coach_question_exposure
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_coach_question_exposure`;
+CREATE TABLE `x2_coach_question_exposure`  (
+  `cqeid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '曝光ID',
+  `cqeenrollid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '报名ID',
+  `cqequestionid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '题目ID',
+  `cqelaststageid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '最近阶段ID',
+  `cqelastattemptid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '最近考试尝试ID',
+  `cqeseencount` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '累计出现次数',
+  `cqelastseenat` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '最近出现时间',
+  PRIMARY KEY (`cqeid`) USING BTREE,
+  UNIQUE INDEX `uk_cqeenroll_question`(`cqeenrollid` ASC, `cqequestionid` ASC) USING BTREE,
+  INDEX `idx_cqelastseenat`(`cqelastseenat` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 34 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '学员题目曝光' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_coach_question_exposure
+-- ----------------------------
+INSERT INTO `x2_coach_question_exposure` VALUES (15, 4, 448, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (16, 4, 449, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (17, 4, 454, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (18, 4, 455, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (19, 4, 461, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (20, 4, 464, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (21, 4, 451, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (22, 4, 452, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (23, 4, 457, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (24, 4, 458, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (25, 4, 460, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (26, 4, 450, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (27, 4, 453, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (28, 4, 459, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (29, 4, 463, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (30, 4, 465, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (31, 4, 1027, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (32, 4, 968, 3, 11, 1, 1798619477);
+INSERT INTO `x2_coach_question_exposure` VALUES (33, 4, 969, 3, 11, 1, 1798619477);
+
+-- ----------------------------
+-- Table structure for x2_coach_stage
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_coach_stage`;
+CREATE TABLE `x2_coach_stage`  (
+  `csid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '阶段ID',
+  `csprojectid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '所属项目ID',
+  `csname` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '阶段名称',
+  `csgoal` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '阶段学习目标',
+  `cssequence` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '阶段顺序',
+  `csdays` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '阶段时限天数',
+  `csallowoverdue` tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT '逾期后是否允许继续学习',
+  `csstatus` tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT '状态：1启用 0停用',
+  `cscreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  `csupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  PRIMARY KEY (`csid`) USING BTREE,
+  INDEX `idx_csprojectid_sequence`(`csprojectid` ASC, `cssequence` ASC) USING BTREE,
+  INDEX `idx_csstatus`(`csstatus` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '辅导阶段' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_coach_stage
+-- ----------------------------
+INSERT INTO `x2_coach_stage` VALUES (3, 1, '结构入门', '', 1, 7, 0, 1, 1798617594, 1798617594);
+
+-- ----------------------------
+-- Table structure for x2_coach_stage_exam
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_coach_stage_exam`;
+CREATE TABLE `x2_coach_stage_exam`  (
+  `cseid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '阶段考试配置ID',
+  `csestageid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '阶段ID',
+  `csesubjectid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '考试科目ID',
+  `csepapermode` tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT '组卷方式：1手动固定卷 2随机卷',
+  `csepaperid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '固定卷试卷ID',
+  `csepointset` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '阶段知识点快照',
+  `csepointversion` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '知识点快照版本',
+  `cseblueprint` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '随机卷蓝图（题型/难度/section配额）',
+  `cserequiredpass` int UNSIGNED NOT NULL DEFAULT 2 COMMENT '要求通过次数',
+  `csemaxattempts` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '最多考试次数，0不限',
+  `csecooldown` int UNSIGNED NOT NULL DEFAULT 10 COMMENT '两次考试冷却分钟',
+  `csepassmark` decimal(6, 2) NOT NULL DEFAULT 0.00 COMMENT '阶段及格线，0取试卷默认',
+  `cseduration` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '阶段考试时长分钟，0取试卷默认',
+  `csestatus` tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT '状态：1启用 0停用',
+  `csecreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  `cseupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  PRIMARY KEY (`cseid`) USING BTREE,
+  UNIQUE INDEX `uk_csestageid`(`csestageid` ASC) USING BTREE,
+  INDEX `idx_csepaperid`(`csepaperid` ASC) USING BTREE,
+  INDEX `idx_csestatus`(`csestatus` ASC) USING BTREE,
+  INDEX `idx_csesubjectid`(`csesubjectid` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '阶段考试配置' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_coach_stage_exam
+-- ----------------------------
+INSERT INTO `x2_coach_stage_exam` VALUES (3, 3, 4, 1, 2, '[89,90,91,92,93,94]', 1, NULL, 2, 0, 0, 0.00, 0, 1, 1798617641, 1798619468);
+
+-- ----------------------------
+-- Table structure for x2_coach_stage_lesson
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_coach_stage_lesson`;
+CREATE TABLE `x2_coach_stage_lesson`  (
+  `cslid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '阶段课时ID',
+  `cslstageid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '阶段ID',
+  `cslcourseid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '原课时ID',
+  `cslsourcesubjectid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '原课程科目ID',
+  `cslsequence` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '阶段内顺序',
+  `cslrequired` tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT '是否必修：1是 0否',
+  `csltitle` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '课时标题快照',
+  `cslmodule` varchar(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '课时类型快照',
+  `csltime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '预计学习分钟',
+  `cslstatus` tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT '状态：1启用 0停用',
+  `cslcreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  `cslupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  PRIMARY KEY (`cslid`) USING BTREE,
+  UNIQUE INDEX `uk_cslstage_course`(`cslstageid` ASC, `cslcourseid` ASC) USING BTREE,
+  INDEX `idx_cslstage_sequence`(`cslstageid` ASC, `cslsequence` ASC) USING BTREE,
+  INDEX `idx_cslcourseid`(`cslcourseid` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '阶段课时编排' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_coach_stage_lesson
+-- ----------------------------
+INSERT INTO `x2_coach_stage_lesson` VALUES (6, 3, 8, 2, 1, 1, '内部课程', 'pdf', 0, 1, 1798617803, 1798617803);
+
+-- ----------------------------
+-- Table structure for x2_coach_stage_progress
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_coach_stage_progress`;
+CREATE TABLE `x2_coach_stage_progress`  (
+  `cspid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '阶段进度ID',
+  `cspenrollid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '报名ID',
+  `cspstageid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '阶段ID',
+  `csplessoncompleted` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '已完成必修课时数',
+  `csplessontotal` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '必修课时总数',
+  `csppasscount` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '已通过次数',
+  `cspattemptcount` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '已考试次数',
+  `cspstatus` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT 'locked' COMMENT '状态：locked/learning/exam_ready/passed/overdue',
+  `cspstartedat` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '解锁时间',
+  `cspdeadline` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '截止时间',
+  `csppassedat` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '通过时间',
+  `cspupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  PRIMARY KEY (`cspid`) USING BTREE,
+  UNIQUE INDEX `uk_cspenroll_stage`(`cspenrollid` ASC, `cspstageid` ASC) USING BTREE,
+  INDEX `idx_cspstatus`(`cspstatus` ASC) USING BTREE,
+  INDEX `idx_cspdeadline`(`cspdeadline` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '学员阶段进度' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_coach_stage_progress
+-- ----------------------------
+INSERT INTO `x2_coach_stage_progress` VALUES (5, 3, 3, 0, 1, 0, 0, 'learning', 1798619164, 1799223964, 0, 1798619164);
+INSERT INTO `x2_coach_stage_progress` VALUES (6, 4, 3, 1, 1, 0, 1, 'exam_ready', 1798619410, 1799224210, 0, 1798619477);
 
 -- ----------------------------
 -- Table structure for x2_content
@@ -143,11 +662,12 @@ CREATE TABLE `x2_content`  (
   INDEX `contentstatus`(`contentstatus` ASC) USING BTREE,
   INDEX `contenttags`(`contenttags` ASC) USING BTREE,
   FULLTEXT INDEX `contentkeywords`(`contentkeywords`)
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_content
 -- ----------------------------
+INSERT INTO `x2_content` VALUES (2, 1, 0, 1, 'peadmin', '', '阿瑟东撒的飒飒打撒', '撒旦撒旦', '', '', '', 1791598812, 0, 0, '', '', 1, '', '<p>阿斯顿萨达萨达萨达萨达萨达打撒</p>', 26);
 
 -- ----------------------------
 -- Table structure for x2_content_category
@@ -165,12 +685,11 @@ CREATE TABLE `x2_content_category`  (
   PRIMARY KEY (`catid`) USING BTREE,
   INDEX `catlite`(`catlite` ASC, `catparent` ASC) USING BTREE,
   INDEX `catuseurl`(`catuseurl` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_content_category
 -- ----------------------------
-INSERT INTO `x2_content_category` VALUES (1, 0, 'PHPEMS', '', '', 0, 0, '');
 
 -- ----------------------------
 -- Table structure for x2_course
@@ -195,15 +714,12 @@ CREATE TABLE `x2_course`  (
   INDEX `coursecsid`(`coursecsid` ASC) USING BTREE,
   INDEX `coursedirid`(`coursedirid` ASC) USING BTREE,
   INDEX `coursesequence`(`coursesequence` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_course
 -- ----------------------------
-INSERT INTO `x2_course` VALUES (1, '安装使用', 'dir', 1, 0, 'storage/attach/public/20260721/1c7a5edebd6d22ed741b75a463bd788b.png', 1, 1784601138, 1784601138, 0, '<p>介绍 PHPEMS LITE 的安装和使用</p>', '', 0);
-INSERT INTO `x2_course` VALUES (2, '运行环境', 'md', 1, 1, 'storage/attach/public/20260721/c10ad228e076e598f885ca8c5aefae75.png', 1, 1784601569, 1784601579, 0, '# 服务器环境\n\nPHP >= 8.2\n\nMySQL >= 5.7.7\n\nRedis >= 5.0 （可选）\n\n# 浏览器\n\n谷歌浏览器\n\nEdge浏览器\n', '', 0);
-INSERT INTO `x2_course` VALUES (3, '详细信息', 'md', 1, 1, 'storage/attach/public/20260721/1dd1c5cea4c0213ecec6678d4c5ee3d7.png', 1, 1784601771, 1784601777, 0, '# PHPEMS Lite  项目\n\n## 项目概述\n\nPHPEMS LITE (PHPEMS v12.0.0) 是一个基于 PHP 的考试管理系统。该项目采用前后端分离架构，后端使用自定义 MVC 框架（Magnolia），前端使用 Vue 3 + Vite 构建现代化用户界面。\n\n### 主要特性\n\n- **前后端分离架构**: 后端提供 RESTful API，前端使用 Vue 3 + Vite 构建\n- **响应式设计**: 支持 PC 端（桌面）和移动端两种布局，自动适配设备类型\n- **模块化设计**: 核心功能分为 Core、Course、Exam、User、Content、Attach、Cert、Crypto、Plan 等模块\n- **依赖注入系统**: 内置 DI 容器用于管理服务依赖\n- **路由系统**: 后端基于 URL 路径的动态路由分发，前端使用 Vue Router\n- **插件系统**: 支持通过 plugins 目录扩展功能\n- **PSR-4 自动加载**: 使用 Composer 进行类自动加载\n- **多数据库支持**: MySQL 和 Redis （可选）支持\n- **状态管理**: 前端使用 Pinia 进行状态管理\n- **安全加密**: 前后端支持数据加密传输（AES-256-CBC），集成 WASM 加密模块（可选）\n- **WebAssembly 支持**: 集成 WASM 模块用于高性能加密解密操作（可选）\n\n### 技术栈\n\n**后端技术栈：**\n\n- **语言**: PHP >= 8.2\n- **架构模式**: 自定义 MVC + 依赖注入 + 流程中间件\n- **包管理**: Composer\n- **核心组件**:\n  - 路由器 (Router)\n  - 依赖注入容器 (DI)\n  - 请求处理 (Request Provider)\n  - 数据库 (DB/Redis)\n  - 认证系统 (Auth)\n  - 会话管理 (Session)\n\n**前端技术栈：**\n\n- **框架**: Vue 3.4+\n- **构建工具**: Vite 5.0+\n- **状态管理**: Pinia 3.0+\n- **路由**: Vue Router 4.6+\n- **HTTP 客户端**: Axios 1.13+\n- **UI 组件库**:\n  - PC 端: LayUI Vue 2.23+\n  - 移动端: Vant 4.9+\n- **富文本编辑器**:\n  - Vditor 3.11+\n  - WangEditor 5.1+\n- **视频播放器**: Video.js 8.23+\n- **加密库**: CryptoJS 4.2+\n- **轮播组件**: Swiper 12.1+\n- **拖拽排序**: SortableJS 1.15+\n- **开发模式**: ES Modules\n\n### 依赖要求\n\n**PHP 扩展：**\n\n- ext-json\n- ext-pdo\n- ext-redis\n- ext-mbstring\n- ext-fileinfo\n- ext-gd\n- ext-openssl\n- ext-zip\n\n**Composer 依赖：**\n\n- guzzlehttp/guzzle ^7.10\n- psr/log ^3.0\n\n**开发依赖 (require-dev)：**\n\n- phpunit/phpunit ^9.5\n- mockery/mockery ^1.5\n- phpstan/phpstan ^1.10\n\n**Node.js 依赖：**\n\n- @layui/layui-vue ^2.23.3\n- @wangeditor/editor ^5.1.23\n- @wangeditor/editor-for-vue ^5.1.12\n- axios ^1.13.2\n- crypto-js ^4.2.0\n- pinia ^3.0.4\n- swiper ^12.1.3\n- sortablejs ^1.15.2\n- vant ^4.9.22\n- vditor ^3.11.2\n- video.js ^8.23.4\n- vue ^3.4.0\n- vue-router ^4.6.4\n\n## 项目结构\n\n```\nmagnolia/\n├── composer.json          # PHP 项目配置和自动加载定义\n├── package.json           # Node.js 前端项目配置\n├── vite.config.js         # Vite 构建配置\n├── index.php              # PHP 应用入口文件\n├── index.html             # 前端 HTML 入口\n├── .htaccess              # Apache URL 重写配置\n├── AGENTS.md              # 项目文档\n├── phpemsvue.sql           # 数据库初始化脚本\n├── boot/                  # PHP 启动文件\n│   ├── boot.php           # 核心启动逻辑\n│   ├── cli.php            # CLI 启动脚本\n│   └── helpers.php        # 辅助函数\n├── app/                   # PHP 应用模块\n│   ├── Attach/            # 附件模块\n│   │   └── Controller/Api/ # API 控制器\n│   ├── Cert/              # 证书模块（新增）\n│   │   ├── Controller/    # 控制器 (App/Master)\n│   │   └── Service/       # 服务层和模型\n│   ├── Content/           # 内容模块\n│   │   ├── Controller/    # 控制器 (App/Master/Phone)\n│   │   ├── Service/Model/ # 服务层和模型\n│   │   └── Tpls/          # 模板文件\n│   ├── Core/              # 核心模块\n│   │   ├── Controller/    # 控制器 (App/Master/Phone/Utils)\n│   │   ├── Service/Model/ # 服务层和模型\n│   │   └── Tpls/          # 模板文件\n│   ├── Course/            # 课程模块\n│   │   ├── Controller/    # 控制器 (App/Master)\n│   │   └── Service/Model/ # 服务层和模型\n│   ├── Crypto/            # 加密模块（新增）\n│   │   ├── Controller/    # 控制器 (Api/App)\n│   │   ├── Service/       # 服务层\n│   │   └── README.md      # 模块文档\n│   ├── Exam/              # 考试模块\n│   │   ├── Controller/    # 控制器 (App/Master)\n│   │   └── Service/       # 服务层和模型\n│   ├── Plan/              # 计划模块（新增）\n│   │   ├── Controller/    # 控制器 (App/Master)\n│   │   └── Service/       # 服务层和模型\n│   ├── User/              # 用户模块\n│   │   ├── Controller/    # 控制器 (App/Master)\n│   │   └── Service/       # 服务层和模型\n│   └── Plugin/            # 插件模块\n├── cli/                   # CLI 脚本工具\n│   ├── generate_controller.php  # 控制器生成脚本\n│   ├── generate_model.php       # 模型生成脚本\n│   └── generate_questions.php   # 试题生成脚本（新增）\n├── lib/                   # PHP 核心库\n│   ├── AI/                # AI 客户端\n│   │   └── AIClient.php   # AI 服务接口\n│   ├── Auth/              # 认证系统\n│   │   ├── Auth.php       # 认证核心\n│   │   ├── DataProvider.php # 数据提供者\n│   │   └── Drivers/       # 认证驱动\n│   ├── Cache/             # 缓存组件 (预留)\n│   ├── Config/            # 配置组件\n│   │   ├── Config.php     # 配置管理器\n│   │   ├── DataBase/      # 数据库配置\n│   │   │   ├── MySql.php  # MySQL 配置\n│   │   │   └── Redis.php  # Redis 配置\n│   │   └── Site/          # 站点配置\n│   ├── Core/              # 核心组件\n│   │   ├── Router.php     # 路由分发器\n│   │   ├── Flow/          # 流程中间件\n│   │   │   ├── Init.php   # 初始化流程\n│   │   │   ├── Auth.php   # 认证流程\n│   │   │   ├── Json.php   # JSON 处理\n│   │   │   └── Tpl.php    # 模板处理\n│   │   └── Request/       # 请求处理\n│   ├── DataBase/          # 数据库组件\n│   │   ├── DB.php         # 数据库操作类\n│   │   ├── DBProvider.php # 数据库提供者\n│   │   ├── QueryBuilder.php # 查询构建器\n│   │   └── RedisClient.php # Redis 客户端\n│   ├── DI/                # 依赖注入\n│   │   └── DI.php         # DI 容器实现\n│   ├── Http/              # HTTP 组件\n│   │   └── Cookie.php     # Cookie 管理\n│   ├── Rules/             # 规则系统\n│   │   ├── Controller.php # 控制器基类\n│   │   ├── ControllerInterface.php # 控制器接口\n│   │   ├── Error.php      # 错误处理\n│   │   ├── Message.php    # 消息处理\n│   │   └── Model.php      # 模型基类\n│   ├── Session/           # 会话管理\n│   │   ├── SessionDriverInterface.php # 会话驱动接口\n│   │   ├── SessionProvider.php # 会话提供者\n│   │   └── Drivers/       # 会话驱动实现\n│   ├── Tpl/               # 模板引擎\n│   │   ├── Tpl.php        # 模板引擎核心\n│   │   ├── TplProvider.php # 模板提供者\n│   │   └── readme.md      # 模板引擎文档\n│   └── Utils/             # 工具类\n│       ├── Captcha.php    # 验证码\n│       ├── Env.php        # 环境变量\n│       ├── FileLogger.php # 文件日志\n│       ├── FileProvider.php # 文件提供者\n│       ├── Style.php      # 样式管理\n│       ├── Validator.php  # 数据验证器\n│       ├── Crypto/        # 加密工具类（新增）\n│       ├── FileService/   # 文件服务\n│       └── Office/        # Office 文件处理\n├── frontend/              # 前端源码\n│   ├── App.vue            # 根组件\n│   ├── main.js            # 前端入口文件\n│   ├── env.d.ts           # TypeScript 类型定义\n│   ├── config/            # 前端配置\n│   │   └── index.js       # 配置文件\n│   ├── assets/            # 静态资源\n│   │   ├── css/           # 样式文件\n│   │   │   ├── main.css   # 主样式\n│   │   │   ├── desktop/   # PC 端样式\n│   │   │   └── mobile/    # 移动端样式\n│   │   └── images/        # 图片资源\n│   ├── components/        # 组件库\n│   │   ├── desktop/       # PC 端组件\n│   │   ├── master/        # 管理端组件\n│   │   └── mobile/        # 移动端组件\n│   ├── framework/         # 前端框架层\n│   │   ├── api/           # API 调用层\n│   │   │   ├── admin/     # 管理端 API\n│   │   │   ├── attach.js  # 附件 API\n│   │   │   ├── auth.js    # 认证 API\n│   │   │   ├── card.js    # 卡片 API\n│   │   │   ├── content.js # 内容 API（新增）\n│   │   │   ├── course.js  # 课程 API（新增）\n│   │   │   ├── exam.js    # 考试 API（新增）\n│   │   │   ├── index.js   # API 入口\n│   │   │   ├── order.js   # 订单 API\n│   │   │   ├── plan.js    # 计划 API（新增）\n│   │   │   ├── project.js # 项目 API\n│   │   │   ├── user.js    # 用户 API\n│   │   │   ├── utils.js   # 工具 API\n│   │   │   └── wechat.js  # 微信 API\n│   │   ├── http/          # HTTP 请求层\n│   │   │   ├── axios.js   # Axios 配置\n│   │   │   └── index.js   # 请求封装\n│   │   ├── security/      # 安全模块\n│   │   │   └── index.js   # 加密解密\n│   │   ├── ui/            # UI 框架加载\n│   │   │   └── index.js   # UI 加载器\n│   │   └── utils/         # 工具函数\n│   │       ├── decorators.js # 装饰器\n│   │       ├── device.js  # 设备检测\n│   │       ├── extension.js # 扩展函数\n│   │       ├── mobile/    # 移动端工具\n│   │       └── tools.js   # 通用工具\n│   ├── router/            # 路由配置\n│   │   ├── index.js       # 路由主入口\n│   │   ├── home.js        # 首页路由\n│   │   ├── master.js      # 管理端路由\n│   │   └── mobile.js      # 移动端路由\n│   ├── stores/            # 状态管理\n│   │   └── auth.js        # 认证状态\n│   └── views/             # 页面视图\n│       ├── Index.vue      # 首页\n│       ├── NotFound.vue   # 404 页面\n│       ├── desktop/       # PC 端页面\n│       │   ├── home/      # 首页模块\n│       │   └── master/    # 管理模块\n│       └── mobile/        # 移动端页面\n│           ├── auth/      # 认证模块\n│           └── card/      # 卡片模块\n├── plugins/               # 插件目录\n│   └── Demo/              # 示例插件\n│       └── Tpls/          # 插件模板\n├── public/                # 公共资源目录\n│   └── assets/            # 前端构建输出\n├── resources/             # 资源文件\n│   ├── styles/            # 样式资源\n│   │   ├── layui/         # LayUI 框架\n│   │   ├── phpems/        # 自定义样式\n│   │   └── wangEditor/    # 富文本编辑器\n│   └── wasm/              # WebAssembly 资源（新增）\n│       ├── release.d.ts   # TypeScript 类型定义\n│       ├── release.js     # WASM JavaScript 绑定\n│       └── release.wasm   # WASM 二进制文件\n├── storage/               # 存储目录\n│   ├── attach/            # 附件存储\n│   │   ├── private/       # 私有文件\n│   │   └── public/        # 公开文件\n│   └── logs/              # 日志文件\n├── doc/                   # 项目文档\n│   ├── controller.md      # 控制器文档\n│   ├── model.md           # 模型文档\n│   └── process_tasks_help.md # 流程任务帮助文档\n└── vendor/                # Composer 依赖\n```\n\n## 后端路由机制\n\n系统使用基于 URL 路径的路由机制，支持流程中间件：\n\n- URL 格式: `/module/controller/action/param1/param2/...`\n- 默认路由: `/core/app/index`\n- 模块路由:\n  - 核心模块: `PHPEMS\\App\\{Module}\\Controller\\{Controller}\\{Action}`\n  - 插件模块: `PHPEMS\\Plugins\\{Plugin}\\Controller\\{Controller}\\{Action}`\n\n### 路由示例\n\n- `/core/app/index` → `PHPEMS\\App\\Core\\Controller\\App\\Index::index()`\n- `/exam/test/start` → `PHPEMS\\App\\Exam\\Controller\\Test\\Start::index()`\n- `/content/article/list` → `PHPEMS\\App\\Content\\Controller\\Article\\List::index()`\n- `/plan/app/member/data` → `PHPEMS\\App\\Plan\\Controller\\App\\Member::data()`\n- `/crypto/api/encrypt/encrypt` → `PHPEMS\\App\\Crypto\\Controller\\Api\\Encrypt::encrypt()`\n- `/plugins/myplugin/admin/dashboard` → `PHPEMS\\Plugins\\Myplugin\\Controller\\Admin\\Dashboard::index()`\n\n### 流程中间件\n\n系统支持流程中间件，可在请求处理前/后执行逻辑：\n\n- **Init**: 初始化流程（默认注册）\n- **Auth**: 认证流程\n- **Json**: JSON 响应处理\n- **Tpl**: 模板渲染\n\n控制器可通过以下方法控制流程：\n\n- `withFlows($action)`: 为特定动作添加流程\n- `withOutFlows($action)`: 为特定动作排除流程\n\n## 前端路由系统\n\n前端使用 Vue Router 实现客户端路由，支持 Hash 模式和自动设备适配。\n\n### 路由结构\n\n```\n/                          → 根路径（自动重定向到设备首页）\n├── /desktop               → PC 端布局\n│   ├── /home              → 首页模块\n│   │   ├── /auth          → 认证页面\n│   │   │   ├── /login     → 登录\n│   │   │   ├── /register  → 注册\n│   │   │   └── /forget    → 忘记密码\n│   │   └── /card          → 卡片模块\n│   └── /master            → 管理模块\n│       ├── /dashboard     → 仪表盘\n│       ├── /exam          → 考试管理\n│       └── /user          → 用户管理\n└── /mobile                → 移动端布局\n    ├── /auth              → 认证页面\n    └── /card              → 卡片模块\n```\n\n### 设备适配\n\n- 根路径 `/` 自动根据设备类型重定向\n  - PC 设备 → `/desktop/home`\n  - 移动设备 → `/mobile`\n- 防止设备类型误入错误布局\n  - PC 用户访问移动端路由 → 重定向到 PC 首页\n  - 移动用户访问 PC 端路由 → 重定向到移动端首页\n\n### 路由守卫\n\n路由守卫在 `router/index.js` 中配置，处理：\n\n1. 设备类型自动重定向\n2. 防止跨设备访问\n3. 认证状态检查（通过 meta.requiresAuth）\n\n## 前端状态管理\n\n使用 Pinia 进行状态管理，支持持久化存储。\n\n### Auth Store\n\n位置: `frontend/stores/auth.js`\n\n```javascript\nimport { useAuthStore } from \'@/stores/auth\';\n\n// 获取状态\nconst authStore = useAuthStore();\nconst isLoggedIn = authStore.isLoggedIn;\nconst userInfo = authStore.userInfo;\nconst isMaster = authStore.isMaster;\n\n// 方法\nawait authStore.getCurrentUser(); // 获取当前用户\nauthStore.clearUser(); // 清除用户信息\n```\n\n**状态字段：**\n\n- `user`: 用户信息（加密存储在 localStorage）\n- `isLoggedIn`: 是否已登录\n- `userInfo`: 用户信息 getter\n- `isMaster`: 是否为管理员\n\n**持久化：**\n\n- 用户信息自动加密存储在 localStorage\n- 使用 AES-256-CBC 加密算法\n\n## 前端 API 调用\n\n### API 架构\n\n使用代理模式实现动态 API 模块加载，支持按需加载和缓存。\n\n### 使用示例\n\n```javascript\nimport api from \'@/framework/api\';\n\n// 调用 API\nconst user = await api.userApi.getCurrentUser();\nconst data = await api.authApi.login(username, password);\n```\n\n### API 模块\n\n位置: `frontend/framework/api/`\n\n- `auth.js`: 认证相关 API\n- `user.js`: 用户相关 API\n- `project.js`: 项目相关 API\n- `card.js`: 卡片相关 API\n- `content.js`: 内容相关 API（新增）\n- `course.js`: 课程相关 API（新增）\n- `exam.js`: 考试相关 API（新增）\n- `plan.js`: 计划相关 API（新增）\n- `utils.js`: 工具 API\n- `attach.js`: 附件 API\n- `order.js`: 订单 API\n- `wechat.js`: 微信 API\n- `admin/`: 管理端 API\n  - `task.js`: 任务 API\n  - `user.js`: 用户管理 API\n  - `card.js`: 卡片管理 API\n  - `order.js`: 订单管理 API\n\n### HTTP 请求\n\n统一封装在 `frontend/framework/http/index.js`：\n\n```javascript\nimport { get, post } from \'@/framework/http\';\n\n// GET 请求\nconst data = await get(\'/api/user/profile\', { id: 1 });\n\n// POST 请求\nconst result = await post(\'/api/user/login\', { username, password });\n```\n\n### 响应处理\n\n统一响应格式：\n\n```javascript\n{\n  code: 200,    // 200: 成功, 310/311: 未认证, 其他: 错误\n  data: {},     // 业务数据\n  msg: \'\'       // 消息\n}\n```\n\n错误处理：\n\n- 代码 310/311: 自动跳转到登录页\n- 其他错误: 显示错误消息\n- 网络错误: 统一错误提示\n\n## 前端安全加密\n\n### 加密模块\n\n位置: `frontend/framework/security/index.js`\n\n### 使用方法\n\n```javascript\nimport { encrypt, decrypt } from \'@/framework/security\';\n\n// 加密数据\nconst encrypted = encrypt({ userId: 1, name: \'张三\' }, true);\n\n// 解密数据\nconst decrypted = decrypt(encrypted, true);\n```\n\n### 配置\n\n位置: `frontend/config/index.js`\n\n```javascript\nconst Config = {\n    hashData: false,      // 是否启用加密\n    hashKey: \'1234567812345678\',  // 加密密钥（16 字节）\n    hashIv: \'1234567812345678\',   // 初始化向量（16 字节）\n    devUrl: \"/api/magnolia/index.php/\",  // 开发环境 API 地址\n    buildUrl: \"/magnolia/index.php/\",    // 生产环境 API 地址\n    loginPage: \'/login\',              // 登录页面\n    wechatAppid: \'\'                   // 微信 AppID\n};\n\nConfig.url = import.meta.env.DEV ? Config.devUrl : Config.buildUrl;\n```\n\n### 加密算法\n\n- 算法: AES-256-CBC\n- 填充: PKCS7\n- 编码: Base64\n- 支持: UTF-8 中文\n\n### WASM 加密模块（新增）\n\n位置: `resources/wasm/`\n\n系统集成了 WebAssembly 加密模块，提供高性能加密解密操作：\n\n```javascript\nimport {\n    verifyLicense,\n    getLicense,\n    getCurrentDomain,\n    isLicenseValid,\n    getLicenseVersion,\n    encrypt,\n    decrypt,\n    generateKey,\n    generateIV\n} from \"/resources/wasm/release.js\";\n\n// 检查授权状态\nconst currentLicense = getLicense();\nconst licenseValid = isLicenseValid();\n\n// 生成密钥并加密\nconst key = generateKey();\nconst iv = generateIV();\nconst ciphertext = encrypt(\"敏感数据\", key, iv);\n```\n\n**WASM 模块特性：**\n\n- AES-256-CBC 加密算法\n- PKCS7 填充\n- UTF-8 字符编码支持（包括中文）\n- Base64 编码\n- ECDH 密钥交换\n- 会话密钥派生\n- 前后端完全兼容\n- 黑盒保护\n\n## 前端 UI 框架\n\n### 动态 UI 加载\n\n系统根据设备类型动态加载对应的 UI 框架：\n\n位置: `frontend/framework/ui/index.js`\n\n```javascript\nimport loadUI from \'@/framework/ui\';\n\n// PC 端: LayUI Vue\n// 移动端: Vant\n```\n\n### PC 端 UI (LayUI Vue)\n\n- 组件库: @layui/layui-vue ^2.23.3\n- 样式文件: assets/css/desktop/style.css\n- 使用场景: 管理后台、桌面端页面\n\n### 移动端 UI (Vant)\n\n- 组件库: Vant ^4.9.22\n- 样式文件: assets/css/mobile/style.css\n- 使用场景: 移动端页面、H5 页面\n\n### 富文本编辑器\n\n系统集成了两种富文本编辑器：\n\n**Vditor:**\n\n- 版本: ^3.11.2\n- 功能: Markdown 编辑、所见即所得\n- 使用场景: 内容编辑、试题编辑\n\n**WangEditor:**\n\n- 版本: ^5.1.23\n- 功能: 富文本编辑、所见即所得\n- 使用场景: 文章内容编辑、文档编辑\n\n### 视频播放器\n\n- 播放器: Video.js ^8.23.4\n- 功能: 视频播放、课程视频\n- 使用场景: 课程学习、视频教程\n\n### 其他 UI 组件\n\n**Swiper:**\n\n- 版本: ^12.1.3\n- 功能: 轮播图、滑动组件\n- 使用场景: 首页轮播、图片展示\n\n**SortableJS:**\n\n- 版本: ^1.15.2\n- 功能: 拖拽排序\n- 使用场景: 列表排序、卡片拖拽\n\n## 后端控制器规范\n\n所有控制器必须:\n\n1. 继承 `PHPEMS\\Lib\\Rules\\Controller`\n2. 实现 `PHPEMS\\Lib\\Rules\\ControllerInterface` 接口\n3. 提供 `getRoutes()` 方法返回路由映射\n4. 提供 `index()` 方法作为默认动作\n\n### 控制器接口\n\n```php\ninterface ControllerInterface\n{\n    public function getRoutes();  // 返回路由映射数组\n    public function index();      // 默认动作方法\n    public function withFlows($action);   // 为动作添加流程（可选）\n    public function withOutFlows($action); // 为动作排除流程（可选）\n}\n```\n\n### 控制器基类特性\n\n继承自 `PHPEMS\\Lib\\Rules\\Controller` 的控制器可访问：\n\n- `$this->request`: 请求对象\n- `$this->db`: 数据库对象\n- `$this->redis`: Redis 对象\n- `$this->tpl`: 模板对象\n- `$this->style`: 样式对象\n- `$this->user`: 当前用户对象（如果已认证）\n\n## 依赖注入系统\n\n项目内置简单的依赖注入容器 (`PHPEMS\\Lib\\DI\\DI`)，支持:\n\n- 单例模式 (`getInstance()`)\n- 服务绑定 (`bind()`)\n- 自动解析构造函数依赖\n- 闭包工厂函数\n\n### 预绑定服务\n\n在 `boot/boot.php` 中预绑定了以下服务：\n\n- `request`: 请求对象\n- `mysql.default`: MySQL 数据库连接（默认数据库）\n- `mysql.phpems`: MySQL 数据库连接（phpems 数据库）\n- `redis.default`: Redis 连接\n- `tpl.default`: 模板引擎\n- `style.default`: 样式管理器\n\n### 使用示例\n\n```php\n// 获取服务\n$request = DI::getInstance()->get(\'request\');\n$db = DI::getInstance()->get(\'mysql.default\');\n$phpemsDb = DI::getInstance()->get(\'mysql.phpems\');\n\n// 在控制器中直接访问\n$this->db->query(\"SELECT * FROM users\");\n```\n\n## 数据库系统\n\n### MySQL 支持\n\n- **DBProvider**: 数据库连接提供者\n- **DB**: 数据库操作类\n- **QueryBuilder**: 查询构建器\n\n### Redis 支持\n\n- **RedisClient**: Redis 客户端封装\n\n### 数据库配置\n\n**MySQL 配置:** `lib/Config/DataBase/MySql.php`\n\n```php\n\'default\' => [\n    \'type\' => \'mysql\',\n    \'host\' => \'127.0.0.1\',\n    \'port\' => \'3306\',\n    \'user\' => \'root\',\n    \'password\' => \'密码\',\n    \'database\' => \'magnolia\',\n    \'charset\' => \'utf8\',\n    \'tablePrefix\' => \'x2_\'\n]\n```\n\n**Redis 配置:** `lib/Config/DataBase/Redis.php`\n\n## 模板系统\n\n项目使用自定义模板引擎 (`PHPEMS\\Lib\\Tpl\\Tpl`)：\n\n- 模板文件位于各模块的 `Tpls/` 目录\n- 支持变量输出、循环、条件判断\n- 支持模板继承和包含\n- 集成 LayUI 框架和 WangEditor 富文本编辑器\n\n**注意**: 新版本主要使用 Vue 前端，模板引擎主要用于生成页面框架或特定场景。\n\n## 认证和会话系统\n\n### 认证系统\n\n- 支持多种认证驱动\n- 数据提供者抽象\n- 集成到 Auth 流程中间件\n- 前端使用 Pinia 管理认证状态\n\n### 会话管理\n\n- 支持多种会话驱动\n- 会话驱动接口定义\n- 会话提供者管理\n- 前端使用 localStorage 持久化用户信息（加密存储）\n\n## 新增模块详解\n\n### Cert 模块（证书）\n\n位置: `app/Cert/`\n\n证书管理模块，支持证书的生成、管理和验证。\n\n**控制器:**\n\n- `App/`: 用户端证书控制器\n- `Master/`: 管理端证书控制器\n\n**服务层:**\n\n- `Service/Model/`: 证书相关模型\n\n### Crypto 模块（加密）\n\n位置: `app/Crypto/`\n\n提供完整的 AES-256-CBC 加密解密功能，支持前端 WASM 和后端 PHP 的数据安全交换。\n\n**核心组件:**\n\n- `lib/Utils/Crypto/AESCipher.php`: AES-256-CBC 加密解密类\n- `lib/Utils/Crypto/SessionManager.php`: ECDH 密钥交换和会话管理\n- `app/Crypto/Service/CryptoService.php`: 统一的加密服务接口\n\n**API 控制器:**\n\n- `Api/Encrypt.php`: 加密解密 API\n  - `POST /crypto/api/encrypt/encrypt` - 加密数据\n  - `POST /crypto/api/encrypt/decrypt` - 解密数据\n- `Api/Key.php`: 密钥管理 API\n  - `GET /crypto/api/key/get` - 获取当前密钥\n  - `POST /crypto/api/key/update` - 更新密钥\n- `Api/Session.php`: 会话管理 API\n  - `POST /crypto/api/session/init` - 初始化 ECDH 密钥交换\n  - `GET /crypto/api/session/keys` - 获取会话密钥\n  - `POST /crypto/api/session/delete` - 删除会话\n  - `POST /crypto/api/session/clean` - 清理过期会话\n\n**详细文档:** 参见 `app/Crypto/README.md`\n\n### Plan 模块（计划）\n\n位置: `app/Plan/`\n\n学习计划管理模块，支持用户学习计划的创建、跟踪和管理。\n\n**控制器:**\n\n- `App/`: 用户端计划控制器\n- `Master/`: 管理端计划控制器\n\n**服务层:**\n\n- `PlanService.php`: 计划服务\n- `Service/Model/`: 计划相关模型\n\n**前端 API:**\n\n```javascript\n// 获取用户计划统计\nawait api.planApi.getUserPlanStats();\n\n// 获取用户最近计划\nawait api.planApi.getUserRecentPlan();\n\n// 获取我的计划列表\nawait api.planApi.getMyPlans(search);\n```\n\n## 构建和运行\n\n### 环境要求\n\n**后端环境：**\n\n- PHP >= 8.0\n- JSON、PDO、Redis、Mbstring、Fileinfo、GD、OpenSSL、Zip 扩展\n- MySQL 5.7+ 或 MariaDB 10.2+\n- Redis 5.0+（可选）\n\n**前端环境：**\n\n- Node.js >= 16.0\n- npm >= 8.0\n\n### 安装步骤\n\n1. **克隆或下载项目**\n\n   ```bash\n   git clone <repository-url>\n   cd magnolia\n   ```\n2. **安装后端依赖**\n\n   ```bash\n   composer install\n   ```\n3. **安装前端依赖**\n\n   ```bash\n   npm install\n   ```\n4. **配置数据库**\n\n   - 修改 `lib/Config/DataBase/MySql.php` 配置文件\n   - 导入 `magnolia.sql` 数据库脚本\n5. **配置站点**\n\n   - 修改 `lib/Config/Site/` 下的配置文件\n6. **配置前端**\n\n   - 修改 `frontend/config/index.js` 中的 API 地址\n7. **确保 Web 服务器配置**\n\n   - Web 服务器根目录指向项目根目录\n   - 配置 URL 重写规则（.htaccess）\n\n### 开发模式\n\n**启动前端开发服务器：**\n\n```bash\nnpm run dev\n```\n\n开发服务器默认运行在 `http://localhost:5173`，并代理 API 请求到后端。\n\n**后端开发：**\n\n- 配置 Web 服务器（Apache/Nginx）指向项目根目录\n- 确保 PHP 扩展已启用\n- 确保数据库和 Redis 服务正在运行\n\n### 生产构建\n\n**构建前端：**\n\n```bash\nnpm run build\n```\n\n构建输出到 `public/assets/` 目录。\n\n**预览构建结果：**\n\n```bash\nnpm run preview\n```\n\n### PHP 脚本\n\n项目提供了以下 Composer 脚本：\n\n```bash\n# 运行测试\ncomposer test\n\n# 运行测试并生成覆盖率报告\ncomposer test:coverage\n\n# 运行单元测试\ncomposer test:unit\n\n# 运行集成测试\ncomposer test:integration\n\n# 运行静态分析\ncomposer analyze\n```\n\n### CLI 脚本工具\n\n项目提供了以下 CLI 脚本用于代码生成：\n\n```bash\n# 生成控制器\nphp cli/generate_controller.php --module=模块名 --type=类型(Master/App) --controller=控制器名\n\n# 生成模型\nphp cli/generate_model.php --module=模块名 --table=表名\n\n# 生成试题\nphp cli/generate_questions.php\n```\n\n### 开发工作流\n\n1. **启动开发环境**\n\n   ```bash\n   # 终端 1: 启动前端开发服务器\n   npm run dev\n\n   # 终端 2: 启动后端服务器（如果需要）\n   php -S localhost:8000\n   ```\n2. **开发新功能**\n\n   - 前端: 在 `frontend/` 目录下开发 Vue 组件和页面\n   - 后端: 在 `app/` 目录下开发控制器和服务\n3. **调试**\n\n   - 前端: 使用浏览器 DevTools\n   - 后端: 查看 `storage/logs/error.log`\n4. **提交代码**\n\n   ```bash\n   git add .\n   git commit -m \"描述变更\"\n   git push\n   ```\n\n## 插件系统\n\n项目支持插件扩展：\n\n- 插件放置在 `plugins/` 目录\n- 插件路由以 `/plugins/` 开头\n- 插件命名空间: `PHPEMS\\Plugins\\{PluginName}`\n- 插件遵循与核心模块相同的目录结构\n\n### 示例插件\n\n`plugins/Demo/` 提供了一个示例插件，可供参考。\n\n## 开发约定\n\n### 命名规范\n\n**PHP 端：**\n\n- **类名**: PascalCase (首字母大写驼峰式)\n- **方法名**: camelCase (首字母小写驼峰式)\n- **模块名**: 首字母大写\n- **控制器名**: 首字母大写\n- **动作名**: 首字母小写\n- **常量**: 全大写，下划线分隔\n\n**前端 JavaScript/Vue：**\n\n- **组件名**: PascalCase\n- **文件名**: PascalCase (组件), camelCase (工具/模块)\n- **变量/函数**: camelCase\n- **常量**: UPPER_SNAKE_CASE\n\n### 目录结构约定\n\n**PHP 端：**\n\n- 每个模块在 `app/` 下有独立目录\n- 控制器必须放在 `Controller/` 子目录\n- 服务类放在 `Service/` 子目录\n- 模型类放在 `Service/Model/` 子目录\n- 模板文件放在 `Tpls/` 子目录\n- 插件必须遵循相同的目录结构\n\n**前端：**\n\n- 页面组件放在 `views/` 目录\n- 可复用组件放在 `components/` 目录\n- API 调用放在 `framework/api/` 目录\n- 工具函数放在 `framework/utils/` 目录\n- 状态管理放在 `stores/` 目录\n- 路由配置放在 `router/` 目录\n\n### HTTP 请求规范\n\n**后端 API：**\n\n- **敏感操作**: 必须使用 POST 请求\n- **数据修改**: 使用 POST、PUT 或 DELETE\n- **数据查询**: 可以使用 GET（但不涉及敏感数据）\n\n**前端 API 调用：**\n\n- 统一使用 `frontend/framework/api/` 中的 API 模块\n- 使用代理模式按需加载\n- 统一错误处理\n\n### 错误处理\n\n**后端：**\n\n- 404 错误: 当控制器类不存在时返回\"页面未找到\"\n- 依赖解析错误: 当无法解析构造函数参数时抛出异常\n- 使用 `PHPEMS\\Lib\\Rules\\Error` 统一错误处理\n- 使用 `PHPEMS\\Lib\\Rules\\Message` 统一消息处理\n\n**前端：**\n\n- 统一 HTTP 错误处理（`frontend/framework/http/index.js`）\n- 业务错误: 显示错误消息\n- 网络错误: 显示网络异常提示\n- 认证错误: 自动跳转到登录页\n\n## 扩展点\n\n### 可扩展组件\n\n**后端：**\n\n1. **Flow 组件**: 可扩展 Init、Auth、Json、Tpl 等流程处理\n2. **Auth 驱动**: 在 `lib/Auth/Drivers/` 下添加新的认证驱动\n3. **Session 驱动**: 在 `lib/Session/Drivers/` 下添加新的会话驱动\n4. **Cache 组件**: 在 `lib/Cache/` 下实现具体的缓存驱动\n5. **Utils 工具类**: 在 `lib/Utils/` 下添加通用工具类\n6. **插件系统**: 通过 plugins 目录添加新功能\n7. **AI 客户端**: 扩展 `lib/AI/AIClient.php` 支持更多 AI 服务\n8. **Crypto 模块**: 扩展 `lib/Utils/Crypto/` 添加新的加密算法\n\n**前端：**\n\n1. **API 模块**: 在 `framework/api/` 下添加新的 API 模块\n2. **组件**: 在 `components/` 下添加可复用组件\n3. **工具函数**: 在 `framework/utils/` 下添加工具函数\n4. **UI 框架**: 在 `framework/ui/` 下配置 UI 框架加载\n5. **状态管理**: 在 `stores/` 下添加新的 store\n\n### 模型扩展\n\n- 使用 `generate_model.php` 脚本生成数据表对应的模型类\n- 模型继承 `PHPEMS\\Lib\\Rules\\Model`\n- 在 `app/{Module}/Service/Model/` 下组织模型类\n\n### 控制器扩展\n\n- 使用 `generate_controller.php` 脚本生成控制器类\n- 控制器必须继承 `PHPEMS\\Lib\\Rules\\Controller`\n- 在 `app/{Module}/Controller/{Type}/` 下组织控制器\n\n## 性能优化\n\n**后端：**\n\n- **依赖注入**: 使用单例模式减少重复实例化\n- **自动加载**: 利用 Composer 的 PSR-4 自动加载优化类加载\n- **数据库**: 使用查询构建器优化 SQL，使用 Redis 缓存热点数据\n- **会话**: 使用 Redis 存储会话提高性能\n\n**前端：**\n\n- **按需加载**: API 模块和 UI 框架按需加载\n- **代码分割**: Vite 自动进行代码分割\n- **静态资源**: 使用 Vite 优化静态资源\n- **缓存**: 使用 localStorage 持久化数据\n- **路由懒加载**: 页面组件懒加载\n- **WASM 加速**: 使用 WebAssembly 提升加密性能\n\n## 安全注意事项\n\n**后端：**\n\n- **输入验证**: 使用 `PHPEMS\\Lib\\Utils\\Validator` 验证所有用户输入\n- **XSS 防护**: 模板引擎自动转义输出内容\n- **CSRF 防护**: 在表单提交中使用 CSRF 令牌\n- **SQL 注入**: 使用预处理语句或查询构建器\n- **文件上传**: 限制上传文件类型和大小\n- **认证授权**: 使用完整的认证和会话系统\n- **敏感数据**: 不要在日志中记录敏感信息\n\n**前端：**\n\n- **数据加密**: 敏感数据使用 AES 加密存储\n- **XSS 防护**: Vue 自动转义 HTML\n- **CSRF 防护**: 使用 Cookie 的 SameSite 属性\n- **API 安全**: 敏感操作使用 POST 请求\n- **环境隔离**: 开发环境和生产环境分离\n- **WASM 安全**: 使用 WASM 模块进行黑盒加密保护\n\n## 维护指南\n\n### 添加新功能\n\n**后端：**\n\n1. 确定功能所属模块\n2. 使用 CLI 脚本生成控制器和模型\n3. 实现业务逻辑\n4. 更新路由配置（如果需要自定义路由）\n5. 更新文档\n\n**前端：**\n\n1. 确定功能所属模块（PC/移动）\n2. 创建 API 调用模块（如果需要）\n3. 创建页面组件和视图\n4. 更新路由配置\n5. 更新状态管理（如果需要）\n6. 更新文档\n\n### 调试技巧\n\n**后端：**\n\n- 检查 PHP 错误日志: `storage/logs/error.log`\n- 使用 `PHPEMS\\Lib\\Utils\\FileLogger` 记录调试信息\n- 验证路由是否正确解析到控制器\n- 检查依赖注入是否正确配置\n\n**前端：**\n\n- 使用浏览器 DevTools 调试\n- 检查网络请求和响应\n- 查看 Vue DevTools\n- 检查 localStorage 中的数据\n- 使用 console.log 调试\n\n### 常见问题\n\n**后端：**\n\n1. **404 错误**: 检查控制器类路径和命名是否正确\n2. **依赖解析失败**: 检查构造函数参数是否有默认值或可为空\n3. **自动加载失败**: 检查命名空间和目录结构是否匹配\n4. **插件不工作**: 检查插件目录结构和命名空间是否正确\n5. **数据库连接失败**: 检查数据库配置文件和网络连接\n6. **Redis 连接失败**: 检查 Redis 服务是否启动和配置是否正确\n\n**前端：**\n\n1. **API 调用失败**: 检查 API 地址配置和网络连接\n2. **路由错误**: 检查路由配置和组件路径\n3. **组件不加载**: 检查组件导入路径和命名\n4. **状态丢失**: 检查 localStorage 和加密配置\n5. **UI 样式错误**: 检查 UI 框架加载和样式文件\n6. **WASM 加载失败**: 确保通过 HTTP 服务器访问（不能使用 file:// 协议）\n\n### 代码质量\n\n**后端：**\n\n- 保持代码风格一致\n- 编写清晰的注释和文档\n- 遵循 SOLID 原则\n- 使用 PSR 规范\n- 运行静态分析: `composer analyze`\n- 运行测试: `composer test`\n\n**前端：**\n\n- 使用 ESLint 检查代码规范（如果配置）\n- 使用 TypeScript 类型检查（如果配置）\n- 组件化开发\n- 遵循 Vue 3 最佳实践\n\n## 升级指南\n\n### 从早期版本升级\n\n1. 备份现有数据和代码\n2. 更新 `composer.json` 依赖\n3. 运行 `composer update`\n4. 更新 `package.json` 依赖\n5. 运行 `npm install`\n6. 检查配置文件变更\n7. 运行数据库迁移（如果有）\n8. 测试所有功能\n9. 重新构建前端: `npm run build`\n\n### 版本兼容性\n\n- PHP >= 8.0 是最低要求\n- 数据库版本要求: MySQL 5.7+ 或 MariaDB 10.2+\n- Redis 5.0+ 用于会话和缓存（推荐）\n- Node.js >= 16.0 用于前端开发\n- OpenSSL 扩展用于加密功能（必需）\n\n## 快速开始\n\n### 开发环境快速启动\n\n1. **安装依赖**\n\n   ```bash\n   composer install\n   npm install\n   ```\n2. **配置**\n\n   - 复制并编辑配置文件\n   - 配置数据库连接\n   - 配置前端 API 地址\n   - 导入 `magnolia.sql` 数据库脚本\n3. **启动开发服务器**\n\n   ```bash\n   # 终端 1\n   npm run dev\n\n   # 终端 2（如果需要）\n   php -S localhost:8000\n   ```\n4. **访问应用**\n\n   - 前端开发服务器: http://localhost:5173\n   - 后端 API: http://localhost:8000 或配置的域名\n\n### 生产环境部署\n\n1. **构建前端**\n\n   ```bash\n   npm run build\n   ```\n2. **配置 Web 服务器**\n\n   - 指向项目根目录\n   - 配置 URL 重写规则\n   - 配置 HTTPS（推荐）\n3. **设置文件权限**\n\n   - storage/ 目录可写\n   - logs/ 目录可写\n4. **配置缓存**\n\n   - 启用 Redis\n   - 配置 Redis 连接\n5. **监控日志**\n\n   - 定期检查 `storage/logs/error.log`\n\n## 联系与支持\n\n如有问题或建议，请通过以下方式联系：\n\n- 提交 Issue\n- 发送邮件\n- 查看文档\n\n---\n\n**最后更新**: 2026-07-18\n', '', 0);
-INSERT INTO `x2_course` VALUES (4, '视频测试', 'video', 1, 0, 'storage/attach/public/20260724/f2abe7e26013c9c618c5a4817816b924.png', 1, 1784853947, 1784853947, 0, '<p>视频测试</p>', 'http://114.139.215.21:12371/@/kodbox/?explorer/share/file&hash=b91f74IZO2tycbctZpjp7GRO5uy28X8nmQ8A44fOqE4b4m3EVCT5fKU8pMuCwrFz5Xda&name=/12333.mp4', 0);
+INSERT INTO `x2_course` VALUES (8, '内部课程', 'pdf', 2, 0, '', 1, 1798594377, 1798594377, 0, '', 'storage/attach/public/20261230/8e4c8db5f40294b0627284b466177e40.pdf', 0);
 
 -- ----------------------------
 -- Table structure for x2_course_category
@@ -221,15 +737,12 @@ CREATE TABLE `x2_course_category`  (
   PRIMARY KEY (`catid`) USING BTREE,
   INDEX `catlite`(`catlite` ASC, `catparent` ASC) USING BTREE,
   INDEX `catuseurl`(`catuseurl` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_course_category
 -- ----------------------------
-INSERT INTO `x2_course_category` VALUES (1, 'phpems', 'storage/attach/public/20260719/83d751018930302939ccb39e9c2f57fe.png', 0, 1, '', 0, '');
-INSERT INTO `x2_course_category` VALUES (2, '人工智能', 'storage/attach/public/20260723/4ddceac741ab881783b20f0d543dea99.png', 3, 0, '', 0, '人工智能');
-INSERT INTO `x2_course_category` VALUES (3, '父级分类', 'storage/attach/public/20260723/e3599910120ce2d59dbf3866f86ccf8e.png', 0, 1, '', 0, '');
-INSERT INTO `x2_course_category` VALUES (4, '缩略图测试', '', 0, 2, '', 0, '');
+INSERT INTO `x2_course_category` VALUES (8, '编程学习', '', 0, 0, '', 0, '');
 
 -- ----------------------------
 -- Table structure for x2_course_log
@@ -249,14 +762,12 @@ CREATE TABLE `x2_course_log`  (
   INDEX `loguserid`(`logpassport` ASC, `logcourseid` ASC) USING BTREE,
   INDEX `logtime`(`logtime` ASC) USING BTREE,
   INDEX `logplanid`(`logplanid` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_course_log
 -- ----------------------------
-INSERT INTO `x2_course_log` VALUES (1, '0025896gd42safx0001', 0, 2, 1784601813, 1, 0, 0, NULL);
-INSERT INTO `x2_course_log` VALUES (2, '0025896gd42safx0001', 0, 3, 1784601815, 1, 0, 0, NULL);
-INSERT INTO `x2_course_log` VALUES (3, '0025896gd42safx0001', 0, 4, 1784853956, 0, 0, 720, NULL);
+INSERT INTO `x2_course_log` VALUES (8, '0025896gd42safx0001', 0, 8, 1798595503, 1, 0, 0, NULL);
 
 -- ----------------------------
 -- Table structure for x2_course_member
@@ -271,12 +782,12 @@ CREATE TABLE `x2_course_member`  (
   PRIMARY KEY (`cmid`) USING BTREE,
   INDEX `cmpassport`(`cmpassport` ASC) USING BTREE,
   INDEX `cmcsid`(`cmcsid` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_course_member
 -- ----------------------------
-INSERT INTO `x2_course_member` VALUES (1, '0025896gd42safx0001', 1, 1784601804, 1793696505);
+INSERT INTO `x2_course_member` VALUES (4, '0025896gd42safx0001', 2, 1798596049, 1801188049);
 
 -- ----------------------------
 -- Table structure for x2_course_price
@@ -289,12 +800,12 @@ CREATE TABLE `x2_course_price`  (
   `cpamount` int NULL DEFAULT NULL,
   PRIMARY KEY (`cpid`) USING BTREE,
   INDEX `cpcsid`(`cpcsid` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_course_price
 -- ----------------------------
-INSERT INTO `x2_course_price` VALUES (1, 1, 30, 0);
+INSERT INTO `x2_course_price` VALUES (2, 2, 30, 30);
 
 -- ----------------------------
 -- Table structure for x2_course_progress
@@ -309,7 +820,7 @@ CREATE TABLE `x2_course_progress`  (
   INDEX `cppassport`(`cppassport` ASC) USING BTREE,
   INDEX `cpcsid`(`cpcsid` ASC) USING BTREE,
   INDEX `cpstatus`(`cpstatus` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_course_progress
@@ -327,12 +838,12 @@ CREATE TABLE `x2_course_session`  (
   PRIMARY KEY (`csnid`) USING BTREE,
   UNIQUE INDEX `csnpassport`(`csnpassport` ASC) USING BTREE,
   INDEX `csncsid`(`csncsid` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_course_session
 -- ----------------------------
-INSERT INTO `x2_course_session` VALUES (1, '0025896gd42safx0001', 1, 0);
+INSERT INTO `x2_course_session` VALUES (3, '0025896gd42safx0001', 2, 0);
 
 -- ----------------------------
 -- Table structure for x2_course_subject
@@ -356,12 +867,117 @@ CREATE TABLE `x2_course_subject`  (
   INDEX `cscatid`(`cscatid` ASC) USING BTREE,
   INDEX `cuserid`(`csuserid` ASC) USING BTREE,
   INDEX `cssequence`(`cssequence` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_course_subject
 -- ----------------------------
-INSERT INTO `x2_course_subject` VALUES (1, 'PHPEMS LITE', 1, 1, 1784461088, 'storage/attach/public/20260719/eee63a96d3e50acbb5685a443411456c.png', 0, 1, 1, 0, 'PHPEMS LITE', '<p>PHPEMS LITE</p>');
+INSERT INTO `x2_course_subject` VALUES (2, 'Rust编程', 8, 1, 1798594351, '/phpemsvue/index.php/attach/app/download/index?key=6f86ba8537436ab2803096c26d1a4732', 0, 0, 0, 0, '', '');
+
+-- ----------------------------
+-- Table structure for x2_demo_note
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_demo_note`;
+CREATE TABLE `x2_demo_note`  (
+  `noteid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `notetitle` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT '' COMMENT '标题',
+  `notecontent` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL COMMENT '内容',
+  `noteplugin` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'demo' COMMENT '所属插件',
+  `notetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  PRIMARY KEY (`noteid`) USING BTREE,
+  INDEX `idx_plugin_time`(`noteplugin` ASC, `notetime` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_0900_ai_ci COMMENT = '示例插件便签表' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_demo_note
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for x2_discuss_audit
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_discuss_audit`;
+CREATE TABLE `x2_discuss_audit`  (
+  `auditid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '审核记录主键',
+  `auditpostid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '留言ID',
+  `auditadminid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '审核人ID',
+  `auditaction` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '1通过 2拒绝 3删除',
+  `auditnote` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '审核备注',
+  `audittime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '审核时间',
+  PRIMARY KEY (`auditid`) USING BTREE,
+  INDEX `idx_post_time`(`auditpostid` ASC, `audittime` ASC) USING BTREE,
+  INDEX `idx_admin_time`(`auditadminid` ASC, `audittime` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '课后练习讨论审核记录' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_discuss_audit
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for x2_discuss_post
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_discuss_post`;
+CREATE TABLE `x2_discuss_post`  (
+  `discussid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '留言主键',
+  `discussbasicid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '考场ID',
+  `discussquestionid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '题目ID',
+  `discusspointid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '知识点ID',
+  `discussuserid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '留言用户ID',
+  `discussparentid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '父留言ID，0为一级留言',
+  `discusscontent` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '留言正文',
+  `discussstatus` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '0待审核 1已通过 2已拒绝 3已删除',
+  `discussaudituserid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '审核人ID',
+  `discussaudittime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '审核时间',
+  `discussauditnote` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '审核备注/拒绝原因',
+  `discussip` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '留言IP，用于审核追溯',
+  `discussua` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT 'User-Agent，用于审核追溯',
+  `discusscreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  `discussupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  `discussdeletetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '作者删除时间',
+  PRIMARY KEY (`discussid`) USING BTREE,
+  INDEX `idx_question_status_time`(`discussbasicid` ASC, `discussquestionid` ASC, `discussstatus` ASC, `discussparentid` ASC, `discusscreatetime` ASC) USING BTREE,
+  INDEX `idx_user_time`(`discussuserid` ASC, `discusscreatetime` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '课后练习讨论留言' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_discuss_post
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for x2_exam_answer
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_exam_answer`;
+CREATE TABLE `x2_exam_answer`  (
+  `eanswerid` int NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `eansweruserid` int NOT NULL COMMENT '用户ID',
+  `eanswerbasicid` int NOT NULL COMMENT '考场/科目ID',
+  `eanswerpointid` int NOT NULL COMMENT '知识点ID',
+  `eanswerquestionid` int NOT NULL COMMENT '题目ID',
+  `eanswermaterialid` int NOT NULL DEFAULT 0 COMMENT '材料题父题ID，0表示无材料',
+  `eanswerlasttext` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL COMMENT '最近一次作答内容：选择题存选项字母，主观题存原文或自评值',
+  `eanswerlastcorrect` tinyint NULL DEFAULT NULL COMMENT '最近一次判定：1正确、0错误、NULL未判定',
+  `eanswerfirstcorrect` tinyint NULL DEFAULT NULL COMMENT '第一次判定：1正确、0错误、NULL未判定',
+  `eanswertimes` int NOT NULL DEFAULT 0 COMMENT '累计作答次数',
+  `eanswerrightcount` int NOT NULL DEFAULT 0 COMMENT '累计判定正确次数',
+  `eanswerwrongcount` int NOT NULL DEFAULT 0 COMMENT '累计判定错误次数',
+  `eanswerfirsttime` int NOT NULL DEFAULT 0 COMMENT '首次作答时间',
+  `eanswerlasttime` int NOT NULL DEFAULT 0 COMMENT '最后作答时间',
+  PRIMARY KEY (`eanswerid`) USING BTREE,
+  UNIQUE INDEX `uk_answer_user_basic_point_question`(`eansweruserid` ASC, `eanswerbasicid` ASC, `eanswerpointid` ASC, `eanswerquestionid` ASC) USING BTREE,
+  INDEX `idx_answer_user_basic_result`(`eansweruserid` ASC, `eanswerbasicid` ASC, `eanswerlastcorrect` ASC, `eanswerlasttime` ASC) USING BTREE,
+  INDEX `idx_answer_basic_point`(`eanswerbasicid` ASC, `eanswerpointid` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 33 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '练习答题明细' ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of x2_exam_answer
+-- ----------------------------
+INSERT INTO `x2_exam_answer` VALUES (25, 1, 1, 89, 448, 0, 'A', 1, 1, 1, 1, 0, 1798198963, 1798198963);
+INSERT INTO `x2_exam_answer` VALUES (26, 1, 1, 89, 449, 0, 'A', 1, 1, 1, 1, 0, 1798198967, 1798198967);
+INSERT INTO `x2_exam_answer` VALUES (27, 1, 1, 89, 450, 0, '', NULL, NULL, 1, 0, 0, 1798198971, 1798198971);
+INSERT INTO `x2_exam_answer` VALUES (28, 1, 1, 90, 451, 0, 'A', 1, 1, 1, 1, 0, 1798202961, 1798202961);
+INSERT INTO `x2_exam_answer` VALUES (29, 1, 1, 90, 452, 0, 'B', 0, 0, 1, 0, 1, 1798202968, 1798202968);
+INSERT INTO `x2_exam_answer` VALUES (30, 1, 1, 90, 453, 0, 'A', NULL, NULL, 1, 0, 0, 1798202977, 1798202977);
+INSERT INTO `x2_exam_answer` VALUES (31, 1, 1, 90, 1027, 0, 'A', NULL, NULL, 1, 0, 0, 1798202987, 1798202987);
+INSERT INTO `x2_exam_answer` VALUES (32, 1, 1, 91, 454, 0, 'B', 0, 0, 1, 0, 1, 1798290718, 1798290718);
 
 -- ----------------------------
 -- Table structure for x2_exam_basic
@@ -370,6 +986,7 @@ DROP TABLE IF EXISTS `x2_exam_basic`;
 CREATE TABLE `x2_exam_basic`  (
   `basicid` int NOT NULL AUTO_INCREMENT,
   `basic` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '',
+  `basiccatid` int NULL DEFAULT NULL,
   `basicsubjectid` int NOT NULL DEFAULT 0,
   `basicnumber` int NULL DEFAULT NULL,
   `basicfacetime` int NULL DEFAULT NULL,
@@ -379,13 +996,38 @@ CREATE TABLE `x2_exam_basic`  (
   `basicdescribe` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL,
   `basictext` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL,
   PRIMARY KEY (`basicid`) USING BTREE,
-  INDEX `basicsubjectid`(`basicsubjectid` ASC) USING BTREE
+  INDEX `basicsubjectid`(`basicsubjectid` ASC) USING BTREE,
+  INDEX `basiccatid`(`basiccatid` ASC) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_exam_basic
 -- ----------------------------
-INSERT INTO `x2_exam_basic` VALUES (1, '植物学', 1, 1, 0, '{\"1\":[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"],\"2\":[\"8\",\"9\",\"10\",\"11\",\"12\",\"13\",\"14\"],\"3\":[\"15\",\"16\",\"17\",\"18\",\"19\",\"20\",\"21\"],\"4\":[\"22\",\"23\",\"24\",\"25\",\"26\",\"27\"],\"5\":[\"28\",\"29\",\"30\",\"31\",\"32\",\"33\"],\"6\":[\"34\",\"35\",\"36\",\"37\",\"38\",\"39\"]}', '{\"rulemodel\":0,\"model\":0,\"changesequence\":1,\"auto\":[\"1\"],\"autotemplate\":\"1\",\"self\":[\"1\"],\"selftemplate\":\"0\",\"selectrule\":0,\"fullsubmit\":0,\"unjointime\":\"0\",\"examnumber\":\"0\",\"screennumber\":\"0\",\"notviewscore\":0}', 'storage/attach/public/20260720/6f1fa7eca89ecdc9e24b01186f1a11bb.png', '植物学', '');
+INSERT INTO `x2_exam_basic` VALUES (1, '七年级历史', 2, 4, 4, 0, '{\"21\":[\"89\",\"90\",\"91\",\"92\",\"93\",\"94\",\"95\"],\"22\":[\"96\",\"97\",\"98\",\"99\",\"100\",\"101\",\"102\",\"103\",\"104\"],\"23\":[\"105\",\"106\",\"107\",\"108\",\"109\",\"110\",\"111\",\"112\",\"113\"],\"24\":[\"114\",\"115\",\"116\",\"117\",\"118\",\"119\",\"120\",\"121\",\"122\",\"123\",\"124\",\"125\"],\"25\":[\"126\",\"127\",\"128\",\"129\",\"130\",\"131\",\"132\",\"133\"],\"26\":[\"134\",\"135\",\"136\",\"137\",\"138\",\"139\",\"140\",\"141\",\"142\",\"143\",\"144\",\"145\"],\"27\":[\"146\",\"147\",\"148\",\"149\",\"150\",\"151\",\"152\"],\"28\":[\"153\",\"154\",\"155\",\"156\",\"157\",\"158\",\"159\",\"160\",\"161\",\"162\",\"163\",\"164\",\"165\"],\"29\":[\"166\",\"167\",\"168\",\"169\",\"170\",\"171\",\"172\",\"173\"],\"30\":[\"174\",\"175\",\"176\",\"177\",\"178\",\"179\",\"180\",\"181\",\"182\",\"183\"],\"31\":[\"184\",\"185\",\"186\",\"187\",\"188\",\"189\",\"190\",\"191\"],\"32\":[\"192\",\"193\",\"194\",\"195\",\"196\",\"197\",\"198\",\"199\",\"200\"],\"33\":[\"201\",\"202\",\"203\",\"204\",\"205\",\"206\",\"207\",\"208\",\"209\"],\"34\":[\"210\",\"211\",\"212\",\"213\",\"214\",\"215\",\"216\",\"217\",\"218\",\"219\"],\"35\":[\"220\",\"221\",\"222\",\"223\",\"224\",\"225\",\"226\",\"227\"],\"36\":[\"228\",\"229\",\"230\",\"231\",\"232\",\"233\"],\"37\":[\"234\",\"235\",\"236\",\"237\",\"238\",\"239\"],\"38\":[\"240\",\"241\",\"242\",\"243\",\"244\",\"245\",\"246\"],\"39\":[\"247\",\"248\",\"249\",\"250\",\"251\",\"252\",\"253\",\"254\"],\"40\":[\"255\",\"256\",\"257\",\"258\",\"259\",\"260\",\"261\"]}', '{\"rulemodel\":0,\"model\":0,\"changesequence\":0,\"auto\":[\"2\"],\"autotemplate\":\"1\",\"self\":[\"2\"],\"selftemplate\":\"0\",\"selectrule\":0,\"fullsubmit\":0,\"unjointime\":\"0\",\"examnumber\":\"0\",\"screennumber\":\"0\",\"notviewscore\":0}', 'storage/attach/public/20260720/6f1fa7eca89ecdc9e24b01186f1a11bb.png', '历史', '');
+
+-- ----------------------------
+-- Table structure for x2_exam_category
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_exam_category`;
+CREATE TABLE `x2_exam_category`  (
+  `catid` int NOT NULL AUTO_INCREMENT,
+  `catlite` int NOT NULL DEFAULT 0,
+  `catname` varchar(240) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '',
+  `catthumb` varchar(240) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '',
+  `caturl` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '',
+  `catuseurl` int NOT NULL DEFAULT 0,
+  `catparent` int NULL DEFAULT 0,
+  `catdes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL,
+  PRIMARY KEY (`catid`) USING BTREE,
+  INDEX `catlite`(`catlite` ASC, `catparent` ASC) USING BTREE,
+  INDEX `catuseurl`(`catuseurl` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+
+-- ----------------------------
+-- Records of x2_exam_category
+-- ----------------------------
+INSERT INTO `x2_exam_category` VALUES (1, 0, '主科', '', '', 0, 0, '');
+INSERT INTO `x2_exam_category` VALUES (2, 1, '小四门', '', '', 0, 0, '');
 
 -- ----------------------------
 -- Table structure for x2_exam_exercise
@@ -404,11 +1046,14 @@ CREATE TABLE `x2_exam_exercise`  (
   INDEX `exerbasicid`(`exerbasicid` ASC) USING BTREE,
   INDEX `exerknowsid`(`exerpointid` ASC) USING BTREE,
   INDEX `exerplanid`(`exerplanid` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 13 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 23 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_exam_exercise
 -- ----------------------------
+INSERT INTO `x2_exam_exercise` VALUES (20, 1, 0, 1, 89, 3, 0);
+INSERT INTO `x2_exam_exercise` VALUES (21, 1, 0, 1, 90, 4, 0);
+INSERT INTO `x2_exam_exercise` VALUES (22, 1, 0, 1, 91, 2, 0);
 
 -- ----------------------------
 -- Table structure for x2_exam_favor
@@ -423,11 +1068,13 @@ CREATE TABLE `x2_exam_favor`  (
   PRIMARY KEY (`favorid`) USING BTREE,
   INDEX `favoruserid`(`favorpassport` ASC, `favorquestionid` ASC, `favortime` ASC) USING BTREE,
   INDEX `favorsubjectid`(`favorsubjectid` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_exam_favor
 -- ----------------------------
+INSERT INTO `x2_exam_favor` VALUES (7, '0025896gd42safx0001', 4, 454, 1798290731);
+INSERT INTO `x2_exam_favor` VALUES (8, '0025896gd42safx0001', 4, 455, 1798290733);
 
 -- ----------------------------
 -- Table structure for x2_exam_feedback
@@ -446,7 +1093,7 @@ CREATE TABLE `x2_exam_feedback`  (
   PRIMARY KEY (`fbid`) USING BTREE,
   INDEX `fbquestionid`(`fbquestionid` ASC, `fbuserid` ASC) USING BTREE,
   INDEX `fbtype`(`fbtype` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_exam_feedback
@@ -486,12 +1133,11 @@ CREATE TABLE `x2_exam_history`  (
   INDEX `ehneedresit`(`ehneedresit` ASC) USING BTREE,
   INDEX `ehispass`(`ehispass` ASC) USING BTREE,
   INDEX `ehplanid`(`ehplanid` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 27 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_exam_history
 -- ----------------------------
-INSERT INTO `x2_exam_history` VALUES (10, 0, 1, '植物学', 1, 1, 5, 0.00, '0025896gd42safx0001', 1791010785, 1791010790, 1, 0, 0, 0, '', 0, '{\"setting\":{\"totalScore\":100,\"totalTime\":60,\"passMark\":\"60.00\"},\"pointAnalysis\":{\"totalPointScore\":{\"1\":4,\"9\":2,\"11\":4,\"12\":6,\"15\":2,\"27\":2,\"33\":2,\"37\":2,\"7\":2,\"22\":4,\"19\":4,\"20\":4,\"25\":4,\"31\":2,\"8\":2,\"21\":10,\"26\":2,\"14\":6,\"34\":2,\"5\":2,\"2\":2,\"13\":2,\"23\":4,\"29\":2,\"4\":2,\"38\":2,\"39\":2,\"35\":2,\"36\":2,\"6\":4,\"10\":4},\"rightPointScore\":{\"1\":0,\"9\":0,\"11\":0,\"12\":0,\"15\":0,\"27\":0,\"33\":0,\"37\":0,\"7\":0,\"22\":0,\"19\":0,\"20\":0,\"25\":0,\"31\":0,\"8\":0,\"21\":0,\"26\":0,\"14\":0,\"34\":0,\"5\":0,\"2\":0,\"13\":0,\"23\":0,\"29\":0,\"4\":0,\"38\":0,\"39\":0,\"35\":0,\"36\":0,\"6\":0,\"10\":0},\"totalPointNumber\":{\"1\":2,\"9\":1,\"11\":2,\"12\":3,\"15\":1,\"27\":1,\"33\":1,\"37\":1,\"7\":1,\"22\":2,\"19\":2,\"20\":2,\"25\":2,\"31\":1,\"8\":1,\"21\":5,\"26\":1,\"14\":3,\"34\":1,\"5\":1,\"2\":1,\"13\":1,\"23\":2,\"29\":1,\"4\":1,\"38\":1,\"39\":1,\"35\":1,\"36\":1,\"6\":2,\"10\":2},\"rightPointNumber\":{\"1\":0,\"9\":0,\"11\":0,\"12\":0,\"15\":0,\"27\":0,\"33\":0,\"37\":0,\"7\":0,\"22\":0,\"19\":0,\"20\":0,\"25\":0,\"31\":0,\"8\":0,\"21\":0,\"26\":0,\"14\":0,\"34\":0,\"5\":0,\"2\":0,\"13\":0,\"23\":0,\"29\":0,\"4\":0,\"38\":0,\"39\":0,\"35\":0,\"36\":0,\"6\":0,\"10\":0}},\"questionTypeAnalysis\":{\"totalTypeScore\":{\"1\":80,\"2\":20},\"rightTypeScore\":{\"1\":0,\"2\":0},\"totalTypeNumber\":{\"1\":40,\"2\":10},\"rightTypeNumber\":{\"1\":0,\"2\":0}}}', '127.0.0.1', '127.0.0.1', '电脑:Edge', '电脑:Edge');
 
 -- ----------------------------
 -- Table structure for x2_exam_history_detail
@@ -508,12 +1154,11 @@ CREATE TABLE `x2_exam_history_detail`  (
   `ehdtimes` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL,
   PRIMARY KEY (`ehdid`) USING BTREE,
   UNIQUE INDEX `ehdehid`(`ehdehid` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 27 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_exam_history_detail
 -- ----------------------------
-INSERT INTO `x2_exam_history_detail` VALUES (10, 10, '{\"3\":0,\"26\":0,\"33\":0,\"35\":0,\"45\":0,\"70\":0,\"83\":0,\"92\":0,\"105\":0,\"109\":0,\"132\":0,\"153\":0,\"190\":0,\"202\":0,\"204\":0,\"216\":0,\"224\":0,\"244\":0,\"257\":0,\"262\":0,\"41\":0,\"42\":0,\"85\":0,\"103\":0,\"117\":0,\"122\":0,\"131\":0,\"144\":0,\"152\":0,\"154\":0,\"160\":0,\"174\":0,\"194\":0,\"210\":0,\"212\":0,\"233\":0,\"236\":0,\"254\":0,\"269\":0,\"270\":0}', '{\"totalScore\":100,\"totalTime\":60,\"passMark\":\"60.00\",\"questionTypeSort\":[1,2,3,4],\"scaleModel\":0,\"type\":1,\"questionTypes\":{\"1\":{\"number\":\"40\",\"score\":\"2\",\"describe\":\"\",\"easyNumber\":\"20\",\"middleNumber\":\"20\",\"hardNumber\":0},\"2\":{\"number\":\"10\",\"score\":\"2\",\"describe\":\"\",\"easyNumber\":\"5\",\"middleNumber\":\"5\",\"hardNumber\":0},\"3\":{\"number\":0,\"score\":0,\"describe\":\"\",\"easyNumber\":0,\"middleNumber\":0,\"hardNumber\":0},\"4\":{\"number\":0,\"score\":0,\"describe\":\"\",\"easyNumber\":0,\"middleNumber\":0,\"hardNumber\":0}},\"questionScore\":{\"3\":\"2\",\"26\":\"2\",\"33\":\"2\",\"35\":\"2\",\"45\":\"2\",\"70\":\"2\",\"83\":\"2\",\"92\":\"2\",\"105\":\"2\",\"109\":\"2\",\"132\":\"2\",\"153\":\"2\",\"190\":\"2\",\"202\":\"2\",\"204\":\"2\",\"216\":\"2\",\"224\":\"2\",\"244\":\"2\",\"257\":\"2\",\"262\":\"2\",\"41\":\"2\",\"42\":\"2\",\"85\":\"2\",\"103\":\"2\",\"117\":\"2\",\"122\":\"2\",\"131\":\"2\",\"144\":\"2\",\"152\":\"2\",\"154\":\"2\",\"160\":\"2\",\"174\":\"2\",\"194\":\"2\",\"210\":\"2\",\"212\":\"2\",\"233\":\"2\",\"236\":\"2\",\"254\":\"2\",\"269\":\"2\",\"270\":\"2\"}}', '{\"1\":{\"questions\":[{\"questionid\":3,\"questiontype\":1,\"question\":\"下列哪种质体在植物细胞中负责合成和积累淀粉？\",\"questionhtml\":[\"A. 叶绿体\",\"B. 有色体\",\"C. 白色体（淀粉体）\",\"D. 前质体\"],\"questionisparent\":0,\"questionanswer\":\"C\",\"questionselecttype\":0,\"points\":[1]},{\"questionid\":26,\"questiontype\":1,\"question\":\"植物吸收矿质离子的主要方式为主动运输，该过程需要能量和？\",\"questionhtml\":[\"A. 载体蛋白\",\"B. 通道蛋白\",\"C. 胞饮作用\",\"D. 离子交换\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[9]},{\"questionid\":33,\"questiontype\":1,\"question\":\"无氧呼吸中，植物细胞将丙酮酸转化为乙醇和CO₂，该过程属于？\",\"questionhtml\":[\"A. 糖酵解\",\"B. 发酵\",\"C. 氧化磷酸化\",\"D. 光呼吸\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[11]},{\"questionid\":35,\"questiontype\":1,\"question\":\"促进果实成熟、促进器官脱落和衰老的植物激素是？\",\"questionhtml\":[\"A. 乙烯\",\"B. 生长素\",\"C. 赤霉素\",\"D. 细胞分裂素\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[12]},{\"questionid\":45,\"questiontype\":1,\"question\":\"在植物分类等级序列（界、门、纲、目、科、属、种）中，科与属之间的等级是？\",\"questionhtml\":[\"A. 亚科\",\"B. 族\",\"C. 目\",\"D. 亚属\"],\"questionisparent\":0,\"questionanswer\":\"C\",\"questionselecttype\":0,\"points\":[15]},{\"questionid\":70,\"questiontype\":1,\"question\":\"热带雨林的主要特征包括物种丰富度高、层次结构复杂以及？\",\"questionhtml\":[\"A. 有大量藤本和附生植物\",\"B. 植物多具旱生结构\",\"C. 优势种明显\",\"D. 林冠稀疏\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[27]},{\"questionid\":83,\"questiontype\":1,\"question\":\"物种形成中，地理隔离是最常见的机制。当两个种群被山脉、河流等地理障碍隔开，各自演化后可能形成新物种，这种方式称为？\",\"questionhtml\":[\"A. 异域物种形成\",\"B. 同域物种形成\",\"C. 邻域物种形成\",\"D. 瞬时物种形成\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[33]},{\"questionid\":92,\"questiontype\":1,\"question\":\"植物转基因技术中，最常用的载体是？\",\"questionhtml\":[\"A. 质粒\",\"B. Ti质粒（农杆菌转化）\",\"C. 病毒载体\",\"D. 脂质体\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[37]},{\"questionid\":105,\"questiontype\":1,\"question\":\"果实由子房和花的其他部分（如花托、花萼）共同发育而成，称为假果。以下属于假果的是？\",\"questionhtml\":[\"A. 桃\",\"B. 葡萄\",\"C. 梨\",\"D. 大豆\"],\"questionisparent\":0,\"questionanswer\":\"C\",\"questionselecttype\":0,\"points\":[7]},{\"questionid\":109,\"questiontype\":1,\"question\":\"呼吸作用中，电子传递链位于线粒体内膜上，最终电子受体是？\",\"questionhtml\":[\"A. NAD⁺\",\"B. 氧气（O₂）\",\"C. 水\",\"D. 二氧化碳\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[11]},{\"questionid\":132,\"questiontype\":1,\"question\":\"植物细胞中，细胞壁分为初生壁和次生壁。次生壁通常在细胞停止生长后形成，其特点包括？\",\"questionhtml\":[\"A. 薄而弹性大\",\"B. 富含纤维素，常有木质素沉积\",\"C. 没有纤维素\",\"D. 仅存在于薄壁组织中\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[1]},{\"questionid\":153,\"questiontype\":1,\"question\":\"种群增长模型中，当种群密度接近环境容纳量（K）时，种群增长率（r）会？\",\"questionhtml\":[\"A. 增大\",\"B. 减小\",\"C. 不变\",\"D. 先减后增\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[22]},{\"questionid\":190,\"questiontype\":1,\"question\":\"植物激素中，细胞分裂素（CTK）主要在根尖合成，通过木质部向上运输。细胞分裂素的生理效应不包括？\",\"questionhtml\":[\"A. 促进细胞分裂\",\"B. 延缓叶片衰老\",\"C. 促进侧芽生长\",\"D. 促进果实成熟\"],\"questionisparent\":0,\"questionanswer\":\"D\",\"questionselecttype\":0,\"points\":[12]},{\"questionid\":202,\"questiontype\":1,\"question\":\"裸子植物中，松科（如马尾松）的花粉具有两个气囊，这有助于风媒传粉。松树的雌球果成熟时，珠鳞张开释放种子。松树的种子具有翅，有利于？\",\"questionhtml\":[\"A. 动物传播\",\"B. 风力传播\",\"C. 水力传播\",\"D. 自体传播\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[19]},{\"questionid\":204,\"questiontype\":1,\"question\":\"APG分类系统中，被子植物的科和属的界定多采用分子数据。APG系统与传统的恩格勒系统（Engler系统）在分类依据上有何不同？\",\"questionhtml\":[\"A. 恩格勒系统基于形态，APG基于分子和形态\",\"B. 两者完全一致\",\"C. APG不承认单子叶植物\",\"D. APG基于地理分布\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[20]},{\"questionid\":216,\"questiontype\":1,\"question\":\"地衣是藻类和真菌的共生体，真菌提供保护结构和水分，藻类提供光合产物。这种共生关系属于？\",\"questionhtml\":[\"A. 寄生\",\"B. 互利共生\",\"C. 偏利共生\",\"D. 化感作用\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[25]},{\"questionid\":224,\"questiontype\":1,\"question\":\"被子植物中，花的演化趋势之一是从两性花到单性花，从虫媒到风媒。风媒花通常具有哪项特征？\",\"questionhtml\":[\"A. 花色鲜艳\",\"B. 花蜜丰富\",\"C. 花小、无香气\",\"D. 花大而美丽\"],\"questionisparent\":0,\"questionanswer\":\"C\",\"questionselecttype\":0,\"points\":[31]},{\"questionid\":244,\"questiontype\":1,\"question\":\"植物对水分的吸收和运输中，水通道蛋白（aquaporin）在细胞膜上形成选择性通道，促进水分快速跨膜运输。水通道蛋白对水分的运输属于？\",\"questionhtml\":[\"A. 主动运输\",\"B. 协助扩散\",\"C. 自由扩散\",\"D. 胞吞作用\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[8]},{\"questionid\":257,\"questiontype\":1,\"question\":\"豆科的蝶形花亚科的花冠由旗瓣、翼瓣和龙骨瓣组成，龙骨瓣包裹雄蕊和雌蕊。蝶形花的雄蕊常为二体雄蕊（9+1）或单体雄蕊。二体雄蕊的特征是？\",\"questionhtml\":[\"A. 全部雄蕊分离\",\"B. 9枚合生，1枚分离\",\"C. 全部合生成管\",\"D. 雄蕊数目不定\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[21]},{\"questionid\":262,\"questiontype\":1,\"question\":\"泛热带分布类型是指广泛分布于全球热带地区的类群。在中国南部，泛热带分布的科有棕榈科、天南星科等。这些科的植物在温带地区少见，原因是？\",\"questionhtml\":[\"A. 不耐低温\",\"B. 不耐干旱\",\"C. 需弱光\",\"D. 需酸性土壤\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[26]},{\"questionid\":41,\"questiontype\":1,\"question\":\"植物遭受干旱胁迫时，常通过积累哪种物质来调节渗透势，减少水分损失？\",\"questionhtml\":[\"A. 淀粉\",\"B. 脯氨酸\",\"C. 纤维素\",\"D. 木质素\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[14]},{\"questionid\":42,\"questiontype\":1,\"question\":\"盐碱胁迫对植物的伤害主要包括离子毒害和渗透胁迫。植物通过将Na⁺区隔化在液泡中，依靠的转运蛋白主要是？\",\"questionhtml\":[\"A. H⁺-ATP酶\",\"B. Na⁺\\/H⁺反向转运体\",\"C. 水通道蛋白\",\"D. 钾离子通道\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[14]},{\"questionid\":85,\"questiontype\":1,\"question\":\"植物基因组中，重复序列所占比例较高，其中转座子（转座元件）属于？\",\"questionhtml\":[\"A. 单拷贝序列\",\"B. 中度重复序列\",\"C. 高度重复序列\",\"D. 编码序列\"],\"questionisparent\":0,\"questionanswer\":\"C\",\"questionselecttype\":0,\"points\":[34]},{\"questionid\":103,\"questiontype\":1,\"question\":\"叶片中，气孔的开闭受保卫细胞膨压调节。保卫细胞具有哪种特殊结构，有助于气孔的快速开闭？\",\"questionhtml\":[\"A. 角质层厚\",\"B. 细胞壁不均匀加厚\",\"C. 含大量叶绿体\",\"D. 没有液泡\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[5]},{\"questionid\":117,\"questiontype\":1,\"question\":\"APG分类系统中，被子植物分为基部类群、核心双子叶植物和单子叶植物等主要支系。其中，核心双子叶植物包括蔷薇类、菊类等。蔷薇类中有一个大科，其果实为核果、梨果或聚合果，该科是？\",\"questionhtml\":[\"A. 蔷薇科\",\"B. 豆科\",\"C. 菊科\",\"D. 禾本科\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[20]},{\"questionid\":122,\"questiontype\":1,\"question\":\"植物与微生物之间的共生关系包括菌根共生。菌根中，丛枝菌根（AM）对植物磷营养吸收有重要促进作用。AM菌根真菌属于？\",\"questionhtml\":[\"A. 子囊菌\",\"B. 担子菌\",\"C. 球囊菌门\",\"D. 半知菌\"],\"questionisparent\":0,\"questionanswer\":\"C\",\"questionselecttype\":0,\"points\":[25]},{\"questionid\":131,\"questiontype\":1,\"question\":\"植物组织培养中，通过调整激素比例可以诱导器官发生或体细胞胚胎发生。高浓度细胞分裂素与低浓度生长素通常有利于诱导？\",\"questionhtml\":[\"A. 根形成\",\"B. 芽形成\",\"C. 愈伤组织生长\",\"D. 体细胞胚成熟\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[2]},{\"questionid\":144,\"questiontype\":1,\"question\":\"光周期现象中，有些植物的开花由夜间长度（暗期）决定，而非日长。对于短日照植物，夜长中断（用红光处理）会？\",\"questionhtml\":[\"A. 促进开花\",\"B. 抑制开花\",\"C. 无影响\",\"D. 改变花型\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[13]},{\"questionid\":152,\"questiontype\":1,\"question\":\"蔷薇科分为四个亚科：绣线菊亚科、蔷薇亚科、李亚科（桃亚科）和苹果亚科。其中，子房上位、花托凹陷形成杯状花筒、果实为核果的亚科是？\",\"questionhtml\":[\"A. 绣线菊亚科\",\"B. 蔷薇亚科\",\"C. 李亚科\",\"D. 苹果亚科\"],\"questionisparent\":0,\"questionanswer\":\"C\",\"questionselecttype\":0,\"points\":[21]},{\"questionid\":154,\"questiontype\":1,\"question\":\"群落生态学中，生态位（niche）是指物种在群落中的地位和资源利用方式。两个物种的生态位重叠可能导致？\",\"questionhtml\":[\"A. 协同进化\",\"B. 竞争排斥\",\"C. 互利共生\",\"D. 寄生\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[23]},{\"questionid\":160,\"questiontype\":1,\"question\":\"从水生到陆生的演化过程中，植物逐步形成了角质层和气孔。角质层的作用是减少水分蒸发，但同时也妨碍气体交换，因此气孔的出现是重要适应。最早出现角质层和气孔的植物类群可能是？\",\"questionhtml\":[\"A. 绿藻\",\"B. 苔藓植物\",\"C. 蕨类植物\",\"D. 种子植物\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[29]},{\"questionid\":174,\"questiontype\":1,\"question\":\"茎的初生结构中，维管束包括初生木质部和初生韧皮部。在双子叶植物中，初生木质部的分化方向是？\",\"questionhtml\":[\"A. 从外向内（外始式）\",\"B. 从内向外（内始式）\",\"C. 从中心向四周\",\"D. 没有方向\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[4]},{\"questionid\":194,\"questiontype\":1,\"question\":\"植物对高温的适应机制包括合成热激蛋白（HSP）、改变膜脂成分等。HSP的作用是帮助变性蛋白质重新折叠，这一过程需要？\",\"questionhtml\":[\"A. 水解ATP\",\"B. 合成ATP\",\"C. 氧化还原\",\"D. 光能\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[14]},{\"questionid\":210,\"questiontype\":1,\"question\":\"在生态学中，阿尔利效应（Allee effect）是指种群密度过低时，个体适合度下降的现象，这可能导致种群灭绝。Allee效应的可能原因是？\",\"questionhtml\":[\"A. 捕食压力减小\",\"B. 交配困难或合作行为减少\",\"C. 资源更充足\",\"D. 竞争减弱\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[22]},{\"questionid\":212,\"questiontype\":1,\"question\":\"群落演替的顶极概念中，单元顶极理论认为一个气候区内只有一个顶级群落（气候顶极），而多元顶极理论认为存在多个顶极。单元顶极理论的主要支持者是？\",\"questionhtml\":[\"A. 达尔文\",\"B. 林德曼\",\"C. 克莱门茨\",\"D. 坦斯利\"],\"questionisparent\":0,\"questionanswer\":\"C\",\"questionselecttype\":0,\"points\":[23]},{\"questionid\":233,\"questiontype\":1,\"question\":\"杂交育种中，杂种优势（heterosis）是指杂交后代在生长势、产量等方面优于亲本的现象。杂种优势的遗传机制包括显性假说和超显性假说。显性假说认为杂种优势来自？\",\"questionhtml\":[\"A. 杂合位点产生的超亲效应\",\"B. 有利显性基因的掩盖\",\"C. 基因互作\",\"D. 染色体加倍\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[38]},{\"questionid\":236,\"questiontype\":1,\"question\":\"种质资源在育种中利用时，常通过核心种质（core collection）的概念提高效率。核心种质是？\",\"questionhtml\":[\"A. 所有种质材料\",\"B. 具有代表性的遗传多样性亚集\",\"C. 仅地方品种\",\"D. 仅野生近缘种\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[39]},{\"questionid\":254,\"questiontype\":1,\"question\":\"松柏类是裸子植物中最大和分布最广的类群。松柏类植物多为常绿乔木，叶针形或鳞片形，适应寒冷或干旱环境。松柏类的输导组织仅具管胞，无导管，这属于？\",\"questionhtml\":[\"A. 原始特征\",\"B. 适应特征\",\"C. 进化优势\",\"D. 退化特征\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[19]},{\"questionid\":269,\"questiontype\":1,\"question\":\"细胞质雄性不育（CMS）在杂交种子生产中具有重要应用。CMS的育性恢复通常由核基因控制，称为恢复基因（Rf）。Rf基因通过什么机制恢复育性？\",\"questionhtml\":[\"A. 敲除不育基因\",\"B. 编辑线粒体转录本\",\"C. 增加花粉数量\",\"D. 促进叶绿体发育\"],\"questionisparent\":0,\"questionanswer\":\"B\",\"questionselecttype\":0,\"points\":[35]},{\"questionid\":270,\"questiontype\":1,\"question\":\"数量性状的遗传分析中，遗传力（heritability）是衡量遗传因素对表型变异的贡献程度。广义遗传力包括所有遗传效应，狭义遗传力仅考虑加性遗传效应。狭义遗传力较高的性状在育种中较易选择，因为？\",\"questionhtml\":[\"A. 加性效应可稳定遗传\",\"B. 显性效应占主导\",\"C. 环境变异小\",\"D. 非加性效应可传递\"],\"questionisparent\":0,\"questionanswer\":\"A\",\"questionselecttype\":0,\"points\":[36]}],\"rowsQuestions\":[]},\"2\":{\"questions\":[],\"rowsQuestions\":[{\"questionid\":4,\"questiontype\":2,\"question\":\"植物组织根据发育阶段和功能可分为多种类型。请阅读以下关于组织类型的描述，回答后续小题。\",\"questionhtml\":\"[]\",\"questionisparent\":1,\"questionanswer\":\"\",\"questionselecttype\":0,\"points\":[],\"children\":[{\"questionid\":5,\"questiontype\":1,\"question\":\"具有持续分裂能力，位于根尖和茎尖的组织是？\",\"questionhtml\":[\"A. 薄壁组织\",\"B. 分生组织\",\"C. 保护组织\",\"D. 机械组织\"],\"questionlevel\":1,\"questionparent\":4,\"questionanswer\":\"B\",\"questionselecttype\":0},{\"questionid\":6,\"questiontype\":1,\"question\":\"下列哪项不属于输导组织的功能？\",\"questionhtml\":[\"A. 运输水分\",\"B. 运输无机盐\",\"C. 运输有机物\",\"D. 支撑植物体\"],\"questionlevel\":1,\"questionparent\":4,\"questionanswer\":\"D\",\"questionselecttype\":0}]},{\"questionid\":16,\"questiontype\":2,\"question\":\"花是被子植物特有的生殖器官，其形态和结构多样性丰富。请回答以下关于花结构的问题。\",\"questionhtml\":\"[]\",\"questionisparent\":1,\"questionanswer\":\"\",\"questionselecttype\":0,\"points\":[6],\"children\":[{\"questionid\":17,\"questiontype\":1,\"question\":\"花萼和花冠合称为？\",\"questionhtml\":[\"A. 花被\",\"B. 花盘\",\"C. 花梗\",\"D. 花托\"],\"questionlevel\":1,\"questionparent\":16,\"questionanswer\":\"A\",\"questionselecttype\":0},{\"questionid\":18,\"questiontype\":1,\"question\":\"下列哪种演化趋势在花的演化中较为常见？\",\"questionhtml\":[\"A. 花部数由少变多\",\"B. 花由单性花演化为两性花\",\"C. 花由虫媒花演化为风媒花\",\"D. 花托由凸起变为凹陷\"],\"questionlevel\":2,\"questionparent\":16,\"questionanswer\":\"D\",\"questionselecttype\":0}]},{\"questionid\":36,\"questiontype\":2,\"question\":\"植物激素在生长发育中相互调控。请回答以下关于激素的问题。\",\"questionhtml\":\"[]\",\"questionisparent\":1,\"questionanswer\":\"\",\"questionselecttype\":0,\"points\":[12],\"children\":[{\"questionid\":37,\"questiontype\":1,\"question\":\"在种子休眠解除过程中，起拮抗作用的两种激素通常为？\",\"questionhtml\":[\"A. 生长素和乙烯\",\"B. 赤霉素和脱落酸\",\"C. 细胞分裂素和赤霉素\",\"D. 生长素和脱落酸\"],\"questionlevel\":2,\"questionparent\":36,\"questionanswer\":\"B\",\"questionselecttype\":0}]},{\"questionid\":28,\"questiontype\":2,\"question\":\"光合作用碳反应（暗反应）存在多种途径。请根据以下描述回答问题。\",\"questionhtml\":\"[]\",\"questionisparent\":1,\"questionanswer\":\"\",\"questionselecttype\":0,\"points\":[10],\"children\":[{\"questionid\":29,\"questiontype\":1,\"question\":\"C3途径中，CO₂被固定的第一个稳定产物是？\",\"questionhtml\":[\"A. 草酰乙酸（OAA）\",\"B. 3-磷酸甘油酸（PGA）\",\"C. 苹果酸\",\"D. 磷酸烯醇式丙酮酸（PEP）\"],\"questionlevel\":1,\"questionparent\":28,\"questionanswer\":\"B\",\"questionselecttype\":0},{\"questionid\":30,\"questiontype\":1,\"question\":\"CAM途径与C4途径的主要区别在于？\",\"questionhtml\":[\"A. 固定CO₂的酶不同\",\"B. 是否具有维管束鞘细胞\",\"C. CO₂固定和同化在时间上分离\",\"D. 最终产物不同\"],\"questionlevel\":2,\"questionparent\":28,\"questionanswer\":\"C\",\"questionselecttype\":0}]},{\"questionid\":56,\"questiontype\":2,\"question\":\"识别重要植物科的特征是分类学的基本技能。请回答以下问题。\",\"questionhtml\":\"[]\",\"questionisparent\":1,\"questionanswer\":\"\",\"questionselecttype\":0,\"points\":[21],\"children\":[{\"questionid\":57,\"questiontype\":1,\"question\":\"豆科（Leguminosae）的典型果实类型是？\",\"questionhtml\":[\"A. 角果\",\"B. 荚果\",\"C. 颖果\",\"D. 蒴果\"],\"questionlevel\":1,\"questionparent\":56,\"questionanswer\":\"B\",\"questionselecttype\":0},{\"questionid\":58,\"questiontype\":1,\"question\":\"菊科（Asteraceae）的头状花序中，边缘花通常为舌状花，中央花为管状花。菊科植物的果实类型为？\",\"questionhtml\":[\"A. 瘦果\",\"B. 坚果\",\"C. 核果\",\"D. 浆果\"],\"questionlevel\":1,\"questionparent\":56,\"questionanswer\":\"A\",\"questionselecttype\":0},{\"questionid\":59,\"questiontype\":1,\"question\":\"禾本科（Poaceae）植物的茎通常中空，具有明显的节和节间，这种茎称为？\",\"questionhtml\":[\"A. 草质茎\",\"B. 木质茎\",\"C. 秆\",\"D. 藤\"],\"questionlevel\":1,\"questionparent\":56,\"questionanswer\":\"C\",\"questionselecttype\":0}]}]}}', '{\"70\":\"B\"}', '[]', '[]');
 
 -- ----------------------------
 -- Table structure for x2_exam_history_log
@@ -548,12 +1193,15 @@ CREATE TABLE `x2_exam_member`  (
   PRIMARY KEY (`emid`) USING BTREE,
   INDEX `empassport`(`empassport` ASC) USING BTREE,
   INDEX `embasicid`(`embasicid` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_exam_member
 -- ----------------------------
 INSERT INTO `x2_exam_member` VALUES (1, '0025896gd42safx0001', 1, 1784558436, 1816094436);
+INSERT INTO `x2_exam_member` VALUES (2, '0045c699d234336630dd18e4', 1, 1789910162, 1792598400);
+INSERT INTO `x2_exam_member` VALUES (3, '0020024bd46bef7c597f8475', 1, 1795876316, 1827412316);
+INSERT INTO `x2_exam_member` VALUES (4, '00000d69ad4e72d9e9801269', 1, 1797519523, 1829055523);
 
 -- ----------------------------
 -- Table structure for x2_exam_paper
@@ -583,12 +1231,12 @@ CREATE TABLE `x2_exam_paper`  (
   INDEX `examtime`(`examtime` ASC) USING BTREE,
   INDEX `examsubject`(`examsubject` ASC) USING BTREE,
   INDEX `examdecide`(`examdecide` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_exam_paper
 -- ----------------------------
-INSERT INTO `x2_exam_paper` VALUES (1, 1, '植物学', 100, 60, 60.00, 0, '{\"lite\":[1,2,3,4],\"questionTypes\":{\"1\":{\"number\":\"40\",\"score\":\"2\",\"describe\":\"\",\"easyNumber\":\"20\",\"middleNumber\":\"20\",\"hardNumber\":0},\"2\":{\"number\":\"10\",\"score\":\"2\",\"describe\":\"\",\"easyNumber\":\"5\",\"middleNumber\":\"5\",\"hardNumber\":0},\"3\":{\"number\":0,\"score\":0,\"describe\":\"\",\"easyNumber\":0,\"middleNumber\":0,\"hardNumber\":0},\"4\":{\"number\":0,\"score\":0,\"describe\":\"\",\"easyNumber\":0,\"middleNumber\":0,\"hardNumber\":0}},\"examScale\":[]}', '{\"1\":{\"questions\":[],\"rowsquestions\":[]},\"2\":{\"questions\":[],\"rowsquestions\":[]},\"3\":{\"questions\":[],\"rowsquestions\":[]},\"4\":{\"questions\":[],\"rowsquestions\":[]}}', '', 0, 1, 0, 'peadmin', 1784558388, '', 0);
+INSERT INTO `x2_exam_paper` VALUES (2, 4, '历史七上复习', 100, 60, 60.00, 0, '{\"lite\":[1,7],\"questionTypes\":{\"1\":{\"number\":\"20\",\"score\":\"2\",\"describe\":\"\",\"easyNumber\":\"8\",\"middleNumber\":\"10\",\"hardNumber\":\"2\"},\"7\":{\"number\":\"20\",\"score\":\"3\",\"describe\":\"\",\"easyNumber\":\"8\",\"middleNumber\":\"8\",\"hardNumber\":\"4\"}},\"examScale\":[],\"shuffleOptions\":0}', '{\"1\":{\"questions\":[],\"rowsquestions\":[]},\"7\":{\"questions\":[],\"rowsquestions\":[]}}', '', 0, 1, 0, 'peadmin', 1798198719, '', 0);
 
 -- ----------------------------
 -- Table structure for x2_exam_paper_session
@@ -610,7 +1258,7 @@ CREATE TABLE `x2_exam_paper_session`  (
   `examsessionstarttime` int NOT NULL DEFAULT 0,
   `examsessiontime` int NOT NULL DEFAULT 0,
   `examsessiontimelist` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL,
-  `examsessiontoken` varchar(48) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL,
+  `examsessiontoken` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL COMMENT '答题会话token（HMAC-SHA256 hex）',
   `examsessionfacelist` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL,
   `examsessionip` varchar(72) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL,
   `examsessionclient` varchar(72) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL,
@@ -624,7 +1272,7 @@ CREATE TABLE `x2_exam_paper_session`  (
   INDEX `examsessionpassport`(`examsessionpassport` ASC) USING BTREE,
   INDEX `examsessiontoken`(`examsessiontoken` ASC) USING BTREE,
   INDEX `examsessionplanid`(`examsessionplanid` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 35 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_exam_paper_session
@@ -647,50 +1295,184 @@ CREATE TABLE `x2_exam_point`  (
   INDEX `pointstatus`(`pointstatus` ASC) USING BTREE,
   INDEX `pointsequence`(`pointsequence` ASC) USING BTREE,
   INDEX `pointsectionid`(`pointsectionid` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 41 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 262 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_exam_point
 -- ----------------------------
-INSERT INTO `x2_exam_point` VALUES (1, '植物细胞的结构与功能（细胞壁、质体、液泡等）', 1, '', 1, 0, '{\"1\":8}', '{\"1\":{\"1\":[1,2,3,99,132,168,169,237]}}');
-INSERT INTO `x2_exam_point` VALUES (2, '植物组织类型（分生组织、薄壁组织、输导组织、机械组织、保护组织）', 1, '', 1, 0, '{\"2\":2,\"1\":6}', '{\"2\":{\"1\":[4]},\"1\":{\"1\":[100,170,171,238],\"2\":[131,133]}}');
-INSERT INTO `x2_exam_point` VALUES (3, '根的形态与初生结构（根尖分区、中柱鞘、内皮层）', 1, '', 1, 0, '{\"1\":8}', '{\"1\":{\"1\":[7,9,101,172],\"2\":[8,134,173,239]}}');
-INSERT INTO `x2_exam_point` VALUES (4, '茎的初生与次生生长（维管束排列、形成层活动、年轮形成）', 1, '', 1, 0, '{\"1\":8}', '{\"1\":{\"1\":[10,11,135,240],\"2\":[12,102,174,175]}}');
-INSERT INTO `x2_exam_point` VALUES (5, '叶的形态解剖（表皮、叶肉、叶脉、气孔结构）', 1, '', 1, 0, '{\"1\":7}', '{\"1\":{\"1\":[13],\"2\":[14,103,136,176,177,241]}}');
-INSERT INTO `x2_exam_point` VALUES (6, '花的结构与发育（花萼、花冠、雄蕊、雌蕊的形态与演化）', 1, '', 1, 0, '{\"1\":6,\"2\":2}', '{\"1\":{\"1\":[15,178,179],\"2\":[104,137,242]},\"2\":{\"1\":[16]}}');
-INSERT INTO `x2_exam_point` VALUES (7, '果实与种子的形成和类型（真果、假果、单种皮、双种皮）', 1, '', 1, 0, '{\"1\":7}', '{\"1\":{\"1\":[19,20,105,138,181,243],\"2\":[180]}}');
-INSERT INTO `x2_exam_point` VALUES (8, '水分代谢（水势、根系吸水、蒸腾作用）', 2, '', 1, 0, '{\"1\":8}', '{\"1\":{\"1\":[21,22,23,139,183,244],\"2\":[106,182]}}');
-INSERT INTO `x2_exam_point` VALUES (9, '矿质营养（必需元素、缺素症、离子吸收与转运）', 2, '', 1, 0, '{\"1\":8}', '{\"1\":{\"1\":[24,26,185],\"2\":[25,107,140,184,245]}}');
-INSERT INTO `x2_exam_point` VALUES (10, '光合作用（光反应、暗反应、C3/C4/CAM途径）', 2, '', 1, 0, '{\"1\":6,\"2\":2}', '{\"1\":{\"1\":[27,186,187,246],\"2\":[108,141]},\"2\":{\"2\":[28]}}');
-INSERT INTO `x2_exam_point` VALUES (11, '呼吸作用（糖酵解、三羧酸循环、电子传递链、发酵）', 2, '', 1, 0, '{\"1\":8}', '{\"1\":{\"1\":[31,32,33,109,188,247],\"2\":[142,189]}}');
-INSERT INTO `x2_exam_point` VALUES (12, '植物激素与生长调节（生长素、赤霉素、细胞分裂素、脱落酸、乙烯）', 2, '', 1, 0, '{\"1\":7,\"2\":2}', '{\"1\":{\"1\":[34,35,190,191],\"2\":[110,143,248]},\"2\":{\"1\":[36]}}');
-INSERT INTO `x2_exam_point` VALUES (13, '光形态建成与光周期现象（光受体、光周期类型）', 2, '', 1, 0, '{\"1\":6}', '{\"1\":{\"1\":[39],\"2\":[40,111,144,192,249]}}');
-INSERT INTO `x2_exam_point` VALUES (14, '植物逆境生理（干旱、盐碱、低温、高温适应机制）', 2, '', 1, 0, '{\"1\":8}', '{\"1\":{\"2\":[41,42,43,112,145,193,194,250]}}');
-INSERT INTO `x2_exam_point` VALUES (15, '分类等级与命名法（界门纲目科属种、双名法）', 3, '', 1, 0, '{\"1\":4}', '{\"1\":{\"1\":[44,45,146,195]}}');
-INSERT INTO `x2_exam_point` VALUES (16, '主要藻类植物分类（绿藻、红藻、褐藻）', 3, '', 1, 0, '{\"1\":8}', '{\"1\":{\"1\":[46,113,147,196,251],\"2\":[47,197,252]}}');
-INSERT INTO `x2_exam_point` VALUES (17, '苔藓植物（苔纲、藓纲、角苔纲）', 3, '', 1, 0, '{\"1\":7}', '{\"1\":{\"1\":[48,49,148,198,253],\"2\":[114,199]}}');
-INSERT INTO `x2_exam_point` VALUES (18, '蕨类植物（石松类、木贼类、真蕨类）', 3, '', 1, 0, '{\"1\":6}', '{\"1\":{\"2\":[50,149,200,201],\"1\":[51,115]}}');
-INSERT INTO `x2_exam_point` VALUES (19, '裸子植物（苏铁科、松柏科、银杏科、麻黄科）', 3, '', 1, 0, '{\"1\":8}', '{\"1\":{\"1\":[52,53,116,202],\"2\":[150,203,254,255]}}');
-INSERT INTO `x2_exam_point` VALUES (20, '被子植物APG分类系统（基部类群、核心双子叶、单子叶）', 3, '', 1, 0, '{\"1\":6}', '{\"1\":{\"2\":[54,117],\"1\":[55,151,204,205]}}');
-INSERT INTO `x2_exam_point` VALUES (21, '重要科属识别特征（豆科、菊科、禾本科、蔷薇科、十字花科等）', 3, '', 1, 0, '{\"2\":3,\"1\":7}', '{\"2\":{\"2\":[56]},\"1\":{\"1\":[118,206,207,208,256,257],\"2\":[152]}}');
-INSERT INTO `x2_exam_point` VALUES (22, '种群生态（密度、分布格局、种群增长模型）', 4, '', 1, 0, '{\"1\":6}', '{\"1\":{\"1\":[60,61,153],\"2\":[119,209,210]}}');
-INSERT INTO `x2_exam_point` VALUES (23, '群落生态（物种多样性、优势种、演替）', 4, '', 1, 0, '{\"1\":7}', '{\"1\":{\"1\":[62,63,120,211],\"2\":[154,212,258]}}');
-INSERT INTO `x2_exam_point` VALUES (24, '生态系统（能量流动、物质循环、生产力）', 4, '', 1, 0, '{\"1\":8}', '{\"1\":{\"1\":[64,65,155,213,214],\"2\":[121,259,260]}}');
-INSERT INTO `x2_exam_point` VALUES (25, '植物与环境的相互作用（竞争、共生、化感作用）', 4, '', 1, 0, '{\"1\":7}', '{\"1\":{\"1\":[66,67,216,261],\"2\":[122,156,215]}}');
-INSERT INTO `x2_exam_point` VALUES (26, '植物区系与分布区类型（热带、亚热带、温带、高山）', 4, '', 1, 0, '{\"1\":6}', '{\"1\":{\"2\":[68,69,123,217],\"1\":[157,262]}}');
-INSERT INTO `x2_exam_point` VALUES (27, '植被型与地带性植被（热带雨林、落叶阔叶林、草原、荒漠、苔原）', 4, '', 1, 0, '{\"1\":8}', '{\"1\":{\"1\":[70,71,72,124,218,219],\"2\":[158,263]}}');
-INSERT INTO `x2_exam_point` VALUES (28, '植物起源与演化证据（化石、分子系统学）', 5, '', 1, 0, '{\"1\":5}', '{\"1\":{\"1\":[73],\"2\":[74,159,220,221]}}');
-INSERT INTO `x2_exam_point` VALUES (29, '从水生到陆生的适应演化（胚胎保护、维管系统）', 5, '', 1, 0, '{\"1\":5}', '{\"1\":{\"2\":[75,160,222],\"1\":[76,264]}}');
-INSERT INTO `x2_exam_point` VALUES (30, '种子植物与裸子植物的演化优势', 5, '', 1, 0, '{\"1\":5}', '{\"1\":{\"2\":[77,161],\"1\":[78,125,223]}}');
-INSERT INTO `x2_exam_point` VALUES (31, '被子植物的起源与辐射演化', 5, '', 1, 0, '{\"1\":8}', '{\"1\":{\"2\":[79,80,126,225,265,266],\"1\":[162,224]}}');
-INSERT INTO `x2_exam_point` VALUES (32, '共衍征与系统发育树构建（形态与分子数据）', 5, '', 1, 0, '{\"1\":6}', '{\"1\":{\"2\":[81,82,127,163,226,227]}}');
-INSERT INTO `x2_exam_point` VALUES (33, '物种形成机制（地理隔离、多倍体化、杂交）', 5, '', 1, 0, '{\"1\":5}', '{\"1\":{\"1\":[83],\"2\":[84,128,164,228]}}');
-INSERT INTO `x2_exam_point` VALUES (34, '植物基因组结构与重复序列', 6, '', 1, 0, '{\"1\":5}', '{\"1\":{\"2\":[85,86,129,267,268]}}');
-INSERT INTO `x2_exam_point` VALUES (35, '细胞质遗传与母系遗传（叶绿体、线粒体DNA）', 6, '', 1, 0, '{\"1\":4}', '{\"1\":{\"2\":[87,88,269],\"1\":[229]}}');
-INSERT INTO `x2_exam_point` VALUES (36, '数量性状与QTL定位', 6, '', 1, 0, '{\"1\":5}', '{\"1\":{\"2\":[89,165,230,270],\"1\":[90]}}');
-INSERT INTO `x2_exam_point` VALUES (37, '植物转基因技术与基因编辑（CRISPR/Cas9）', 6, '', 1, 0, '{\"1\":6}', '{\"1\":{\"2\":[91,232],\"1\":[92,166,231,271]}}');
-INSERT INTO `x2_exam_point` VALUES (38, '杂交育种、诱变育种与分子标记辅助选择', 6, '', 1, 0, '{\"2\":3,\"1\":3}', '{\"2\":{\"1\":[93]},\"1\":{\"2\":[233,234],\"1\":[272]}}');
-INSERT INTO `x2_exam_point` VALUES (39, '种质资源保存与利用', 6, '', 1, 0, '{\"1\":6}', '{\"1\":{\"1\":[97,167],\"2\":[98,130,235,236]}}');
+INSERT INTO `x2_exam_point` VALUES (89, '元谋人', 21, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[448,449]},\"7\":{\"2\":[450]}}');
+INSERT INTO `x2_exam_point` VALUES (90, '蓝田人', 21, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[451,452]},\"7\":{\"2\":[453,1027]}}');
+INSERT INTO `x2_exam_point` VALUES (91, '北京人', 21, '', 1, 0, '{\"1\":2,\"7\":3}', '{\"1\":{\"1\":[454,455]},\"7\":{\"2\":[456,967]}}');
+INSERT INTO `x2_exam_point` VALUES (92, '北京人遗址的地位', 21, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[457,458]},\"7\":{\"2\":[459]}}');
+INSERT INTO `x2_exam_point` VALUES (93, '山顶洞人', 21, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[460],\"1\":[461]},\"7\":{\"2\":[462,1028]}}');
+INSERT INTO `x2_exam_point` VALUES (94, '化石的研究价值', 21, '', 1, 0, '{\"7\":3,\"1\":1}', '{\"7\":{\"2\":[463,465,1029]},\"1\":{\"1\":[464]}}');
+INSERT INTO `x2_exam_point` VALUES (95, '人与动物的根本区别', 21, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[466,468]},\"1\":{\"1\":[467]}}');
+INSERT INTO `x2_exam_point` VALUES (96, '农业起源与定居生活', 22, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[469,470]},\"7\":{\"2\":[471]}}');
+INSERT INTO `x2_exam_point` VALUES (97, '原始社会生产力发展的标志', 22, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[472,473]},\"7\":{\"1\":[474],\"2\":[1030]}}');
+INSERT INTO `x2_exam_point` VALUES (98, '原始农业发展的意义', 22, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[475],\"2\":[476]},\"7\":{\"2\":[477]}}');
+INSERT INTO `x2_exam_point` VALUES (99, '我国最早的栽培作物', 22, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"1\":[478],\"2\":[479]},\"7\":{\"2\":[480,1031]}}');
+INSERT INTO `x2_exam_point` VALUES (100, '河姆渡人与干栏式房屋', 22, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[481,482]},\"7\":{\"2\":[483]}}');
+INSERT INTO `x2_exam_point` VALUES (101, '半坡人与半地穴式房屋', 22, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[484,485]},\"7\":{\"2\":[486]}}');
+INSERT INTO `x2_exam_point` VALUES (102, '房屋样式差异的原因', 22, '', 1, 0, '{\"7\":4,\"1\":1}', '{\"7\":{\"2\":[487,970],\"3\":[489]},\"1\":{\"2\":[488]}}');
+INSERT INTO `x2_exam_point` VALUES (103, '因地制宜的启示', 22, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[490,492]},\"1\":{\"2\":[491]}}');
+INSERT INTO `x2_exam_point` VALUES (104, '新石器文化遗存分布特点', 22, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[493,494]},\"7\":{\"1\":[495]}}');
+INSERT INTO `x2_exam_point` VALUES (105, '人类进入文明社会的重要标志', 23, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[496],\"2\":[497]},\"7\":{\"3\":[498]}}');
+INSERT INTO `x2_exam_point` VALUES (106, '良渚古城', 23, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[499],\"1\":[500]},\"7\":{\"2\":[501],\"3\":[1032]}}');
+INSERT INTO `x2_exam_point` VALUES (107, '良渚古城发现的意义', 23, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[502,503]},\"7\":{\"2\":[504]}}');
+INSERT INTO `x2_exam_point` VALUES (108, '陶寺都城', 23, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[505],\"1\":[506]},\"7\":{\"2\":[507]}}');
+INSERT INTO `x2_exam_point` VALUES (109, '中华文明起源的多元一体特征', 23, '', 1, 0, '{\"7\":4,\"1\":1}', '{\"7\":{\"3\":[508,973],\"2\":[510]},\"1\":{\"2\":[509]}}');
+INSERT INTO `x2_exam_point` VALUES (110, '炎黄联盟与阪泉、涿鹿之战', 23, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[511,512]},\"7\":{\"2\":[513]}}');
+INSERT INTO `x2_exam_point` VALUES (111, '华夏族的形成与人文初祖', 23, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"1\":[514],\"2\":[515]},\"7\":{\"2\":[516,1033]}}');
+INSERT INTO `x2_exam_point` VALUES (112, '禅让制', 23, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[517,518]},\"7\":{\"2\":[519]}}');
+INSERT INTO `x2_exam_point` VALUES (113, '大禹治水与大禹精神', 23, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[520],\"1\":[522]},\"1\":{\"1\":[521]}}');
+INSERT INTO `x2_exam_point` VALUES (114, '夏朝的建立与地位', 24, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[523],\"2\":[524]},\"7\":{\"2\":[525]}}');
+INSERT INTO `x2_exam_point` VALUES (115, '世袭制取代禅让制', 24, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[526],\"1\":[527]},\"7\":{\"2\":[528]}}');
+INSERT INTO `x2_exam_point` VALUES (116, '商朝的建立', 24, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"1\":[529,530]},\"7\":{\"2\":[531],\"3\":[1034]}}');
+INSERT INTO `x2_exam_point` VALUES (117, '盘庚迁殷及原因', 24, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[532,534]},\"1\":{\"1\":[533]}}');
+INSERT INTO `x2_exam_point` VALUES (118, '武王伐纣与牧野之战', 24, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[535,536]},\"7\":{\"2\":[537]}}');
+INSERT INTO `x2_exam_point` VALUES (119, '西周的建立', 24, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"1\":[538,539]},\"7\":{\"2\":[540],\"3\":[1035]}}');
+INSERT INTO `x2_exam_point` VALUES (120, '分封制的目的与对象', 24, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[541],\"1\":[542]},\"7\":{\"1\":[543]}}');
+INSERT INTO `x2_exam_point` VALUES (121, '分封制的内容', 24, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"3\":[544,546]},\"1\":{\"2\":[545]}}');
+INSERT INTO `x2_exam_point` VALUES (122, '分封制的特点与作用', 24, '', 1, 0, '{\"7\":4,\"1\":1}', '{\"7\":{\"3\":[547,549,976]},\"1\":{\"2\":[548]}}');
+INSERT INTO `x2_exam_point` VALUES (123, '礼乐制', 24, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[550,551]},\"7\":{\"2\":[552]}}');
+INSERT INTO `x2_exam_point` VALUES (124, '西周的衰亡', 24, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[553,554]},\"7\":{\"3\":[555]}}');
+INSERT INTO `x2_exam_point` VALUES (125, '夏商周灭亡的共同原因与启示', 24, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[556,558]},\"1\":{\"2\":[557]}}');
+INSERT INTO `x2_exam_point` VALUES (126, '春秋战国的起止时间与名称由来', 25, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[559,560]},\"7\":{\"2\":[561]}}');
+INSERT INTO `x2_exam_point` VALUES (127, '王室衰微的原因与表现', 25, '', 1, 0, '{\"7\":3,\"1\":1}', '{\"7\":{\"3\":[562,564,1036]},\"1\":{\"2\":[563]}}');
+INSERT INTO `x2_exam_point` VALUES (128, '分封制的逐步瓦解', 25, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[565,566]},\"7\":{\"2\":[567]}}');
+INSERT INTO `x2_exam_point` VALUES (129, '诸侯争霸的原因', 25, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[568],\"1\":[570]},\"1\":{\"2\":[569]}}');
+INSERT INTO `x2_exam_point` VALUES (130, '尊王攘夷', 25, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[571],\"2\":[572]},\"7\":{\"3\":[573]}}');
+INSERT INTO `x2_exam_point` VALUES (131, '春秋霸主与齐桓公首霸', 25, '', 1, 0, '{\"1\":2,\"7\":3}', '{\"1\":{\"1\":[574,575]},\"7\":{\"1\":[576],\"3\":[979]}}');
+INSERT INTO `x2_exam_point` VALUES (132, '诸侯争霸的影响', 25, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[577],\"1\":[579]},\"1\":{\"2\":[578]}}');
+INSERT INTO `x2_exam_point` VALUES (133, '春秋时期的经济发展', 25, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[580,581]},\"7\":{\"2\":[582]}}');
+INSERT INTO `x2_exam_point` VALUES (134, '战国七雄的形成', 26, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[583],\"2\":[584]},\"7\":{\"3\":[585]}}');
+INSERT INTO `x2_exam_point` VALUES (135, '战国著名战役', 26, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[586,587]},\"7\":{\"2\":[588]}}');
+INSERT INTO `x2_exam_point` VALUES (136, '战国战争的特点与性质', 26, '', 1, 0, '{\"7\":3,\"1\":1}', '{\"7\":{\"2\":[589],\"3\":[591,1037]},\"1\":{\"1\":[590]}}');
+INSERT INTO `x2_exam_point` VALUES (137, '商鞅变法的背景与目的', 26, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"3\":[592],\"2\":[594]},\"1\":{\"2\":[593]}}');
+INSERT INTO `x2_exam_point` VALUES (138, '商鞅变法的时间与人物', 26, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[595,596]},\"7\":{\"1\":[597]}}');
+INSERT INTO `x2_exam_point` VALUES (139, '商鞅变法的政治措施', 26, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[598,599]},\"7\":{\"3\":[600]}}');
+INSERT INTO `x2_exam_point` VALUES (140, '商鞅变法的经济措施', 26, '', 1, 0, '{\"1\":2,\"7\":3}', '{\"1\":{\"2\":[601,602]},\"7\":{\"3\":[603,982]}}');
+INSERT INTO `x2_exam_point` VALUES (141, '商鞅变法的军事措施', 26, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[604],\"2\":[605]},\"7\":{\"3\":[606]}}');
+INSERT INTO `x2_exam_point` VALUES (142, '商鞅变法的性质与影响', 26, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"3\":[607],\"2\":[609]},\"1\":{\"2\":[608]}}');
+INSERT INTO `x2_exam_point` VALUES (143, '变法成功的原因与启示', 26, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"3\":[610,612]},\"1\":{\"2\":[611]}}');
+INSERT INTO `x2_exam_point` VALUES (144, '战国时期的经济发展', 26, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[613,614]},\"7\":{\"2\":[615],\"3\":[1038]}}');
+INSERT INTO `x2_exam_point` VALUES (145, '都江堰', 26, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[616,617]},\"7\":{\"2\":[618]}}');
+INSERT INTO `x2_exam_point` VALUES (146, '百家争鸣的含义与争论焦点', 27, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[619],\"1\":[620]},\"7\":{\"2\":[621]}}');
+INSERT INTO `x2_exam_point` VALUES (147, '百家争鸣的时代背景', 27, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"3\":[622,624]},\"1\":{\"2\":[623]}}');
+INSERT INTO `x2_exam_point` VALUES (148, '百家争鸣的根本原因', 27, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[625,626]},\"7\":{\"3\":[627]}}');
+INSERT INTO `x2_exam_point` VALUES (149, '主要学派与代表人物', 27, '', 1, 0, '{\"1\":2,\"7\":3}', '{\"1\":{\"1\":[628],\"2\":[629]},\"7\":{\"2\":[630],\"3\":[985]}}');
+INSERT INTO `x2_exam_point` VALUES (150, '孔子的思想与教育贡献', 27, '', 1, 0, '{\"7\":3,\"1\":1}', '{\"7\":{\"2\":[631,633],\"3\":[1039]},\"1\":{\"1\":[632]}}');
+INSERT INTO `x2_exam_point` VALUES (151, '百家争鸣的影响', 27, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[634],\"1\":[635]},\"7\":{\"2\":[636]}}');
+INSERT INTO `x2_exam_point` VALUES (152, '对待传统文化的正确态度', 27, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[637,639]},\"1\":{\"1\":[638]}}');
+INSERT INTO `x2_exam_point` VALUES (153, '天文观测记载', 28, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[640,641]},\"7\":{\"2\":[642]}}');
+INSERT INTO `x2_exam_point` VALUES (154, '历法与干支纪日', 28, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[643],\"3\":[644]},\"7\":{\"3\":[645]}}');
+INSERT INTO `x2_exam_point` VALUES (155, '二十四节气', 28, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[646,647]},\"7\":{\"2\":[648,1040]}}');
+INSERT INTO `x2_exam_point` VALUES (156, '扁鹊与四诊法', 28, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[649,650]},\"7\":{\"2\":[651]}}');
+INSERT INTO `x2_exam_point` VALUES (157, '黄帝内经', 28, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[652,653]},\"7\":{\"1\":[654]}}');
+INSERT INTO `x2_exam_point` VALUES (158, '甲骨文的含义与发现', 28, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[655],\"1\":[656]},\"7\":{\"2\":[657]}}');
+INSERT INTO `x2_exam_point` VALUES (159, '甲骨文的地位与史学价值', 28, '', 1, 0, '{\"7\":4,\"1\":1}', '{\"7\":{\"3\":[658],\"2\":[660,988]},\"1\":{\"1\":[659]}}');
+INSERT INTO `x2_exam_point` VALUES (160, '甲骨文的造字法', 28, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[661,662]},\"7\":{\"3\":[663]}}');
+INSERT INTO `x2_exam_point` VALUES (161, '青铜器的铸造与代表', 28, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[664,665]},\"7\":{\"3\":[666,1041]}}');
+INSERT INTO `x2_exam_point` VALUES (162, '金文', 28, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[667],\"2\":[668]},\"7\":{\"1\":[669]}}');
+INSERT INTO `x2_exam_point` VALUES (163, '三星堆遗址', 28, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[670],\"3\":[671]},\"7\":{\"2\":[672]}}');
+INSERT INTO `x2_exam_point` VALUES (164, '诗经', 28, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[673,674]},\"7\":{\"2\":[675],\"3\":[1042]}}');
+INSERT INTO `x2_exam_point` VALUES (165, '楚辞与屈原', 28, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[676,677]},\"7\":{\"2\":[678]}}');
+INSERT INTO `x2_exam_point` VALUES (166, '秦灭六国的背景', 29, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"3\":[679,681]},\"1\":{\"1\":[680]}}');
+INSERT INTO `x2_exam_point` VALUES (167, '统一的时间与顺序', 29, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[682],\"1\":[683]},\"7\":{\"2\":[684]}}');
+INSERT INTO `x2_exam_point` VALUES (168, '秦朝的建立', 29, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[685,686]},\"7\":{\"1\":[687]}}');
+INSERT INTO `x2_exam_point` VALUES (169, '秦统一的意义与地位', 29, '', 1, 0, '{\"7\":3,\"1\":1}', '{\"7\":{\"2\":[688,690],\"3\":[1043]},\"1\":{\"1\":[689]}}');
+INSERT INTO `x2_exam_point` VALUES (170, '皇帝制度与三公九卿制', 29, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[691,692]},\"7\":{\"3\":[693]}}');
+INSERT INTO `x2_exam_point` VALUES (171, '郡县制及作用', 29, '', 1, 0, '{\"7\":4,\"1\":1}', '{\"7\":{\"2\":[694,696,991]},\"1\":{\"1\":[695]}}');
+INSERT INTO `x2_exam_point` VALUES (172, '中央集权制度的影响', 29, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[697,698]},\"7\":{\"3\":[699]}}');
+INSERT INTO `x2_exam_point` VALUES (173, '巩固统一的措施', 29, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[700,701]},\"7\":{\"2\":[702]}}');
+INSERT INTO `x2_exam_point` VALUES (174, '对秦始皇的评价', 30, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"3\":[703,705]},\"1\":{\"2\":[704]}}');
+INSERT INTO `x2_exam_point` VALUES (175, '秦的暴政表现', 30, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[706,707]},\"7\":{\"1\":[708],\"2\":[1044]}}');
+INSERT INTO `x2_exam_point` VALUES (176, '焚书坑儒的目的与影响', 30, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[709,711]},\"1\":{\"1\":[710]}}');
+INSERT INTO `x2_exam_point` VALUES (177, '秦二世的暴政', 30, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[712,713]},\"7\":{\"2\":[714]}}');
+INSERT INTO `x2_exam_point` VALUES (178, '陈胜吴广起义的原因', 30, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[715,716]},\"7\":{\"2\":[717]}}');
+INSERT INTO `x2_exam_point` VALUES (179, '大泽乡起义', 30, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[718,719]},\"7\":{\"1\":[720]}}');
+INSERT INTO `x2_exam_point` VALUES (180, '陈胜吴广起义的地位与影响', 30, '', 1, 0, '{\"7\":4,\"1\":1}', '{\"7\":{\"2\":[721,723],\"3\":[994]},\"1\":{\"1\":[722]}}');
+INSERT INTO `x2_exam_point` VALUES (181, '巨鹿之战', 30, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[724,725]},\"7\":{\"2\":[726]}}');
+INSERT INTO `x2_exam_point` VALUES (182, '秦朝的灭亡', 30, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[727,728]},\"7\":{\"2\":[729,1045]}}');
+INSERT INTO `x2_exam_point` VALUES (183, '秦亡的历史启示', 30, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[730,731]},\"7\":{\"2\":[732]}}');
+INSERT INTO `x2_exam_point` VALUES (184, '楚汉之争', 31, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[733,734]},\"7\":{\"1\":[735]}}');
+INSERT INTO `x2_exam_point` VALUES (185, '楚汉之争的性质', 31, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[736,737]},\"7\":{\"3\":[738]}}');
+INSERT INTO `x2_exam_point` VALUES (186, '西汉的建立', 31, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[739,740]},\"7\":{\"1\":[741]}}');
+INSERT INTO `x2_exam_point` VALUES (187, '休养生息政策的背景与目的', 31, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[742,744]},\"1\":{\"2\":[743]}}');
+INSERT INTO `x2_exam_point` VALUES (188, '汉高祖的治国措施', 31, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[745,746]},\"7\":{\"2\":[747,1046]}}');
+INSERT INTO `x2_exam_point` VALUES (189, '文景之治的措施与结果', 31, '', 1, 0, '{\"1\":2,\"7\":3}', '{\"1\":{\"2\":[748],\"1\":[749]},\"7\":{\"2\":[750,997]}}');
+INSERT INTO `x2_exam_point` VALUES (190, '文景之治的作用与地位', 31, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"3\":[751],\"2\":[753]},\"1\":{\"2\":[752]}}');
+INSERT INTO `x2_exam_point` VALUES (191, '秦亡汉兴的比较与启示', 31, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"3\":[754,756]},\"1\":{\"2\":[755]}}');
+INSERT INTO `x2_exam_point` VALUES (192, '大一统的含义与目的', 32, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[757,758]},\"7\":{\"3\":[759]}}');
+INSERT INTO `x2_exam_point` VALUES (193, '推恩令', 32, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[760,761]},\"7\":{\"3\":[762]}}');
+INSERT INTO `x2_exam_point` VALUES (194, '统一铸币与盐铁官营', 32, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"1\":[763,764]},\"7\":{\"3\":[765,1047]}}');
+INSERT INTO `x2_exam_point` VALUES (195, '平抑物价的措施', 32, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[766,767]},\"7\":{\"2\":[768]}}');
+INSERT INTO `x2_exam_point` VALUES (196, '罢黜百家尊崇儒术', 32, '', 1, 0, '{\"1\":2,\"7\":3}', '{\"1\":{\"1\":[769,770]},\"7\":{\"3\":[771,1000]}}');
+INSERT INTO `x2_exam_point` VALUES (197, '儒学成为正统思想的影响', 32, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[772,774]},\"1\":{\"2\":[773]}}');
+INSERT INTO `x2_exam_point` VALUES (198, '北击匈奴与漠北战役', 32, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[775,776]},\"7\":{\"2\":[777]}}');
+INSERT INTO `x2_exam_point` VALUES (199, '河西四郡与丝绸之路的畅通', 32, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"3\":[778],\"2\":[780]},\"1\":{\"3\":[779]}}');
+INSERT INTO `x2_exam_point` VALUES (200, '评价汉武帝', 32, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"3\":[781,783]},\"1\":{\"2\":[782]}}');
+INSERT INTO `x2_exam_point` VALUES (201, '东汉的建立', 33, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[784,785]},\"7\":{\"3\":[786]}}');
+INSERT INTO `x2_exam_point` VALUES (202, '光武中兴的措施', 33, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[787,788]},\"7\":{\"3\":[789,1048]}}');
+INSERT INTO `x2_exam_point` VALUES (203, '东汉社会发展的表现', 33, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[790,791]},\"7\":{\"2\":[792]}}');
+INSERT INTO `x2_exam_point` VALUES (204, '外戚宦官交替专权', 33, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[793],\"3\":[795]},\"1\":{\"1\":[794]}}');
+INSERT INTO `x2_exam_point` VALUES (205, '豪强大族势力的膨胀', 33, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[796,797]},\"7\":{\"3\":[798]}}');
+INSERT INTO `x2_exam_point` VALUES (206, '黄巾起义的原因', 33, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[799,800]},\"7\":{\"2\":[801]}}');
+INSERT INTO `x2_exam_point` VALUES (207, '黄巾起义', 33, '', 1, 0, '{\"1\":2,\"7\":3}', '{\"1\":{\"2\":[802],\"1\":[803]},\"7\":{\"3\":[804],\"2\":[1003]}}');
+INSERT INTO `x2_exam_point` VALUES (208, '黄巾起义的影响', 33, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[805,807]},\"1\":{\"2\":[806]}}');
+INSERT INTO `x2_exam_point` VALUES (209, '大泽乡起义与黄巾起义的比较', 33, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"3\":[808,810]},\"1\":{\"3\":[809]}}');
+INSERT INTO `x2_exam_point` VALUES (210, '西域的地理范围', 34, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[811],\"2\":[812]},\"7\":{\"1\":[813]}}');
+INSERT INTO `x2_exam_point` VALUES (211, '张骞第一次出使西域', 34, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[814],\"2\":[815]},\"7\":{\"3\":[816]}}');
+INSERT INTO `x2_exam_point` VALUES (212, '张骞第二次出使西域', 34, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[817,818]},\"7\":{\"2\":[819]}}');
+INSERT INTO `x2_exam_point` VALUES (213, '张骞的精神品质', 34, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[820],\"1\":[821]},\"7\":{\"2\":[822],\"1\":[1049]}}');
+INSERT INTO `x2_exam_point` VALUES (214, '丝绸之路的路线', 34, '', 1, 0, '{\"1\":2,\"7\":3}', '{\"1\":{\"1\":[823,824]},\"7\":{\"2\":[825],\"3\":[1006]}}');
+INSERT INTO `x2_exam_point` VALUES (215, '丝绸之路的交流内容', 34, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[826,827]},\"7\":{\"3\":[828]}}');
+INSERT INTO `x2_exam_point` VALUES (216, '丝绸之路的意义', 34, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[829,831]},\"1\":{\"1\":[830]}}');
+INSERT INTO `x2_exam_point` VALUES (217, '海上丝绸之路', 34, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[832,833]},\"7\":{\"3\":[834]}}');
+INSERT INTO `x2_exam_point` VALUES (218, '西域都护府的设置', 34, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[835,836]},\"7\":{\"2\":[837,1050]}}');
+INSERT INTO `x2_exam_point` VALUES (219, '班超经营西域', 34, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[838],\"1\":[839]},\"7\":{\"2\":[840]}}');
+INSERT INTO `x2_exam_point` VALUES (220, '造纸术的发明与改进', 35, '', 1, 0, '{\"1\":2,\"7\":3}', '{\"1\":{\"1\":[841,842]},\"7\":{\"2\":[843,1009]}}');
+INSERT INTO `x2_exam_point` VALUES (221, '张仲景与伤寒杂病论', 35, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[844,845]},\"7\":{\"2\":[846]}}');
+INSERT INTO `x2_exam_point` VALUES (222, '华佗与麻沸散五禽戏', 35, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[847,848]},\"7\":{\"2\":[849]}}');
+INSERT INTO `x2_exam_point` VALUES (223, '九章算术', 35, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[850,851]},\"7\":{\"2\":[852]}}');
+INSERT INTO `x2_exam_point` VALUES (224, '氾胜之书', 35, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[853],\"1\":[854]},\"7\":{\"2\":[855]}}');
+INSERT INTO `x2_exam_point` VALUES (225, '司马迁与史记', 35, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"1\":[856,857]},\"7\":{\"2\":[858],\"3\":[1051]}}');
+INSERT INTO `x2_exam_point` VALUES (226, '道教', 35, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[859],\"1\":[860]},\"7\":{\"2\":[861]}}');
+INSERT INTO `x2_exam_point` VALUES (227, '佛教的传入', 35, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[862,863]},\"7\":{\"2\":[864]}}');
+INSERT INTO `x2_exam_point` VALUES (228, '官渡之战', 36, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[865,866]},\"7\":{\"3\":[867]}}');
+INSERT INTO `x2_exam_point` VALUES (229, '赤壁之战', 36, '', 1, 0, '{\"1\":2,\"7\":3}', '{\"1\":{\"1\":[868,869]},\"7\":{\"2\":[870,1012]}}');
+INSERT INTO `x2_exam_point` VALUES (230, '曹操统一北方的原因', 36, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[871],\"3\":[873]},\"1\":{\"2\":[872]}}');
+INSERT INTO `x2_exam_point` VALUES (231, '三国鼎立的形成', 36, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[874],\"2\":[875]},\"7\":{\"2\":[876]}}');
+INSERT INTO `x2_exam_point` VALUES (232, '三国鼎立的历史影响', 36, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"2\":[877],\"3\":[879]},\"1\":{\"2\":[878]}}');
+INSERT INTO `x2_exam_point` VALUES (233, '三国时期经济的发展', 36, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[880,881]},\"7\":{\"3\":[882,1052]}}');
+INSERT INTO `x2_exam_point` VALUES (234, '西晋的建立', 37, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[883,884]},\"7\":{\"2\":[885]}}');
+INSERT INTO `x2_exam_point` VALUES (235, '西晋统一全国', 37, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[886,887]},\"7\":{\"2\":[888]}}');
+INSERT INTO `x2_exam_point` VALUES (236, '八王之乱', 37, '', 1, 0, '{\"7\":4,\"1\":1}', '{\"7\":{\"3\":[889,891,1015]},\"1\":{\"2\":[890]}}');
+INSERT INTO `x2_exam_point` VALUES (237, '西晋的灭亡', 37, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[892,893]},\"7\":{\"2\":[894],\"3\":[1053]}}');
+INSERT INTO `x2_exam_point` VALUES (238, '北方各族的内迁', 37, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[895],\"1\":[896]},\"7\":{\"2\":[897]}}');
+INSERT INTO `x2_exam_point` VALUES (239, '内迁的特点与影响', 37, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[898,899]},\"7\":{\"3\":[900]}}');
+INSERT INTO `x2_exam_point` VALUES (240, '东晋的建立', 38, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[901,902]},\"7\":{\"1\":[903]}}');
+INSERT INTO `x2_exam_point` VALUES (241, '门阀政治', 38, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[904,905]},\"7\":{\"3\":[906]}}');
+INSERT INTO `x2_exam_point` VALUES (242, '祖逖北伐', 38, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[907,908]},\"7\":{\"2\":[909]}}');
+INSERT INTO `x2_exam_point` VALUES (243, '南朝的更替', 38, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"1\":[910,911]},\"7\":{\"1\":[912],\"3\":[1054]}}');
+INSERT INTO `x2_exam_point` VALUES (244, '江南地区开发的原因', 38, '', 1, 0, '{\"7\":4,\"1\":1}', '{\"7\":{\"3\":[913,915],\"2\":[1018]},\"1\":{\"3\":[914]}}');
+INSERT INTO `x2_exam_point` VALUES (245, '江南地区开发的表现', 38, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[916,917]},\"7\":{\"3\":[918]}}');
+INSERT INTO `x2_exam_point` VALUES (246, '江南地区开发的意义', 38, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"3\":[919],\"2\":[921]},\"1\":{\"2\":[920]}}');
+INSERT INTO `x2_exam_point` VALUES (247, '淝水之战', 39, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[922,923]},\"7\":{\"3\":[924]}}');
+INSERT INTO `x2_exam_point` VALUES (248, '北魏统一北方', 39, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[925],\"1\":[926]},\"7\":{\"2\":[927]}}');
+INSERT INTO `x2_exam_point` VALUES (249, '北魏孝文帝改革的措施', 39, '', 1, 0, '{\"7\":4,\"1\":1}', '{\"7\":{\"2\":[928],\"3\":[930,1021]},\"1\":{\"2\":[929]}}');
+INSERT INTO `x2_exam_point` VALUES (250, '孝文帝改革的作用', 39, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[931],\"1\":[932]},\"7\":{\"2\":[933]}}');
+INSERT INTO `x2_exam_point` VALUES (251, '商鞅变法与孝文帝改革比较', 39, '', 1, 0, '{\"7\":2,\"1\":1}', '{\"7\":{\"3\":[934,936]},\"1\":{\"3\":[935]}}');
+INSERT INTO `x2_exam_point` VALUES (252, '北方民族交融的表现', 39, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[937,938]},\"7\":{\"3\":[939]}}');
+INSERT INTO `x2_exam_point` VALUES (253, '民族交融的影响', 39, '', 1, 0, '{\"7\":3,\"1\":1}', '{\"7\":{\"2\":[940,942],\"3\":[1055]},\"1\":{\"2\":[941]}}');
+INSERT INTO `x2_exam_point` VALUES (254, '政权更替线索', 39, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[943,944]},\"7\":{\"3\":[945]}}');
+INSERT INTO `x2_exam_point` VALUES (255, '齐民要术', 40, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[946,947]},\"7\":{\"2\":[948]}}');
+INSERT INTO `x2_exam_point` VALUES (256, '祖冲之与圆周率', 40, '', 1, 0, '{\"1\":2,\"7\":3}', '{\"1\":{\"1\":[949],\"2\":[950]},\"7\":{\"2\":[951,1024]}}');
+INSERT INTO `x2_exam_point` VALUES (257, '书法成就', 40, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[952,953]},\"7\":{\"2\":[954]}}');
+INSERT INTO `x2_exam_point` VALUES (258, '绘画成就', 40, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[955],\"2\":[956]},\"7\":{\"2\":[957]}}');
+INSERT INTO `x2_exam_point` VALUES (259, '石窟艺术', 40, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"2\":[958],\"1\":[959]},\"7\":{\"2\":[960]}}');
+INSERT INTO `x2_exam_point` VALUES (260, '文学成就', 40, '', 1, 0, '{\"1\":2,\"7\":2}', '{\"1\":{\"2\":[961,962]},\"7\":{\"2\":[963],\"3\":[1056]}}');
+INSERT INTO `x2_exam_point` VALUES (261, '水经注', 40, '', 1, 0, '{\"1\":2,\"7\":1}', '{\"1\":{\"1\":[964,965]},\"7\":{\"2\":[966]}}');
 
 -- ----------------------------
 -- Table structure for x2_exam_price
@@ -742,283 +1524,620 @@ CREATE TABLE `x2_exam_question`  (
   INDEX `questionlevel`(`questionlevel` ASC) USING BTREE,
   INDEX `questionchildnumber`(`questionchildnumber` ASC) USING BTREE,
   INDEX `questionisparent`(`questionisparent` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 274 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 1057 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_exam_question
 -- ----------------------------
-INSERT INTO `x2_exam_question` VALUES (1, 1, '植物细胞中，具有双层膜结构且含有自身DNA的细胞器是？', 0, '', '', 'A. 核糖体和内质网\nB. 叶绿体和线粒体\nC. 高尔基体和液泡\nD. 细胞壁和质膜', 0, 0, 'B', '叶绿体和线粒体都是双层膜细胞器，且含有自身DNA，能进行半自主性复制。核糖体无膜，内质网、高尔基体和液泡为单层膜。', 0, '[\"A. 核糖体和内质网\",\"B. 叶绿体和线粒体\",\"C. 高尔基体和液泡\",\"D. 细胞壁和质膜\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (2, 1, '植物细胞壁的主要成分中，赋予细胞壁强度和刚性的物质是？', 0, '', '', 'A. 纤维素\nB. 半纤维素\nC. 果胶\nD. 木质素', 0, 0, 'A', '纤维素是细胞壁的主要结构多糖，其微纤丝网络赋予细胞壁强度和刚性。木质素主要存在于次生壁，增加硬度；果胶和半纤维素填充基质。', 0, '[\"A. 纤维素\",\"B. 半纤维素\",\"C. 果胶\",\"D. 木质素\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (3, 1, '下列哪种质体在植物细胞中负责合成和积累淀粉？', 0, '', '', 'A. 叶绿体\nB. 有色体\nC. 白色体（淀粉体）\nD. 前质体', 0, 0, 'C', '白色体中的淀粉体专门合成和储存淀粉。叶绿体进行光合作用，有色体合成色素，前质体是质体的前体。', 0, '[\"A. 叶绿体\",\"B. 有色体\",\"C. 白色体（淀粉体）\",\"D. 前质体\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (4, 2, '植物组织根据发育阶段和功能可分为多种类型。请阅读以下关于组织类型的描述，回答后续小题。', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (5, 1, '具有持续分裂能力，位于根尖和茎尖的组织是？', 0, '', '', 'A. 薄壁组织\nB. 分生组织\nC. 保护组织\nD. 机械组织', 0, 0, 'B', '分生组织细胞具有持续分裂能力，位于根尖、茎尖等部位，是植物生长的来源。', 0, '[\"A. 薄壁组织\",\"B. 分生组织\",\"C. 保护组织\",\"D. 机械组织\"]', 4, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (6, 1, '下列哪项不属于输导组织的功能？', 0, '', '', 'A. 运输水分\nB. 运输无机盐\nC. 运输有机物\nD. 支撑植物体', 0, 0, 'D', '输导组织（导管和筛管）主要负责水分、无机盐和有机物的运输。支撑功能主要由机械组织（厚壁组织、厚角组织）完成。', 0, '[\"A. 运输水分\",\"B. 运输无机盐\",\"C. 运输有机物\",\"D. 支撑植物体\"]', 4, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (7, 1, '根尖分生区细胞分裂产生的细胞，经过伸长区后，在成熟区形成的主要结构是？', 0, '', '', 'A. 根冠\nB. 分生组织\nC. 根毛和维管组织\nD. 芽原基', 0, 0, 'C', '成熟区是根吸收水分和无机盐的主要区域，其表皮细胞向外突出形成根毛，内部分化出成熟的维管组织（木质部和韧皮部）。', 0, '[\"A. 根冠\",\"B. 分生组织\",\"C. 根毛和维管组织\",\"D. 芽原基\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (8, 1, '根的初生结构中，木质部和韧皮部相间排列，且二者之间有一层具有潜在分裂能力的细胞层，称为？', 0, '', '', 'A. 内皮层\nB. 中柱鞘\nC. 皮层\nD. 表皮', 0, 0, 'B', '中柱鞘是中柱最外层的一层细胞，具有潜在分裂能力，可形成侧根、不定根、木栓形成层等。内皮层是皮层最内层，具有凯氏带。', 0, '[\"A. 内皮层\",\"B. 中柱鞘\",\"C. 皮层\",\"D. 表皮\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (9, 1, '根的初生结构中，内皮层细胞壁上的带状增厚结构（凯氏带）的主要功能是？', 0, '', '', 'A. 增强机械支持\nB. 控制水分和溶质径向运输\nC. 储存营养物质\nD. 进行光合作用', 0, 0, 'B', '凯氏带是内皮层细胞径向壁和横向壁上的木质化或栓质化带状增厚，强制水分和溶质必须通过细胞质膜进入中柱，起到选择性屏障作用。', 0, '[\"A. 增强机械支持\",\"B. 控制水分和溶质径向运输\",\"C. 储存营养物质\",\"D. 进行光合作用\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (10, 1, '双子叶植物茎的初生结构中，维管束排列成一轮，这种排列方式称为？', 0, '', '', 'A. 散生维管束\nB. 环状维管束\nC. 有限维管束\nD. 无限维管束', 0, 0, 'B', '双子叶植物茎的初生维管束排列成一圈（环状），中央为髓。散生维管束是单子叶植物的特征。', 0, '[\"A. 散生维管束\",\"B. 环状维管束\",\"C. 有限维管束\",\"D. 无限维管束\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (11, 1, '茎的次生生长中，形成层细胞分裂向外产生次生韧皮部，向内产生次生木质部。形成层属于哪种组织？', 0, '', '', 'A. 顶端分生组织\nB. 侧生分生组织\nC. 居间分生组织\nD. 薄壁组织', 0, 0, 'B', '形成层属于侧生分生组织，与木栓形成层一起负责茎和根的次生加粗生长。', 0, '[\"A. 顶端分生组织\",\"B. 侧生分生组织\",\"C. 居间分生组织\",\"D. 薄壁组织\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (12, 1, '温带木本植物茎的横切面上，年轮的形成主要与下列哪种因素有关？', 0, '', '', 'A. 形成层活动周期性变化\nB. 木质部导管大小季节性变化\nC. 韧皮部筛管活性变化\nD. 木栓形成层活动', 0, 0, 'A', '年轮是形成层活动季节性变化的结果。春季形成层活动旺盛，形成导管大、壁薄的早材（春材）；夏秋季活动减弱，形成导管小、壁厚的晚材（夏材），二者构成一个年轮。', 0, '[\"A. 形成层活动周期性变化\",\"B. 木质部导管大小季节性变化\",\"C. 韧皮部筛管活性变化\",\"D. 木栓形成层活动\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (13, 1, '叶片中，进行光合作用的主要组织是？', 0, '', '', 'A. 表皮\nB. 叶肉（栅栏组织和海绵组织）\nC. 叶脉（维管束）\nD. 气孔', 0, 0, 'B', '叶肉是叶片进行光合作用的主要部位，包括栅栏组织和海绵组织，内含大量叶绿体。表皮起保护作用，叶脉起运输和支撑作用，气孔是气体交换通道。', 0, '[\"A. 表皮\",\"B. 叶肉（栅栏组织和海绵组织）\",\"C. 叶脉（维管束）\",\"D. 气孔\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (14, 1, '气孔由两个保卫细胞围成，其开闭机制主要与哪种离子的转运有关？', 0, '', '', 'A. 钙离子（Ca²⁺）\nB. 钾离子（K⁺）\nC. 钠离子（Na⁺）\nD. 氯离子（Cl⁻）', 0, 0, 'B', '气孔开闭主要由保卫细胞中钾离子（K⁺）浓度的变化引起。K⁺进入保卫细胞，渗透势降低，水分进入，细胞膨胀，气孔张开；K⁺外流则气孔关闭。', 0, '[\"A. 钙离子（Ca²⁺）\",\"B. 钾离子（K⁺）\",\"C. 钠离子（Na⁺）\",\"D. 氯离子（Cl⁻）\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (15, 1, '花的结构中，直接与有性生殖相关的部分包括雄蕊和雌蕊。雌蕊由柱头、花柱和子房组成，子房内含有？', 0, '', '', 'A. 胚珠\nB. 花粉\nC. 花药\nD. 蜜腺', 0, 0, 'A', '子房是雌蕊基部膨大部分，内含一个或多个胚珠，胚珠受精后发育成种子。花粉在花药中产生。', 0, '[\"A. 胚珠\",\"B. 花粉\",\"C. 花药\",\"D. 蜜腺\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (16, 2, '花是被子植物特有的生殖器官，其形态和结构多样性丰富。请回答以下关于花结构的问题。', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (17, 1, '花萼和花冠合称为？', 0, '', '', 'A. 花被\nB. 花盘\nC. 花梗\nD. 花托', 0, 0, 'A', '花被是花萼和花冠的总称，主要起保护或吸引传粉者的作用。', 0, '[\"A. 花被\",\"B. 花盘\",\"C. 花梗\",\"D. 花托\"]', 16, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (18, 1, '下列哪种演化趋势在花的演化中较为常见？', 0, '', '', 'A. 花部数由少变多\nB. 花由单性花演化为两性花\nC. 花由虫媒花演化为风媒花\nD. 花托由凸起变为凹陷', 0, 0, 'D', '被子植物花的演化趋势包括花托由圆锥形变为凹陷（如子房下位），花部数由多到少且定数，由两性花到单性花，由虫媒到风媒等。', 0, '[\"A. 花部数由少变多\",\"B. 花由单性花演化为两性花\",\"C. 花由虫媒花演化为风媒花\",\"D. 花托由凸起变为凹陷\"]', 16, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (19, 1, '果实完全由子房发育而成，不包含花被或其他花部附属结构，这类果实称为？', 0, '', '', 'A. 真果\nB. 假果\nC. 聚合果\nD. 聚花果', 0, 0, 'A', '真果仅由子房发育而来，如桃、杏。假果除子房外，还包含花托、花萼等部分，如苹果、草莓。', 0, '[\"A. 真果\",\"B. 假果\",\"C. 聚合果\",\"D. 聚花果\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (20, 1, '种子成熟时，种皮由珠被发育而来。具有两层种皮（外种皮和内种皮）的种子称为？', 0, '', '', 'A. 单种皮种子\nB. 双种皮种子\nC. 无种皮种子\nD. 假种皮种子', 0, 0, 'B', '胚珠通常具有两层珠被（外珠被和内珠被），受精后发育为外种皮和内种皮，形成双种皮种子，如蓖麻、油菜。单种皮种子由一层珠被发育，如豆类。', 0, '[\"A. 单种皮种子\",\"B. 双种皮种子\",\"C. 无种皮种子\",\"D. 假种皮种子\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (21, 1, '植物细胞中水势（Ψw）由几个组分构成。在标准大气压下，纯水的水势规定为？', 0, '', '', 'A. 1 MPa\nB. 0 MPa\nC. -1 MPa\nD. 不确定', 0, 0, 'B', '纯水在标准大气压下的水势规定为0 MPa。植物细胞水势通常为负值，由渗透势、压力势和衬质势组成。', 0, '[\"A. 1 MPa\",\"B. 0 MPa\",\"C. -1 MPa\",\"D. 不确定\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (22, 1, '根系吸收水分的主要区域是根尖的？', 0, '', '', 'A. 根冠区\nB. 分生区\nC. 伸长区\nD. 成熟区（根毛区）', 0, 0, 'D', '成熟区（根毛区）有大量根毛，大大增加了吸收面积，是根系吸收水分和无机盐的主要区域。', 0, '[\"A. 根冠区\",\"B. 分生区\",\"C. 伸长区\",\"D. 成熟区（根毛区）\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (23, 1, '蒸腾作用的主要方式是？', 0, '', '', 'A. 皮孔蒸腾\nB. 角质层蒸腾\nC. 气孔蒸腾\nD. 伤口蒸腾', 0, 0, 'C', '气孔蒸腾是植物蒸腾作用最主要的方式，占全部蒸腾量的80%-90%。气孔是水蒸气从植物体内扩散到外界的主要通道。', 0, '[\"A. 皮孔蒸腾\",\"B. 角质层蒸腾\",\"C. 气孔蒸腾\",\"D. 伤口蒸腾\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (24, 1, '植物必需的矿质元素中，属于大量元素的是？', 0, '', '', 'A. Fe、Mn、Cu\nB. N、P、K\nC. Zn、B、Mo\nD. Cl、Ni、Na', 0, 0, 'B', '植物必需的大量元素包括碳、氢、氧、氮、磷、钾、钙、镁、硫（共9种），其中N、P、K是典型的肥料三要素。Fe、Mn、Cu、Zn、B、Mo、Cl等属微量元素。', 0, '[\"A. Fe、Mn、Cu\",\"B. N、P、K\",\"C. Zn、B、Mo\",\"D. Cl、Ni、Na\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (25, 1, '植物缺氮时，最典型的症状是？', 0, '', '', 'A. 叶片失绿黄化，老叶先出现\nB. 叶片出现坏死斑点\nC. 叶脉间失绿\nD. 植株矮小，叶片暗绿', 0, 0, 'A', '氮是叶绿素和蛋白质的重要组成元素，缺氮时叶片发黄，且老叶中的氮可转移到幼叶，故老叶先黄化。B多为缺钾或缺镁；C为缺铁或缺镁；D为缺磷症状。', 0, '[\"A. 叶片失绿黄化，老叶先出现\",\"B. 叶片出现坏死斑点\",\"C. 叶脉间失绿\",\"D. 植株矮小，叶片暗绿\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (26, 1, '植物吸收矿质离子的主要方式为主动运输，该过程需要能量和？', 0, '', '', 'A. 载体蛋白\nB. 通道蛋白\nC. 胞饮作用\nD. 离子交换', 0, 0, 'A', '主动运输需要载体蛋白参与，同时消耗能量（ATP）逆浓度梯度转运离子。通道蛋白介导被动运输。', 0, '[\"A. 载体蛋白\",\"B. 通道蛋白\",\"C. 胞饮作用\",\"D. 离子交换\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (27, 1, '光合作用的光反应发生在类囊体膜上，其产物包括ATP、NADPH以及？', 0, '', '', 'A. CO₂\nB. O₂\nC. C₃\nD. 葡萄糖', 0, 0, 'B', '光反应中，水在光系统II被裂解，释放氧气，同时产生ATP和NADPH。CO₂在暗反应中被固定，C₃是暗反应中间产物，葡萄糖是最终产物之一。', 0, '[\"A. CO₂\",\"B. O₂\",\"C. C₃\",\"D. 葡萄糖\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (28, 2, '光合作用碳反应（暗反应）存在多种途径。请根据以下描述回答问题。', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (29, 1, 'C3途径中，CO₂被固定的第一个稳定产物是？', 0, '', '', 'A. 草酰乙酸（OAA）\nB. 3-磷酸甘油酸（PGA）\nC. 苹果酸\nD. 磷酸烯醇式丙酮酸（PEP）', 0, 0, 'B', 'C3途径中，CO₂与RuBP（核酮糖-1,5-二磷酸）在Rubisco催化下生成两个分子的3-磷酸甘油酸（PGA），这是第一个稳定产物。', 0, '[\"A. 草酰乙酸（OAA）\",\"B. 3-磷酸甘油酸（PGA）\",\"C. 苹果酸\",\"D. 磷酸烯醇式丙酮酸（PEP）\"]', 28, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (30, 1, 'CAM途径与C4途径的主要区别在于？', 0, '', '', 'A. 固定CO₂的酶不同\nB. 是否具有维管束鞘细胞\nC. CO₂固定和同化在时间上分离\nD. 最终产物不同', 0, 0, 'C', 'CAM途径（景天酸代谢）中，CO₂在夜间固定为苹果酸储存在液泡，白天脱羧释放CO₂进入卡尔文循环，即固定和同化在时间上分离。C4途径在空间上分离（叶肉细胞和维管束鞘细胞）。', 0, '[\"A. 固定CO₂的酶不同\",\"B. 是否具有维管束鞘细胞\",\"C. CO₂固定和同化在时间上分离\",\"D. 最终产物不同\"]', 28, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (31, 1, '植物呼吸作用中，糖酵解发生的场所是？', 0, '', '', 'A. 线粒体基质\nB. 线粒体内膜\nC. 细胞质基质\nD. 叶绿体基质', 0, 0, 'C', '糖酵解发生在细胞质基质中，将葡萄糖分解为丙酮酸，并产生少量ATP和NADH。三羧酸循环和电子传递链分别发生在线粒体基质和内膜。', 0, '[\"A. 线粒体基质\",\"B. 线粒体内膜\",\"C. 细胞质基质\",\"D. 叶绿体基质\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (32, 1, '三羧酸循环（TCA循环）中，乙酰CoA与草酰乙酸缩合生成柠檬酸，该循环发生在？', 0, '', '', 'A. 细胞质基质\nB. 线粒体基质\nC. 线粒体内膜\nD. 线粒体外膜', 0, 0, 'B', '三羧酸循环发生在线粒体基质中，是需氧呼吸第二阶段，彻底氧化丙酮酸，产生NADH、FADH₂和ATP。', 0, '[\"A. 细胞质基质\",\"B. 线粒体基质\",\"C. 线粒体内膜\",\"D. 线粒体外膜\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (33, 1, '无氧呼吸中，植物细胞将丙酮酸转化为乙醇和CO₂，该过程属于？', 0, '', '', 'A. 糖酵解\nB. 发酵\nC. 氧化磷酸化\nD. 光呼吸', 0, 0, 'B', '在无氧条件下，植物细胞进行酒精发酵，丙酮酸脱羧生成乙醛，再还原为乙醇，该过程不产生额外的ATP。发酵是糖酵解的延伸。', 0, '[\"A. 糖酵解\",\"B. 发酵\",\"C. 氧化磷酸化\",\"D. 光呼吸\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (34, 1, '植物激素中，具有促进细胞伸长生长、顶端优势等作用的激素是？', 0, '', '', 'A. 赤霉素（GA）\nB. 细胞分裂素（CTK）\nC. 生长素（IAA）\nD. 脱落酸（ABA）', 0, 0, 'C', '生长素（IAA）促进细胞伸长、诱导不定根、维持顶端优势等。赤霉素促进茎伸长和种子萌发，细胞分裂素促进细胞分裂和延缓衰老，脱落酸促进休眠和逆境响应。', 0, '[\"A. 赤霉素（GA）\",\"B. 细胞分裂素（CTK）\",\"C. 生长素（IAA）\",\"D. 脱落酸（ABA）\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (35, 1, '促进果实成熟、促进器官脱落和衰老的植物激素是？', 0, '', '', 'A. 乙烯\nB. 生长素\nC. 赤霉素\nD. 细胞分裂素', 0, 0, 'A', '乙烯是气体激素，主要促进果实成熟、器官脱落、叶片衰老等。生长素、赤霉素、细胞分裂素多促进生长和发育。', 0, '[\"A. 乙烯\",\"B. 生长素\",\"C. 赤霉素\",\"D. 细胞分裂素\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (36, 2, '植物激素在生长发育中相互调控。请回答以下关于激素的问题。', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (37, 1, '在种子休眠解除过程中，起拮抗作用的两种激素通常为？', 0, '', '', 'A. 生长素和乙烯\nB. 赤霉素和脱落酸\nC. 细胞分裂素和赤霉素\nD. 生长素和脱落酸', 0, 0, 'B', '赤霉素促进种子萌发，脱落酸维持休眠，二者在种子休眠调控中具有拮抗作用。', 0, '[\"A. 生长素和乙烯\",\"B. 赤霉素和脱落酸\",\"C. 细胞分裂素和赤霉素\",\"D. 生长素和脱落酸\"]', 36, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (38, 1, '下列哪种激素主要促进细胞分裂和侧芽生长，并延缓叶片衰老？', 0, '', '', 'A. 生长素\nB. 赤霉素\nC. 细胞分裂素\nD. 乙烯', 0, 0, 'C', '细胞分裂素促进细胞分裂，促进侧芽生长（解除顶端优势），延迟叶片衰老。', 0, '[\"A. 生长素\",\"B. 赤霉素\",\"C. 细胞分裂素\",\"D. 乙烯\"]', 36, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (39, 1, '光形态建成中，感受红光和远红光的光受体是？', 0, '', '', 'A. 光敏色素\nB. 隐花色素\nC. 向光素\nD. UV-B受体', 0, 0, 'A', '光敏色素是感受红光（660nm）和远红光（730nm）的光受体，在光形态建成、光周期等过程中起关键作用。隐花色素和向光素主要感受蓝光。', 0, '[\"A. 光敏色素\",\"B. 隐花色素\",\"C. 向光素\",\"D. UV-B受体\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (40, 1, '根据光周期反应类型，短日照植物在日照长度短于临界日长时开花。下列哪种植物属于短日照植物？', 0, '', '', 'A. 小麦\nB. 菠菜\nC. 大豆\nD. 豌豆', 0, 0, 'C', '大豆是典型的短日照植物，在日照短于一定临界长度时开花。小麦、菠菜、豌豆多为长日照植物。', 0, '[\"A. 小麦\",\"B. 菠菜\",\"C. 大豆\",\"D. 豌豆\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (41, 1, '植物遭受干旱胁迫时，常通过积累哪种物质来调节渗透势，减少水分损失？', 0, '', '', 'A. 淀粉\nB. 脯氨酸\nC. 纤维素\nD. 木质素', 0, 0, 'B', '干旱胁迫下，植物细胞积累脯氨酸、甜菜碱等渗透调节物质，降低渗透势，维持细胞膨压，提高抗旱性。', 0, '[\"A. 淀粉\",\"B. 脯氨酸\",\"C. 纤维素\",\"D. 木质素\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (42, 1, '盐碱胁迫对植物的伤害主要包括离子毒害和渗透胁迫。植物通过将Na⁺区隔化在液泡中，依靠的转运蛋白主要是？', 0, '', '', 'A. H⁺-ATP酶\nB. Na⁺/H⁺反向转运体\nC. 水通道蛋白\nD. 钾离子通道', 0, 0, 'B', 'Na⁺/H⁺反向转运体（如NHX家族）将Na⁺转运入液泡，减少细胞质中Na⁺浓度，减轻离子毒害。该过程依赖液泡膜H⁺-ATP酶建立的质子驱动力。', 0, '[\"A. H⁺-ATP酶\",\"B. Na⁺\\/H⁺反向转运体\",\"C. 水通道蛋白\",\"D. 钾离子通道\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (43, 1, '植物在低温适应过程中，细胞膜中脂肪酸的不饱和度通常会增加，这有助于？', 0, '', '', 'A. 降低膜流动性\nB. 提高膜流动性\nC. 增加膜刚性\nD. 减少膜蛋白活性', 0, 0, 'B', '低温下，增加脂肪酸不饱和度可提高膜脂的流动性，维持膜的正常功能，是植物抗冷性的重要机制之一。', 0, '[\"A. 降低膜流动性\",\"B. 提高膜流动性\",\"C. 增加膜刚性\",\"D. 减少膜蛋白活性\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (44, 1, '生物分类的基本单位是？双名法中，属名和种加词分别采用什么语言形式？', 0, '', '', 'A. 种；拉丁文，拉丁文\nB. 属；拉丁文，英文\nC. 科；拉丁文，希腊文\nD. 种；英文，拉丁文', 0, 0, 'A', '种是分类的基本单位。双名法由属名（拉丁文名词）和种加词（拉丁文形容词或名词）组成，后接命名人缩写。', 0, '[\"A. 种；拉丁文，拉丁文\",\"B. 属；拉丁文，英文\",\"C. 科；拉丁文，希腊文\",\"D. 种；英文，拉丁文\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (45, 1, '在植物分类等级序列（界、门、纲、目、科、属、种）中，科与属之间的等级是？', 0, '', '', 'A. 亚科\nB. 族\nC. 目\nD. 亚属', 0, 0, 'C', '完整等级序列：界、门、纲、目、科、属、种。科与属之间没有直接插入等级，目高于科，科高于属。', 0, '[\"A. 亚科\",\"B. 族\",\"C. 目\",\"D. 亚属\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (46, 1, '下列藻类中，属于红藻门的是？', 0, '', '', 'A. 石莼\nB. 海带\nC. 紫菜\nD. 裙带菜', 0, 0, 'C', '紫菜属于红藻门（Rhodophyta）。石莼是绿藻，海带和裙带菜是褐藻。', 0, '[\"A. 石莼\",\"B. 海带\",\"C. 紫菜\",\"D. 裙带菜\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (47, 1, '褐藻的色素体中除了叶绿素a和c外，还含有大量哪种辅助色素，使其呈现褐色？', 0, '', '', 'A. 藻红蛋白\nB. 藻蓝蛋白\nC. 岩藻黄素\nD. 叶黄素', 0, 0, 'C', '褐藻含有岩藻黄素（墨角藻黄素），这是一种类胡萝卜素，掩盖了叶绿素的绿色，使藻体呈褐色。藻红蛋白和藻蓝蛋白是红藻和蓝藻的色素。', 0, '[\"A. 藻红蛋白\",\"B. 藻蓝蛋白\",\"C. 岩藻黄素\",\"D. 叶黄素\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (48, 1, '苔藓植物中，具有茎、叶分化，但无真根，且孢子体寄生在配子体上的类群是？', 0, '', '', 'A. 苔纲\nB. 藓纲\nC. 角苔纲\nD. 地钱纲', 0, 0, 'B', '藓纲植物有茎和叶分化，无真根（具假根），孢子体寄生在配子体上。苔纲多为叶状体或茎叶体，角苔纲有角状孢子体。地钱纲属于苔纲。', 0, '[\"A. 苔纲\",\"B. 藓纲\",\"C. 角苔纲\",\"D. 地钱纲\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (49, 1, '苔藓植物的生活史中，占优势的是？', 0, '', '', 'A. 孢子体世代\nB. 配子体世代\nC. 孢子体和配子体并重\nD. 无世代交替', 0, 0, 'B', '苔藓植物的配子体世代占优势，孢子体寄生在配子体上，不能独立生活。', 0, '[\"A. 孢子体世代\",\"B. 配子体世代\",\"C. 孢子体和配子体并重\",\"D. 无世代交替\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (50, 1, '蕨类植物中，具有大型叶（即叶有叶柄和叶脉分化）且孢子囊生于叶背或边缘的类群主要是？', 0, '', '', 'A. 石松类\nB. 木贼类\nC. 真蕨类\nD. 卷柏类', 0, 0, 'C', '真蕨类具有大型叶（羽状复叶或单叶），孢子囊通常生于叶背或边缘，形成孢子囊群。石松类和卷柏类具小型叶，木贼类具节和轮生叶。', 0, '[\"A. 石松类\",\"B. 木贼类\",\"C. 真蕨类\",\"D. 卷柏类\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (51, 1, '石松类植物的孢子体具有？', 0, '', '', 'A. 根、茎、叶分化，但叶为小型叶\nB. 仅具茎和叶\nC. 无根\nD. 大型叶', 0, 0, 'A', '石松类植物有根、茎、叶的分化，叶为小型叶（单脉，无叶隙），孢子囊生于叶腋或孢子叶腋。', 0, '[\"A. 根、茎、叶分化，但叶为小型叶\",\"B. 仅具茎和叶\",\"C. 无根\",\"D. 大型叶\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (52, 1, '裸子植物中，具有扇形叶，种子核果状，种皮分三层，且为孑遗植物的科是？', 0, '', '', 'A. 苏铁科\nB. 银杏科\nC. 松柏科\nD. 麻黄科', 0, 0, 'B', '银杏科仅存银杏一种，叶扇形，种子核果状（外种皮肉质，中种皮骨质，内种皮纸质），是著名的孑遗植物。', 0, '[\"A. 苏铁科\",\"B. 银杏科\",\"C. 松柏科\",\"D. 麻黄科\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (53, 1, '松柏科的球果（雌球果）由多枚珠鳞组成，胚珠着生在珠鳞上。裸子植物的胚珠是裸露的，因此种子外面没有？', 0, '', '', 'A. 种皮\nB. 胚\nC. 果皮\nD. 胚乳', 0, 0, 'C', '裸子植物的胚珠裸露，无子房包被，因此种子没有果皮包被，种子裸露。种皮由珠被发育而来。', 0, '[\"A. 种皮\",\"B. 胚\",\"C. 果皮\",\"D. 胚乳\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (54, 1, 'APG分类系统中，被子植物的基部类群包括？', 0, '', '', 'A. 双子叶植物\nB. 单子叶植物\nC. 无油樟目、睡莲目等\nD. 壳斗目', 0, 0, 'C', 'APG系统中，无油樟目、睡莲目、木兰藤目等属于被子植物的基部类群（ANITA类群），它们是最早分化的被子植物支系。', 0, '[\"A. 双子叶植物\",\"B. 单子叶植物\",\"C. 无油樟目、睡莲目等\",\"D. 壳斗目\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (55, 1, 'APG分类系统中，核心双子叶植物包括菊类、蔷薇类等。单子叶植物与双子叶植物的主要区别之一是？', 0, '', '', 'A. 叶脉类型\nB. 花基数\nC. 根系类型\nD. 以上都是', 0, 0, 'D', '单子叶植物通常具有平行脉、花基数3、须根系；双子叶植物通常为网状脉、花基数4或5、直根系。', 0, '[\"A. 叶脉类型\",\"B. 花基数\",\"C. 根系类型\",\"D. 以上都是\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (56, 2, '识别重要植物科的特征是分类学的基本技能。请回答以下问题。', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 3, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (57, 1, '豆科（Leguminosae）的典型果实类型是？', 0, '', '', 'A. 角果\nB. 荚果\nC. 颖果\nD. 蒴果', 0, 0, 'B', '豆科的果实为荚果，由单心皮发育而成，成熟时沿腹缝线和背缝线开裂。角果是十字花科的果实，颖果是禾本科的果实。', 0, '[\"A. 角果\",\"B. 荚果\",\"C. 颖果\",\"D. 蒴果\"]', 56, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (58, 1, '菊科（Asteraceae）的头状花序中，边缘花通常为舌状花，中央花为管状花。菊科植物的果实类型为？', 0, '', '', 'A. 瘦果\nB. 坚果\nC. 核果\nD. 浆果', 0, 0, 'A', '菊科的果实为瘦果，由子房上位、一室发育而来，果皮与种皮分离。', 0, '[\"A. 瘦果\",\"B. 坚果\",\"C. 核果\",\"D. 浆果\"]', 56, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (59, 1, '禾本科（Poaceae）植物的茎通常中空，具有明显的节和节间，这种茎称为？', 0, '', '', 'A. 草质茎\nB. 木质茎\nC. 秆\nD. 藤', 0, 0, 'C', '禾本科植物的茎特称为秆，具有明显的节和节间，常中空（如水稻、小麦），是禾本科的重要特征。', 0, '[\"A. 草质茎\",\"B. 木质茎\",\"C. 秆\",\"D. 藤\"]', 56, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (60, 1, '种群生态学中，单位面积或单位体积内个体的数量称为？', 0, '', '', 'A. 密度\nB. 多度\nC. 盖度\nD. 频度', 0, 0, 'A', '种群密度是指单位面积（或体积）内个体数，是种群数量特征的基本指标。多度指物种个体的丰富程度，盖度指植被覆盖面积比例，频度指物种在样方中出现的频率。', 0, '[\"A. 密度\",\"B. 多度\",\"C. 盖度\",\"D. 频度\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (61, 1, '在种群增长模型中，逻辑斯蒂方程描述的种群增长具有环境容纳量（K），其增长曲线呈？', 0, '', '', 'A. J型\nB. S型\nC. 直线型\nD. 指数型', 0, 0, 'B', '逻辑斯蒂增长（S型增长）考虑了环境阻力，种群密度达到K值时增长停止，曲线呈S形。J型增长为指数增长，不考虑环境容纳量。', 0, '[\"A. J型\",\"B. S型\",\"C. 直线型\",\"D. 指数型\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (62, 1, '群落中，物种丰富度最高的群落通常具有较高的？', 0, '', '', 'A. 优势种数量\nB. 物种多样性指数\nC. 群落盖度\nD. 均匀度', 0, 0, 'B', '物种丰富度是物种多样性指数的重要组成之一，丰富度高通常意味着多样性指数高。优势种数量指优势种个数，盖度指覆盖度，均匀度指个体分配均匀程度。', 0, '[\"A. 优势种数量\",\"B. 物种多样性指数\",\"C. 群落盖度\",\"D. 均匀度\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (63, 1, '群落演替中，从裸地开始的演替称为原生演替。在原生演替中，最先出现的植物类型通常是？', 0, '', '', 'A. 乔木\nB. 灌木\nC. 地衣和苔藓\nD. 草本植物', 0, 0, 'C', '原生演替开始于无土壤的裸地，最先定居的通常是地衣和苔藓等耐旱、耐贫瘠的先锋植物，它们能促进土壤形成。', 0, '[\"A. 乔木\",\"B. 灌木\",\"C. 地衣和苔藓\",\"D. 草本植物\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (64, 1, '生态系统能量流动的特点是单向流动和？', 0, '', '', 'A. 循环往复\nB. 逐级递减\nC. 无损失\nD. 双向传递', 0, 0, 'B', '能量在生态系统中的流动是单向的（从生产者到消费者），且逐级递减（每个营养级能量传递效率约为10%-20%）。物质循环则具有全球性和循环性。', 0, '[\"A. 循环往复\",\"B. 逐级递减\",\"C. 无损失\",\"D. 双向传递\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (65, 1, '碳循环中，植物通过光合作用将大气中的CO₂固定在有机物中，又通过什么过程将碳释放回大气？', 0, '', '', 'A. 蒸腾作用\nB. 呼吸作用和分解作用\nC. 固氮作用\nD. 硝化作用', 0, 0, 'B', '植物通过呼吸作用（自身）和分解者（分解动植物遗体）将有机碳转化为CO₂释放回大气，完成碳循环。蒸腾作用释放水，固氮和硝化是氮循环过程。', 0, '[\"A. 蒸腾作用\",\"B. 呼吸作用和分解作用\",\"C. 固氮作用\",\"D. 硝化作用\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (66, 1, '两种植物共同生长时，一种植物通过分泌化学物质抑制另一种植物生长的现象称为？', 0, '', '', 'A. 竞争\nB. 寄生\nC. 化感作用\nD. 互利共生', 0, 0, 'C', '化感作用（他感作用）指植物通过释放化学物质到环境中，对其他植物产生抑制或促进效应。竞争是资源争夺，寄生是一种生物寄居在另一种生物体上获取营养。', 0, '[\"A. 竞争\",\"B. 寄生\",\"C. 化感作用\",\"D. 互利共生\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (67, 1, '豆科植物与根瘤菌的关系属于？', 0, '', '', 'A. 寄生\nB. 共生（互利共生）\nC. 化感作用\nD. 偏利共生', 0, 0, 'B', '豆科植物与根瘤菌互利共生，根瘤菌为植物提供固定态氮，植物为根瘤菌提供有机营养。', 0, '[\"A. 寄生\",\"B. 共生（互利共生）\",\"C. 化感作用\",\"D. 偏利共生\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (68, 1, '植物区系中，热带分布的类型通常具有丰富的科属多样性。下列哪个分布区类型属于热带分布？', 0, '', '', 'A. 泛热带分布\nB. 北温带分布\nC. 东亚分布\nD. 地中海分布', 0, 0, 'A', '泛热带分布是指分布在全球热带地区的类群，属于热带区系成分。北温带分布、东亚分布、地中海分布均属于温带或亚热带成分。', 0, '[\"A. 泛热带分布\",\"B. 北温带分布\",\"C. 东亚分布\",\"D. 地中海分布\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (69, 1, '中国特有植物分布区类型中，特有属最丰富的区域通常位于？', 0, '', '', 'A. 东北平原\nB. 青藏高原\nC. 横断山脉及西南地区\nD. 西北荒漠', 0, 0, 'C', '横断山脉及中国西南地区（云南、四川等）是全球生物多样性热点地区之一，特有属和特有种极为丰富。', 0, '[\"A. 东北平原\",\"B. 青藏高原\",\"C. 横断山脉及西南地区\",\"D. 西北荒漠\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (70, 1, '热带雨林的主要特征包括物种丰富度高、层次结构复杂以及？', 0, '', '', 'A. 有大量藤本和附生植物\nB. 植物多具旱生结构\nC. 优势种明显\nD. 林冠稀疏', 0, 0, 'A', '热带雨林物种极丰富，层次复杂，有大量藤本、附生植物，老茎生花现象普遍。旱生结构是荒漠植物的特征，优势种不明显，林冠连续。', 0, '[\"A. 有大量藤本和附生植物\",\"B. 植物多具旱生结构\",\"C. 优势种明显\",\"D. 林冠稀疏\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (71, 1, '落叶阔叶林是温带地区的典型植被，其树种在冬季落叶的主要适应性意义是？', 0, '', '', 'A. 减少水分蒸发和防止冻害\nB. 增加养分回流\nC. 促进来年新叶生长\nD. 减少昆虫取食', 0, 0, 'A', '冬季落叶可减少水分蒸腾和避免冰雪对叶片的冻害，是温带木本植物对寒冷干旱季节的适应策略。', 0, '[\"A. 减少水分蒸发和防止冻害\",\"B. 增加养分回流\",\"C. 促进来年新叶生长\",\"D. 减少昆虫取食\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (72, 1, '草原植被中，禾本科植物占优势，其特点是适应？', 0, '', '', 'A. 高温多雨气候\nB. 干旱和半干旱气候\nC. 低温潮湿气候\nD. 土壤贫瘠', 0, 0, 'B', '草原分布在干旱和半干旱地区，降水较少，禾草类植物具有耐旱、根系发达、叶面积小等适应性特征。', 0, '[\"A. 高温多雨气候\",\"B. 干旱和半干旱气候\",\"C. 低温潮湿气候\",\"D. 土壤贫瘠\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (73, 1, '植物进化研究中最直接的证据来源于？', 0, '', '', 'A. 化石\nB. 分子系统学\nC. 比较形态学\nD. 胚胎学', 0, 0, 'A', '化石是生物进化最直接的证据，通过地质年代中的植物化石可以了解植物形态演化、类群出现时间等。分子系统学提供间接证据，但能揭示系统发育关系。', 0, '[\"A. 化石\",\"B. 分子系统学\",\"C. 比较形态学\",\"D. 胚胎学\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (74, 1, '分子系统学中，常用的分子标记是DNA序列，例如核基因ITS、叶绿体基因rbcL等。分子系统学构建的系统发育树主要基于？', 0, '', '', 'A. 形态相似度\nB. 遗传距离或序列变异\nC. 生态位重叠\nD. 地理分布', 0, 0, 'B', '分子系统学通过比较DNA或蛋白质序列的差异，计算遗传距离，构建系统发育树，推断类群间的亲缘关系。', 0, '[\"A. 形态相似度\",\"B. 遗传距离或序列变异\",\"C. 生态位重叠\",\"D. 地理分布\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (75, 1, '植物从水生到陆生的适应演化中，一个重要关键是形成配子体保护和？', 0, '', '', 'A. 维管系统\nB. 种子\nC. 花\nD. 根', 0, 0, 'A', '陆生植物演化中，维管系统的出现（木质部和韧皮部）实现了水分和营养物质的远距离运输，是适应陆生的重要突破。胚胎保护和维管系统是最关键的适应特征。', 0, '[\"A. 维管系统\",\"B. 种子\",\"C. 花\",\"D. 根\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (76, 1, '苔藓植物虽然具有胚的保护，但没有真正的维管组织，因此它们属于？', 0, '', '', 'A. 维管植物\nB. 非维管植物\nC. 种子植物\nD. 被子植物', 0, 0, 'B', '苔藓植物没有真正的木质部和韧皮部，属于非维管植物。它们虽有类似茎叶结构，但水分运输能力有限。', 0, '[\"A. 维管植物\",\"B. 非维管植物\",\"C. 种子植物\",\"D. 被子植物\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (77, 1, '种子植物相比于蕨类植物的演化优势包括种子具有保护结构和？', 0, '', '', 'A. 配子体独立生活\nB. 孢子体占优势\nC. 花粉管形成，受精过程摆脱水的依赖\nD. 无胚结构', 0, 0, 'C', '种子植物产生种子，且花粉管将精子直接送到卵细胞，受精过程不依赖水，是重要的演化优势。种子植物孢子体占优势，配子体极度简化且寄生在孢子体上。', 0, '[\"A. 配子体独立生活\",\"B. 孢子体占优势\",\"C. 花粉管形成，受精过程摆脱水的依赖\",\"D. 无胚结构\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (78, 1, '裸子植物中，松柏类的胚珠裸露，但其种子具有种皮保护。裸子植物的种子是由什么结构发育而来？', 0, '', '', 'A. 子房\nB. 胚珠\nC. 果实\nD. 花粉', 0, 0, 'B', '种子由胚珠发育而来，胚珠包括珠被、珠心和卵细胞。裸子植物的胚珠裸露，无子房包被。', 0, '[\"A. 子房\",\"B. 胚珠\",\"C. 果实\",\"D. 花粉\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (79, 1, '关于被子植物的起源，目前多数学者认为其起源时间在？', 0, '', '', 'A. 古生代\nB. 中生代（侏罗纪至白垩纪）\nC. 新生代\nD. 元古代', 0, 0, 'B', '最早的被子植物化石出现在早白垩纪（约1.3亿年前），因此被子植物起源于中生代，并在白垩纪晚期至新生代经历了快速辐射演化。', 0, '[\"A. 古生代\",\"B. 中生代（侏罗纪至白垩纪）\",\"C. 新生代\",\"D. 元古代\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (80, 1, '被子植物在演化中，花的出现促进了与动物传粉者的协同进化，这被认为有助于？', 0, '', '', 'A. 提高光合效率\nB. 增加基因流动和适应多样性\nC. 减少水分蒸发\nD. 提高抗病性', 0, 0, 'B', '花与传粉动物的协同进化促进了异花传粉，增加了基因流动，有利于被子植物的快速分化和辐射演化。', 0, '[\"A. 提高光合效率\",\"B. 增加基因流动和适应多样性\",\"C. 减少水分蒸发\",\"D. 提高抗病性\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (81, 1, '共衍征（synapomorphy）是指两个或多个类群共同拥有的衍生性状，常用于构建系统发育树。在种子植物中，种子本身是一个共衍征，它支持？', 0, '', '', 'A. 裸子植物单系群\nB. 种子植物单系群\nC. 被子植物单系群\nD. 蕨类植物与种子植物的亲缘关系', 0, 0, 'B', '种子是所有种子植物（包括裸子植物和被子植物）的共同衍征，因此支持种子植物为一个单系群。', 0, '[\"A. 裸子植物单系群\",\"B. 种子植物单系群\",\"C. 被子植物单系群\",\"D. 蕨类植物与种子植物的亲缘关系\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (82, 1, '在构建系统发育树时，将形态特征与分子数据结合进行分析的方法称为？', 0, '', '', 'A. 分子钟\nB. 全基因组比对\nC. 总证据分析\nD. 表型聚类', 0, 0, 'C', '总证据分析将形态、分子、生理等多种数据整合起来进行系统发育推断，提高了分析的可靠性和信息量。', 0, '[\"A. 分子钟\",\"B. 全基因组比对\",\"C. 总证据分析\",\"D. 表型聚类\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (83, 1, '物种形成中，地理隔离是最常见的机制。当两个种群被山脉、河流等地理障碍隔开，各自演化后可能形成新物种，这种方式称为？', 0, '', '', 'A. 异域物种形成\nB. 同域物种形成\nC. 邻域物种形成\nD. 瞬时物种形成', 0, 0, 'A', '异域物种形成（地理隔离）是最常见的物种形成方式，种群因地理障碍隔离后独立演化，积累遗传差异，最终形成生殖隔离。', 0, '[\"A. 异域物种形成\",\"B. 同域物种形成\",\"C. 邻域物种形成\",\"D. 瞬时物种形成\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (84, 1, '多倍体化在植物物种形成中具有重要意义。一个物种的染色体组加倍，形成同源多倍体或异源多倍体。异源多倍体通常由？', 0, '', '', 'A. 同一物种染色体组加倍\nB. 两个不同物种杂交后染色体加倍\nC. 染色体片段缺失\nD. 基因突变', 0, 0, 'B', '异源多倍体由两个不同物种杂交，然后染色体组加倍形成，如小麦（异源六倍体）。同源多倍体是同一物种染色体组加倍。', 0, '[\"A. 同一物种染色体组加倍\",\"B. 两个不同物种杂交后染色体加倍\",\"C. 染色体片段缺失\",\"D. 基因突变\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (85, 1, '植物基因组中，重复序列所占比例较高，其中转座子（转座元件）属于？', 0, '', '', 'A. 单拷贝序列\nB. 中度重复序列\nC. 高度重复序列\nD. 编码序列', 0, 0, 'C', '转座子通常属于高度重复序列，在基因组中拷贝数多，可以移动或复制。单拷贝序列主要包含编码基因，中度重复序列包括rRNA基因等。', 0, '[\"A. 单拷贝序列\",\"B. 中度重复序列\",\"C. 高度重复序列\",\"D. 编码序列\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (86, 1, '植物基因组的大小在不同物种间差异很大，这种现象称为C值悖论。C值大小主要与什么相关？', 0, '', '', 'A. 基因数目\nB. 重复序列含量\nC. 染色体数目\nD. 物种进化程度', 0, 0, 'B', 'C值悖论指基因组大小与生物复杂程度不相关，差异主要源于非编码重复序列（特别是转座子）的扩增或丢失。', 0, '[\"A. 基因数目\",\"B. 重复序列含量\",\"C. 染色体数目\",\"D. 物种进化程度\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (87, 1, '细胞质遗传中，叶绿体和线粒体的DNA通常遵循母系遗传，原因是？', 0, '', '', 'A. 精子不含细胞质\nB. 卵细胞提供大部分细胞质\nC. 父本细胞质被降解\nD. 以上都是', 0, 0, 'D', '在多数被子植物中，合子的细胞质主要来自卵细胞，精子携带的细胞质（包括质体、线粒体）很少或被降解，因此质体和线粒体基因通常母系遗传。', 0, '[\"A. 精子不含细胞质\",\"B. 卵细胞提供大部分细胞质\",\"C. 父本细胞质被降解\",\"D. 以上都是\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (88, 1, '杂交育种中，利用细胞质雄性不育（CMS）材料可以方便地生产杂交种子。CMS通常由什么控制？', 0, '', '', 'A. 核基因\nB. 线粒体基因\nC. 叶绿体基因\nD. 质粒', 0, 0, 'B', '细胞质雄性不育（CMS）通常由线粒体基因组中的不育基因控制，是核质互作的结果，可用于杂交种子生产中省去除雄环节。', 0, '[\"A. 核基因\",\"B. 线粒体基因\",\"C. 叶绿体基因\",\"D. 质粒\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (89, 1, '数量性状（如产量、株高）受多基因控制，且对环境敏感。定位控制数量性状的基因位点称为？', 0, '', '', 'A. RFLP\nB. SSR\nC. QTL\nD. SNP', 0, 0, 'C', 'QTL（数量性状位点）是控制数量性状的基因所在的染色体区域。RFLP、SSR、SNP是分子标记类型，可用于QTL定位。', 0, '[\"A. RFLP\",\"B. SSR\",\"C. QTL\",\"D. SNP\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (90, 1, 'QTL定位通常需要构建遗传连锁图谱，并使用分子标记对分离群体进行基因型分析和性状表型鉴定。常用的分子标记包括SSR和SNP，其中SNP的全称是？', 0, '', '', 'A. 单核苷酸多态性\nB. 简单重复序列\nC. 随机扩增多态性DNA\nD. 扩增片段长度多态性', 0, 0, 'A', 'SNP（Single Nucleotide Polymorphism）指基因组上单个核苷酸的变异，是目前应用最广泛的分子标记之一。SSR是简单重复序列。', 0, '[\"A. 单核苷酸多态性\",\"B. 简单重复序列\",\"C. 随机扩增多态性DNA\",\"D. 扩增片段长度多态性\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (91, 1, 'CRISPR/Cas9基因编辑技术中，Cas9蛋白的作用是？', 0, '', '', 'A. 识别DNA靶点\nB. 切割双链DNA\nC. 连接DNA片段\nD. 转录目的基因', 0, 0, 'B', 'Cas9蛋白是一种核酸内切酶，在guide RNA引导下结合靶DNA并切割双链，造成DNA断裂，从而启动细胞修复机制，实现基因编辑。', 0, '[\"A. 识别DNA靶点\",\"B. 切割双链DNA\",\"C. 连接DNA片段\",\"D. 转录目的基因\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (92, 1, '植物转基因技术中，最常用的载体是？', 0, '', '', 'A. 质粒\nB. Ti质粒（农杆菌转化）\nC. 病毒载体\nD. 脂质体', 0, 0, 'B', '农杆菌介导的转化利用Ti质粒将目的基因整合到植物基因组中，是应用最广泛的植物转基因方法。', 0, '[\"A. 质粒\",\"B. Ti质粒（农杆菌转化）\",\"C. 病毒载体\",\"D. 脂质体\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (93, 2, '育种技术不断发展，传统杂交育种与现代分子育种各有优势。请回答以下问题。', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 3, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (94, 1, '杂交育种中，两个纯合亲本杂交后，F1代自交，F2代发生性状分离。育种家在F2代开始选择单株，主要因为？', 0, '', '', 'A. F2代表现型稳定遗传\nB. F2代基因型纯合\nC. F2代出现性状重组和变异，选择效率高\nD. F2代全部为优良性状', 0, 0, 'C', 'F2代是性状分离最充分的世代，目标性状的重组体出现，选择单株可从中选出优良基因型组合。', 0, '[\"A. F2代表现型稳定遗传\",\"B. F2代基因型纯合\",\"C. F2代出现性状重组和变异，选择效率高\",\"D. F2代全部为优良性状\"]', 93, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (95, 1, '分子标记辅助选择（MAS）相比于传统表型选择的优势在于？', 0, '', '', 'A. 不受环境影响，可在苗期选择\nB. 成本更低\nC. 不需要DNA技术\nD. 可直接改良数量性状', 0, 0, 'A', 'MAS基于基因型筛选，不受环境和管理因素的影响，可在苗期进行早期选择，加速育种进程。', 0, '[\"A. 不受环境影响，可在苗期选择\",\"B. 成本更低\",\"C. 不需要DNA技术\",\"D. 可直接改良数量性状\"]', 93, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (96, 1, '诱变育种中，物理诱变剂（如γ射线）和化学诱变剂（如EMS）的主要作用是？', 0, '', '', 'A. 促进基因重组\nB. 引起基因突变\nC. 增加染色体数目\nD. 诱导外源基因转入', 0, 0, 'B', '诱变育种利用物理或化学诱变剂诱导植物产生基因突变，再从中筛选符合育种目标的突变体。', 0, '[\"A. 促进基因重组\",\"B. 引起基因突变\",\"C. 增加染色体数目\",\"D. 诱导外源基因转入\"]', 93, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (97, 1, '种质资源保存中，种子保存在低温库中可延长寿命，主要原因是低温降低了种子的？', 0, '', '', 'A. 含水量\nB. 呼吸速率\nC. 基因突变率\nD. 酶活性', 0, 0, 'B', '低温降低种子呼吸速率和代谢活动，减少营养物质消耗，从而延长种子寿命。低含水量也有助于保存，但低温主要通过降低呼吸作用。', 0, '[\"A. 含水量\",\"B. 呼吸速率\",\"C. 基因突变率\",\"D. 酶活性\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (98, 1, '植物种质资源除了种子保存外，还可以通过离体保存（组织培养）和田间种质圃等方式保存。离体保存适合于？', 0, '', '', 'A. 顽拗型种子\nB. 常规种子\nC. 所有植物\nD. 仅木本植物', 0, 0, 'A', '顽拗型种子（如椰子、可可）不耐干燥和低温，不适合种子库保存，通常采用离体保存（茎尖培养、胚培养）等方法。', 0, '[\"A. 顽拗型种子\",\"B. 常规种子\",\"C. 所有植物\",\"D. 仅木本植物\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (99, 1, '植物细胞中，液泡的主要功能不包括以下哪项？', 0, '', '', 'A. 维持细胞膨压\nB. 储存营养物质\nC. 合成蛋白质\nD. 参与细胞自噬', 0, 0, 'C', '蛋白质合成主要在核糖体进行。液泡功能包括维持膨压、储存离子和代谢物、参与细胞自噬和胞内消化。', 0, '[\"A. 维持细胞膨压\",\"B. 储存营养物质\",\"C. 合成蛋白质\",\"D. 参与细胞自噬\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (100, 1, '下列哪种组织类型是植物体内分布最广、分化程度较低、具有潜在分裂能力的薄壁组织？', 0, '', '', 'A. 分生组织\nB. 基本组织\nC. 机械组织\nD. 输导组织', 0, 0, 'B', '基本组织（薄壁组织）是植物体内分布最广、分化程度较低的组织，具有同化、贮藏、通气和再生等功能，部分细胞可恢复分裂能力。', 0, '[\"A. 分生组织\",\"B. 基本组织\",\"C. 机械组织\",\"D. 输导组织\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (101, 1, '根的成熟区中，导管和筛管分别属于哪种组织类型？', 0, '', '', 'A. 机械组织和薄壁组织\nB. 输导组织和输导组织\nC. 保护组织和薄壁组织\nD. 分生组织和保护组织', 0, 0, 'B', '导管（运输水分和无机盐）和筛管（运输有机物）都属于输导组织。', 0, '[\"A. 机械组织和薄壁组织\",\"B. 输导组织和输导组织\",\"C. 保护组织和薄壁组织\",\"D. 分生组织和保护组织\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (102, 1, '双子叶植物茎的次生结构中，年轮的形成与形成层的活动有关。在温带气候下，一个年轮通常包括早材和晚材。晚材的特点是？', 0, '', '', 'A. 导管大、壁薄\nB. 导管小、壁厚\nC. 纤维少\nD. 颜色浅', 0, 0, 'B', '晚材（夏材）形成于生长季后期，导管直径小、壁厚，木纤维多，色深，质地紧密。早材（春材）导管大、壁薄，色浅。', 0, '[\"A. 导管大、壁薄\",\"B. 导管小、壁厚\",\"C. 纤维少\",\"D. 颜色浅\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (103, 1, '叶片中，气孔的开闭受保卫细胞膨压调节。保卫细胞具有哪种特殊结构，有助于气孔的快速开闭？', 0, '', '', 'A. 角质层厚\nB. 细胞壁不均匀加厚\nC. 含大量叶绿体\nD. 没有液泡', 0, 0, 'B', '保卫细胞细胞壁不均匀加厚（近孔壁厚，远孔壁薄），当细胞吸水膨胀时，薄壁处伸长多，使细胞弯曲，气孔张开。', 0, '[\"A. 角质层厚\",\"B. 细胞壁不均匀加厚\",\"C. 含大量叶绿体\",\"D. 没有液泡\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (104, 1, '被子植物的花中，如果花萼和花冠均不存在，则称为无被花。下列哪种花通常无被花？', 0, '', '', 'A. 百合\nB. 月季\nC. 杨树（柔荑花序）\nD. 豌豆', 0, 0, 'C', '杨、柳等柔荑花序的植物常为无被花（缺花萼和花冠），以适应风媒传粉。百合有花被片，月季和豌豆有花萼和花冠。', 0, '[\"A. 百合\",\"B. 月季\",\"C. 杨树（柔荑花序）\",\"D. 豌豆\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (105, 1, '果实由子房和花的其他部分（如花托、花萼）共同发育而成，称为假果。以下属于假果的是？', 0, '', '', 'A. 桃\nB. 葡萄\nC. 梨\nD. 大豆', 0, 0, 'C', '梨是假果，子房下位，果实由子房和花托共同发育。桃、葡萄、大豆属于真果（由子房发育）。', 0, '[\"A. 桃\",\"B. 葡萄\",\"C. 梨\",\"D. 大豆\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (106, 1, '水分在植物体内运输的动力包括根压、蒸腾拉力等。其中，蒸腾拉力占主导地位，它主要来自叶片气孔蒸腾产生的？', 0, '', '', 'A. 正压\nB. 负压（张力）\nC. 渗透压\nD. 水势差', 0, 0, 'B', '蒸腾作用使叶片细胞水势降低，产生负压（张力），通过水柱的连续性将水分从根部向上拉，这是水分上升的主要动力。', 0, '[\"A. 正压\",\"B. 负压（张力）\",\"C. 渗透压\",\"D. 水势差\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (107, 1, '矿质元素中，镁是叶绿素的中心元素，缺镁时叶片会出现脉间失绿。镁离子在植物体内的移动性？', 0, '', '', 'A. 不易移动\nB. 可移动，老叶症状先出现\nC. 不可移动\nD. 仅在韧皮部移动', 0, 0, 'B', '镁在植物体内移动性较强，缺镁时老叶中的镁可转移到幼叶，因此老叶先出现脉间失绿症状。', 0, '[\"A. 不易移动\",\"B. 可移动，老叶症状先出现\",\"C. 不可移动\",\"D. 仅在韧皮部移动\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (108, 1, '光合作用的暗反应中，Rubisco（核酮糖-1,5-二磷酸羧化酶/加氧酶）具有双重活性，既催化羧化反应，也催化加氧反应。加氧反应导致光呼吸，该过程消耗能量并释放？', 0, '', '', 'A. O₂\nB. CO₂\nC. 乙醇酸\nD. ATP', 0, 0, 'B', 'Rubisco加氧反应导致乙醇酸代谢，在光呼吸过程中最终将有机碳转化为CO₂释放，并消耗能量。', 0, '[\"A. O₂\",\"B. CO₂\",\"C. 乙醇酸\",\"D. ATP\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (109, 1, '呼吸作用中，电子传递链位于线粒体内膜上，最终电子受体是？', 0, '', '', 'A. NAD⁺\nB. 氧气（O₂）\nC. 水\nD. 二氧化碳', 0, 0, 'B', '需氧呼吸的电子传递链最终将电子传递给氧气，生成水。氧气是最终的电子受体。', 0, '[\"A. NAD⁺\",\"B. 氧气（O₂）\",\"C. 水\",\"D. 二氧化碳\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (110, 1, '植物激素中，赤霉素（GA）的主要生理效应包括促进茎伸长和诱导α-淀粉酶合成。在种子萌发中，赤霉素促进α-淀粉酶合成的部位是？', 0, '', '', 'A. 胚芽\nB. 胚乳\nC. 糊粉层\nD. 胚根', 0, 0, 'C', '赤霉素在种子萌发时诱导糊粉层细胞合成α-淀粉酶，将淀粉水解为糖供胚生长利用。', 0, '[\"A. 胚芽\",\"B. 胚乳\",\"C. 糊粉层\",\"D. 胚根\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (111, 1, '光形态建成中，隐花色素和向光素主要感受蓝光，参与调控植物向光性和光周期等。向光素的主要功能是？', 0, '', '', 'A. 感受红光/远红光比例\nB. 介导蓝光诱导的向光反应\nC. 调控开花时间\nD. 参与UV-B响应', 0, 0, 'B', '向光素是蓝光受体，主要介导植物的向光性反应、叶绿体运动和气孔开放等。光敏色素感受红光/远红光，隐花色素调节光周期和开花。', 0, '[\"A. 感受红光\\/远红光比例\",\"B. 介导蓝光诱导的向光反应\",\"C. 调控开花时间\",\"D. 参与UV-B响应\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (112, 1, '植物在高温胁迫下，会诱导热激蛋白（HSP）的合成。热激蛋白的主要功能是？', 0, '', '', 'A. 促进光合作用\nB. 作为分子伴侣，帮助蛋白质正确折叠\nC. 增加膜流动性\nD. 清除活性氧', 0, 0, 'B', '热激蛋白（HSP）作为分子伴侣，协助变性蛋白质重新折叠，防止蛋白质聚集，提高植物耐热性。', 0, '[\"A. 促进光合作用\",\"B. 作为分子伴侣，帮助蛋白质正确折叠\",\"C. 增加膜流动性\",\"D. 清除活性氧\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (113, 1, '藻类植物中，绿藻门植物的色素体含有叶绿素a和b，与高等植物相同。绿藻的贮存物主要是？', 0, '', '', 'A. 淀粉\nB. 褐藻淀粉\nC. 红藻淀粉\nD. 葡萄糖', 0, 0, 'A', '绿藻贮存淀粉，与高等植物一致。褐藻贮存褐藻淀粉，红藻贮存红藻淀粉。', 0, '[\"A. 淀粉\",\"B. 褐藻淀粉\",\"C. 红藻淀粉\",\"D. 葡萄糖\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (114, 1, '苔藓植物中，角苔纲的孢子体形态独特，呈角状，基部有居间分生组织。角苔的配子体多为？', 0, '', '', 'A. 叶状体\nB. 茎叶体\nC. 丝状体\nD. 球状体', 0, 0, 'A', '角苔纲配子体为简单的叶状体（片状），无茎叶分化。苔纲多为叶状体，藓纲为茎叶体。', 0, '[\"A. 叶状体\",\"B. 茎叶体\",\"C. 丝状体\",\"D. 球状体\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (115, 1, '真蕨类植物的孢子囊群通常生于叶背，外有囊群盖（如鳞毛蕨）或无盖。真蕨类的配子体为？', 0, '', '', 'A. 原叶体（心形）\nB. 丝状体\nC. 叶状体\nD. 球状体', 0, 0, 'A', '真蕨类配子体为原叶体，呈心形，具有假根，独立生活，能进行光合作用。', 0, '[\"A. 原叶体（心形）\",\"B. 丝状体\",\"C. 叶状体\",\"D. 球状体\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (116, 1, '裸子植物中，苏铁科（苏铁目）植物通常具有大型羽状复叶，茎粗壮。苏铁的种子裸露，其胚珠着生在大孢子叶上。苏铁类植物属于？', 0, '', '', 'A. 松柏类\nB. 银杏类\nC. 苏铁类\nD. 麻黄类', 0, 0, 'C', '苏铁科是苏铁类植物的代表，具有大型羽状复叶，大孢子叶呈叶状，胚珠裸露着生。', 0, '[\"A. 松柏类\",\"B. 银杏类\",\"C. 苏铁类\",\"D. 麻黄类\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (117, 1, 'APG分类系统中，被子植物分为基部类群、核心双子叶植物和单子叶植物等主要支系。其中，核心双子叶植物包括蔷薇类、菊类等。蔷薇类中有一个大科，其果实为核果、梨果或聚合果，该科是？', 0, '', '', 'A. 蔷薇科\nB. 豆科\nC. 菊科\nD. 禾本科', 0, 0, 'A', '蔷薇科是蔷薇类的重要科，果实类型多样，包括核果（桃）、梨果（苹果）、聚合瘦果（草莓）等。', 0, '[\"A. 蔷薇科\",\"B. 豆科\",\"C. 菊科\",\"D. 禾本科\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (118, 1, '十字花科（Brassicaceae）的重要特征包括十字形花冠、四强雄蕊（长雄蕊4短雄蕊2）和角果。下列哪种蔬菜属于十字花科？', 0, '', '', 'A. 白菜\nB. 番茄\nC. 马铃薯\nD. 辣椒', 0, 0, 'A', '白菜（油菜、甘蓝等）属于十字花科。番茄、马铃薯和辣椒属于茄科。', 0, '[\"A. 白菜\",\"B. 番茄\",\"C. 马铃薯\",\"D. 辣椒\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (119, 1, '种群分布格局中，个体在空间上呈均匀分布、随机分布和集群分布三种类型。在自然界中，集群分布最常见，原因是？', 0, '', '', 'A. 环境资源均匀\nB. 种子散布限制和微环境异质性\nC. 种内竞争强烈\nD. 人为干扰', 0, 0, 'B', '集群分布是自然界最常见的分布格局，主要由种子散布方式（母树周围）和环境资源斑块分布导致。', 0, '[\"A. 环境资源均匀\",\"B. 种子散布限制和微环境异质性\",\"C. 种内竞争强烈\",\"D. 人为干扰\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (120, 1, '群落演替中，从已存在土壤（如农田弃耕）开始的演替称为次生演替。相比于原生演替，次生演替的特点是？', 0, '', '', 'A. 速度较慢\nB. 速度较快\nC. 不经过先锋植物阶段\nD. 最终不可能形成顶级群落', 0, 0, 'B', '次生演替有土壤和种子库基础，因此速度通常比原生演替快，但仍会经历草本、灌木到乔木等阶段。', 0, '[\"A. 速度较慢\",\"B. 速度较快\",\"C. 不经过先锋植物阶段\",\"D. 最终不可能形成顶级群落\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (121, 1, '在生态系统中，初级生产力是指单位时间内生产者固定的能量或有机物的量。热带雨林的初级生产力通常较高，主要是因为？', 0, '', '', 'A. 降水丰富、温度高、光照充足\nB. 土壤肥沃\nC. 物种多样性低\nD. 分解速率慢', 0, 0, 'A', '热带雨林水热条件优越，光合作用旺盛，初级生产力高。土壤肥力通常不高（养分循环快），物种多样，分解速率快。', 0, '[\"A. 降水丰富、温度高、光照充足\",\"B. 土壤肥沃\",\"C. 物种多样性低\",\"D. 分解速率慢\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (122, 1, '植物与微生物之间的共生关系包括菌根共生。菌根中，丛枝菌根（AM）对植物磷营养吸收有重要促进作用。AM菌根真菌属于？', 0, '', '', 'A. 子囊菌\nB. 担子菌\nC. 球囊菌门\nD. 半知菌', 0, 0, 'C', '丛枝菌根（AM）真菌属于球囊菌门（Glomeromycota），与约80%的陆生植物形成共生，促进磷等矿质营养吸收。', 0, '[\"A. 子囊菌\",\"B. 担子菌\",\"C. 球囊菌门\",\"D. 半知菌\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (123, 1, '植物区系成分中，东亚分布类型指分布在东亚地区的特有属种。下列哪个属属于东亚分布？', 0, '', '', 'A. 杜鹃花属\nB. 杉木属（Cunninghamia）\nC. 松属\nD. 栎属', 0, 0, 'B', '杉木属（Cunninghamia）为东亚特有分布属，分布于中国和东南亚。杜鹃花属、松属和栎属为世界广布或北温带分布。', 0, '[\"A. 杜鹃花属\",\"B. 杉木属（Cunninghamia）\",\"C. 松属\",\"D. 栎属\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (124, 1, '苔原植被生长在寒带地区，以地衣、苔藓和小型灌木为主，其特点是？', 0, '', '', 'A. 高大乔木丰富\nB. 生长季短，植物矮小\nC. 生物多样性极高\nD. 土壤深厚肥沃', 0, 0, 'B', '苔原气候严寒，生长季短，植物矮小（地衣、苔藓、矮灌木），没有高大乔木。生物多样性较低，土壤下常有永冻层。', 0, '[\"A. 高大乔木丰富\",\"B. 生长季短，植物矮小\",\"C. 生物多样性极高\",\"D. 土壤深厚肥沃\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (125, 1, '植物进化中，种子植物的出现晚于蕨类植物。种子植物的优势之一是种子有休眠特性，这有利于？', 0, '', '', 'A. 快速萌发\nB. 度过不良环境\nC. 减少能量消耗\nD. 增加需光性', 0, 0, 'B', '种子休眠是种子植物的重要适应特性，可使种子在不利环境下暂时不萌发，等待适宜条件，提高存活率。', 0, '[\"A. 快速萌发\",\"B. 度过不良环境\",\"C. 减少能量消耗\",\"D. 增加需光性\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (126, 1, '被子植物中，多倍体化是重要演化机制。多倍体通常具有更大的细胞和器官，这可能带来什么优势？', 0, '', '', 'A. 更小的种子\nB. 更强的适应性和生态多样性\nC. 开花更早\nD. 根系更浅', 0, 0, 'B', '多倍体植物常常表现出更强的适应性和更广泛的生态分布，许多农作物（小麦、棉花等）都是多倍体。', 0, '[\"A. 更小的种子\",\"B. 更强的适应性和生态多样性\",\"C. 开花更早\",\"D. 根系更浅\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (127, 1, '在系统发育树中，外群（outgroup）的作用是？', 0, '', '', 'A. 确定树的根部\nB. 增加物种数量\nC. 显示分子进化速率\nD. 用于估算分化时间', 0, 0, 'A', '外群是与研究类群亲缘关系较远的类群，用于给系统发育树定根，确定进化方向。', 0, '[\"A. 确定树的根部\",\"B. 增加物种数量\",\"C. 显示分子进化速率\",\"D. 用于估算分化时间\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (128, 1, '物种形成中，杂交可以导致基因渗入（introgression），即一个物种的基因进入另一个物种的基因库。这在植物中常见，因为？', 0, '', '', 'A. 花粉传播距离远\nB. 种间杂交后代可育性较高\nC. 植物不能移动\nD. 自交不亲和', 0, 0, 'B', '植物种间杂交后代有时具有较高的可育性（尤其多倍体后），且可多次回交，导致基因渗入，这是植物进化的重要机制。', 0, '[\"A. 花粉传播距离远\",\"B. 种间杂交后代可育性较高\",\"C. 植物不能移动\",\"D. 自交不亲和\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (129, 1, '植物基因组中，转座子（转座元件）的活性受表观遗传调控（如DNA甲基化）。DNA甲基化通常抑制转座子转座，从而？', 0, '', '', 'A. 增加基因组突变率\nB. 维持基因组稳定性\nC. 激活基因表达\nD. 促进转座子扩增', 0, 0, 'B', 'DNA甲基化等表观修饰使转座子异染色质化，抑制其转座活性，维持基因组稳定性，减少有害突变。', 0, '[\"A. 增加基因组突变率\",\"B. 维持基因组稳定性\",\"C. 激活基因表达\",\"D. 促进转座子扩增\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (130, 1, '植物育种中，利用种质资源进行预育种（pre-breeding）的目的是将野生种的优良基因（如抗病基因）导入栽培种。这过程中常用的方法是？', 0, '', '', 'A. 回交育种\nB. 诱变育种\nC. 转基因技术\nD. 单倍体育种', 0, 0, 'A', '回交育种是将野生种或近缘种的有利基因通过回交逐渐导入栽培品种，同时恢复栽培种优良背景的常用方法。', 0, '[\"A. 回交育种\",\"B. 诱变育种\",\"C. 转基因技术\",\"D. 单倍体育种\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (131, 1, '植物组织培养中，通过调整激素比例可以诱导器官发生或体细胞胚胎发生。高浓度细胞分裂素与低浓度生长素通常有利于诱导？', 0, '', '', 'A. 根形成\nB. 芽形成\nC. 愈伤组织生长\nD. 体细胞胚成熟', 0, 0, 'B', '植物组织培养中，细胞分裂素/生长素比例高时促进芽分化，比例低时促进根分化，二者比例中等时愈伤组织增殖。', 0, '[\"A. 根形成\",\"B. 芽形成\",\"C. 愈伤组织生长\",\"D. 体细胞胚成熟\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (132, 1, '植物细胞中，细胞壁分为初生壁和次生壁。次生壁通常在细胞停止生长后形成，其特点包括？', 0, '', '', 'A. 薄而弹性大\nB. 富含纤维素，常有木质素沉积\nC. 没有纤维素\nD. 仅存在于薄壁组织中', 0, 0, 'B', '次生壁在细胞成熟后加厚，纤维素含量高，常有木质素沉积，使细胞壁坚硬并具疏水性。主要存在于厚壁组织、导管、纤维等。', 0, '[\"A. 薄而弹性大\",\"B. 富含纤维素，常有木质素沉积\",\"C. 没有纤维素\",\"D. 仅存在于薄壁组织中\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (133, 1, '保护组织包括表皮和周皮。周皮是由木栓形成层产生的次生保护组织，其组成不包括？', 0, '', '', 'A. 木栓层\nB. 栓内层\nC. 木栓形成层\nD. 表皮', 0, 0, 'D', '周皮由木栓层、木栓形成层和栓内层组成，替代茎根次生生长后的表皮。表皮是初生保护组织。', 0, '[\"A. 木栓层\",\"B. 栓内层\",\"C. 木栓形成层\",\"D. 表皮\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (134, 1, '根的初生结构中，内皮层细胞中凯氏带带状的增厚是木质化或栓质化的。凯氏带对水分运输的阻挡作用在根的哪个部位最为关键？', 0, '', '', 'A. 表皮\nB. 皮层\nC. 内皮层\nD. 中柱鞘', 0, 0, 'C', '内皮层的凯氏带强制水分和溶质必须通过内皮层细胞质膜进入中柱，是控制根径向运输的关键屏障。', 0, '[\"A. 表皮\",\"B. 皮层\",\"C. 内皮层\",\"D. 中柱鞘\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (135, 1, '单子叶植物茎通常无次生生长，维管束散生。玉米茎的维管束为有限维管束，因为？', 0, '', '', 'A. 没有形成层\nB. 形成层活动受限\nC. 韧皮部发育不良\nD. 木质部退化', 0, 0, 'A', '单子叶植物茎中维管束无形成层，因此不能进行次生生长，属有限维管束。双子叶植物茎维管束有形成层，属无限维管束。', 0, '[\"A. 没有形成层\",\"B. 形成层活动受限\",\"C. 韧皮部发育不良\",\"D. 木质部退化\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (136, 1, '叶片的表皮细胞通常不具有叶绿体，但保卫细胞含有叶绿体。气孔通常分布在叶片的上下表皮，对于浮水叶（如睡莲），气孔主要分布在？', 0, '', '', 'A. 上表皮\nB. 下表皮\nC. 上下表皮均有\nD. 无气孔', 0, 0, 'A', '浮水叶（如睡莲）气孔主要分布在上表皮（近水面），以适应气体交换。陆生植物气孔多分布于下表皮。', 0, '[\"A. 上表皮\",\"B. 下表皮\",\"C. 上下表皮均有\",\"D. 无气孔\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (137, 1, '花的发育受A、B、C类基因调控，形成ABCDE模型。在花器官发育中，B类基因突变可能导致？', 0, '', '', 'A. 花瓣转变为萼片\nB. 雄蕊转变为心皮\nC. 萼片转变为心皮\nD. 心皮转变为雄蕊', 0, 0, 'A', 'ABCDE模型中，B类基因决定花瓣和雄蕊发育。B类基因突变时，花瓣变成萼片，雄蕊变成心皮。', 0, '[\"A. 花瓣转变为萼片\",\"B. 雄蕊转变为心皮\",\"C. 萼片转变为心皮\",\"D. 心皮转变为雄蕊\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (138, 1, '种子中，胚的结构包括胚芽、胚轴、胚根和子叶。双子叶植物的胚通常有两枚子叶，而单子叶植物有一枚子叶（盾片）。种子萌发时，首先突破种皮的结构通常是？', 0, '', '', 'A. 胚芽\nB. 胚根\nC. 子叶\nD. 胚轴', 0, 0, 'B', '种子萌发时，胚根首先突破种皮，形成根，固定植株并吸收水分和无机盐。', 0, '[\"A. 胚芽\",\"B. 胚根\",\"C. 子叶\",\"D. 胚轴\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (139, 1, '植物水分代谢中，水势的概念是化学势差。水势高的水会流向水势低处。在土壤-植物-大气连续体中，水势梯度方向是？', 0, '', '', 'A. 大气 > 植物 > 土壤\nB. 土壤 > 植物 > 大气\nC. 植物 > 土壤 > 大气\nD. 大气 > 土壤 > 植物', 0, 0, 'B', '水分从土壤（水势高）经过植物（水势较低）流向大气（水势极低），形成连续的水势梯度，驱动水分的运输。', 0, '[\"A. 大气 > 植物 > 土壤\",\"B. 土壤 > 植物 > 大气\",\"C. 植物 > 土壤 > 大气\",\"D. 大气 > 土壤 > 植物\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (140, 1, '植物矿质营养中，微量元素硼（B）参与花粉萌发和糖运输。缺硼的典型症状包括？', 0, '', '', 'A. 老叶黄化\nB. 新叶卷曲、生长点坏死\nC. 叶脉间失绿\nD. 茎秆软弱', 0, 0, 'B', '缺硼时，生长点和幼叶先受影响，出现卷曲、坏死，因为硼不易移动。老叶黄化多为缺氮，脉间失绿多为缺镁或缺铁，茎秆软弱多为缺钾或缺硅。', 0, '[\"A. 老叶黄化\",\"B. 新叶卷曲、生长点坏死\",\"C. 叶脉间失绿\",\"D. 茎秆软弱\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (141, 1, 'C4植物（如玉米）的光合效率高，其CO₂固定最初形成的产物是草酰乙酸（OAA），涉及的酶是PEP羧化酶。PEP羧化酶对CO₂的亲和力比Rubisco高，因此C4植物在高温、干旱条件下有优势。C4途径将CO₂在维管束鞘细胞中释放并进入卡尔文循环，该过程属于？', 0, '', '', 'A. 光反应\nB. C3途径\nC. C4循环\nD. CAM途径', 0, 0, 'B', 'C4途径中，维管束鞘细胞内的CO₂仍通过C3途径（卡尔文循环）被固定为PGA，C4途径只是CO₂浓缩机制。', 0, '[\"A. 光反应\",\"B. C3途径\",\"C. C4循环\",\"D. CAM途径\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (142, 1, '植物呼吸作用中，糖酵解产生的丙酮酸在无氧条件下可还原为乙醇或乳酸。在植物组织中，酒精发酵产生的乙醇对细胞可能产生毒害。长期淹水条件下，植物根系往往进行酒精发酵，导致？', 0, '', '', 'A. 能量产生增加\nB. 根系活力下降，甚至死亡\nC. 促进有氧呼吸\nD. 增加糖分积累', 0, 0, 'B', '长期淹水缺氧，植物进行酒精发酵，产生乙醇积累在根细胞中，毒害细胞，使根系活力下降，严重时死亡。', 0, '[\"A. 能量产生增加\",\"B. 根系活力下降，甚至死亡\",\"C. 促进有氧呼吸\",\"D. 增加糖分积累\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (143, 1, '植物激素中，脱落酸（ABA）在逆境响应中起重要作用。ABA能促进气孔关闭，其机制是促进保卫细胞中？', 0, '', '', 'A. K⁺内流\nB. K⁺外流\nC. Cl⁻内流\nD. 水进入', 0, 0, 'B', 'ABA促进保卫细胞中K⁺外流，渗透势升高，水分外流，气孔关闭，减少水分蒸腾。', 0, '[\"A. K⁺内流\",\"B. K⁺外流\",\"C. Cl⁻内流\",\"D. 水进入\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (144, 1, '光周期现象中，有些植物的开花由夜间长度（暗期）决定，而非日长。对于短日照植物，夜长中断（用红光处理）会？', 0, '', '', 'A. 促进开花\nB. 抑制开花\nC. 无影响\nD. 改变花型', 0, 0, 'B', '短日照植物需要连续长暗期才能开花，如果暗期被红光中断，则抑制开花。远红光照射可逆转这种效应，说明光敏色素参与。', 0, '[\"A. 促进开花\",\"B. 抑制开花\",\"C. 无影响\",\"D. 改变花型\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (145, 1, '盐碱胁迫下，植物不仅受离子毒害，还受渗透胁迫。植物合成脯氨酸等渗透调节物质，主要发生在细胞的？', 0, '', '', 'A. 细胞壁\nB. 细胞质\nC. 液泡\nD. 线粒体', 0, 0, 'B', '渗透调节物质（脯氨酸、甜菜碱等）主要积累在细胞质中，以降低细胞质渗透势，维持水分平衡。Na⁺等离子则被区隔在液泡中。', 0, '[\"A. 细胞壁\",\"B. 细胞质\",\"C. 液泡\",\"D. 线粒体\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (146, 1, '植物分类中，属名和种加词的写法有规范要求。以下哪个是符合双名法规范的写法？', 0, '', '', 'A. Oryza sativa L.\nB. Oryza Sativa L.\nC. oryza sativa\nD. Oryza sativa (L.)', 0, 0, 'A', '双名法中，属名首字母大写，种加词小写，整体斜体，后面可加命名人缩写（正体）。A选项符合规范。', 0, '[\"A. Oryza sativa L.\",\"B. Oryza Sativa L.\",\"C. oryza sativa\",\"D. Oryza sativa (L.)\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (147, 1, '藻类中，蓝藻（蓝细菌）虽然常被称为蓝绿藻，但属于原核生物。蓝藻的色素体中不含叶绿体，但含有叶绿素a和藻蓝素等。蓝藻的繁殖方式主要是？', 0, '', '', 'A. 有性生殖\nB. 无性分裂\nC. 孢子生殖\nD. 配子生殖', 0, 0, 'B', '蓝藻为原核生物，没有有性生殖，主要通过细胞分裂（二分裂）进行无性繁殖。', 0, '[\"A. 有性生殖\",\"B. 无性分裂\",\"C. 孢子生殖\",\"D. 配子生殖\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (148, 1, '苔藓植物的孢子体产生孢子，孢子萌发形成原丝体。在藓纲中，原丝体发育成配子枝，配子枝上产生颈卵器和精子器。苔藓的受精过程依赖水，这是因为精子具有鞭毛，需要游动到颈卵器。苔藓植物在生活史中，哪一个阶段是单倍体？', 0, '', '', 'A. 孢子体\nB. 配子体\nC. 合子\nD. 原丝体', 0, 0, 'B', '苔藓植物的配子体是单倍体，产生配子；孢子体是二倍体，产生孢子。原丝体是配子体发育的早期阶段，也是单倍体。合子是二倍体。但最直接问哪个阶段是单倍体，配子体是主要单倍体阶段。', 0, '[\"A. 孢子体\",\"B. 配子体\",\"C. 合子\",\"D. 原丝体\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (149, 1, '真蕨类的孢子囊通常聚集成孢子囊群，孢子囊具有环带结构，有助于孢子散布。环带是孢子囊壁上一列细胞壁不均匀加厚的结构，干燥时环带细胞收缩，导致孢子囊开裂，弹射孢子。环带的细胞壁加厚方式为？', 0, '', '', 'A. 全部均匀加厚\nB. 径向壁和内壁加厚\nC. 仅外壁加厚\nD. 无加厚', 0, 0, 'B', '环带细胞常在径向壁和内壁加厚，外壁薄，干燥时细胞收缩变形，导致孢子囊纵向开裂。', 0, '[\"A. 全部均匀加厚\",\"B. 径向壁和内壁加厚\",\"C. 仅外壁加厚\",\"D. 无加厚\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (150, 1, '裸子植物中，麻黄科（麻黄属）植物具有小叶和对生或轮生分枝，其茎呈绿色，能进行光合作用。麻黄科植物在干旱地区常见，其适应干旱的特征包括？', 0, '', '', 'A. 叶片大而薄\nB. 茎叶均肉质\nC. 叶片退化，茎进行光合作用\nD. 根浅', 0, 0, 'C', '麻黄科植物叶片退化呈鳞片状，茎绿色代替叶进行光合作用，减少水分蒸腾，适应干旱环境。', 0, '[\"A. 叶片大而薄\",\"B. 茎叶均肉质\",\"C. 叶片退化，茎进行光合作用\",\"D. 根浅\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (151, 1, 'APG分类系统中，单子叶植物是一个单系群，包括兰花、百合、禾本科等。单子叶植物的主要特征不包括？', 0, '', '', 'A. 胚具一枚子叶\nB. 叶脉平行\nC. 花基数3\nD. 维管束排列成环状', 0, 0, 'D', '单子叶植物茎的维管束散生，不是环状排列。胚具单子叶、平行脉、花基数3是典型特征。', 0, '[\"A. 胚具一枚子叶\",\"B. 叶脉平行\",\"C. 花基数3\",\"D. 维管束排列成环状\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (152, 1, '蔷薇科分为四个亚科：绣线菊亚科、蔷薇亚科、李亚科（桃亚科）和苹果亚科。其中，子房上位、花托凹陷形成杯状花筒、果实为核果的亚科是？', 0, '', '', 'A. 绣线菊亚科\nB. 蔷薇亚科\nC. 李亚科\nD. 苹果亚科', 0, 0, 'C', '李亚科（桃亚科）具有杯状花筒，子房上位，果实为核果（桃、李、杏）。蔷薇亚科果实为聚合瘦果，苹果亚科子房下位，果实为梨果。', 0, '[\"A. 绣线菊亚科\",\"B. 蔷薇亚科\",\"C. 李亚科\",\"D. 苹果亚科\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (153, 1, '种群增长模型中，当种群密度接近环境容纳量（K）时，种群增长率（r）会？', 0, '', '', 'A. 增大\nB. 减小\nC. 不变\nD. 先减后增', 0, 0, 'B', '逻辑斯蒂增长中，随着种群密度接近K值，有效增长率（r）逐渐减小，直至为0，种群数量达到稳定。', 0, '[\"A. 增大\",\"B. 减小\",\"C. 不变\",\"D. 先减后增\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (154, 1, '群落生态学中，生态位（niche）是指物种在群落中的地位和资源利用方式。两个物种的生态位重叠可能导致？', 0, '', '', 'A. 协同进化\nB. 竞争排斥\nC. 互利共生\nD. 寄生', 0, 0, 'B', '生态位重叠意味着两个物种需求相似资源，可能产生竞争。竞争排斥原理认为，完全相同的生态位不能长久共存，一个物种会取代另一个。', 0, '[\"A. 协同进化\",\"B. 竞争排斥\",\"C. 互利共生\",\"D. 寄生\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (155, 1, '生态系统中的碳循环是全球性的。人类活动（如燃烧化石燃料）增加了大气CO₂浓度，可能导致温室效应。植物在减缓温室效应中起关键作用，主要通过？', 0, '', '', 'A. 蒸腾作用\nB. 光合作用固定CO₂\nC. 呼吸作用\nD. 分解作用', 0, 0, 'B', '植物通过光合作用吸收CO₂，将其固定在有机物中，是陆地生态系统重要的碳汇，有助于减缓温室效应。', 0, '[\"A. 蒸腾作用\",\"B. 光合作用固定CO₂\",\"C. 呼吸作用\",\"D. 分解作用\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (156, 1, '植物与动物之间也存在互利共生，如传粉和种子散布。有些植物的果实颜色鲜艳、味道甜美，吸引动物取食并传播种子，这种适应属于？', 0, '', '', 'A. 拟态\nB. 化感作用\nC. 协同进化\nD. 寄生', 0, 0, 'C', '植物与传粉者、种子传播者之间的相互适应属于协同进化，两者相互塑造，提高繁殖成功率。', 0, '[\"A. 拟态\",\"B. 化感作用\",\"C. 协同进化\",\"D. 寄生\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (157, 1, '中国植物区系丰富，特有成分比例高。中国特有属中，银杏（Ginkgo biloba）是著名的孑遗植物。银杏在分类上属于？', 0, '', '', 'A. 被子植物\nB. 裸子植物\nC. 蕨类植物\nD. 苔藓植物', 0, 0, 'B', '银杏是裸子植物，属于银杏科，是中生代孑遗植物，种子裸露。', 0, '[\"A. 被子植物\",\"B. 裸子植物\",\"C. 蕨类植物\",\"D. 苔藓植物\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (158, 1, '热带雨林虽然面积仅占陆地面积的一小部分，但拥有全球半数的物种多样性。热带雨林物种丰富度高的原因不包括？', 0, '', '', 'A. 气候稳定，长期演化\nB. 空间异质性强\nC. 竞争压力小\nD. 传粉和散布机制多样', 0, 0, 'C', '热带雨林物种丰富度高，但竞争压力并不小，竞争反而促进了生态位分化。稳定气候、高异质性和多样化互惠关系是多样性高的原因。', 0, '[\"A. 气候稳定，长期演化\",\"B. 空间异质性强\",\"C. 竞争压力小\",\"D. 传粉和散布机制多样\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (159, 1, '分子系统学中，DNA序列比对是基础步骤。序列比对的主要目的是？', 0, '', '', 'A. 寻找基因功能\nB. 确定同源位点\nC. 分析蛋白质结构\nD. 测定基因组大小', 0, 0, 'B', '序列比对将不同物种的DNA序列排列，识别同源位点（来自共同祖先的位置），为后续进化距离计算和系统发育重建提供基础。', 0, '[\"A. 寻找基因功能\",\"B. 确定同源位点\",\"C. 分析蛋白质结构\",\"D. 测定基因组大小\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (160, 1, '从水生到陆生的演化过程中，植物逐步形成了角质层和气孔。角质层的作用是减少水分蒸发，但同时也妨碍气体交换，因此气孔的出现是重要适应。最早出现角质层和气孔的植物类群可能是？', 0, '', '', 'A. 绿藻\nB. 苔藓植物\nC. 蕨类植物\nD. 种子植物', 0, 0, 'B', '苔藓植物是最早登陆的陆生植物之一，具有角质层和气孔（或类似结构），但缺乏维管组织。角质层和气孔是适应陆生的重要创新。', 0, '[\"A. 绿藻\",\"B. 苔藓植物\",\"C. 蕨类植物\",\"D. 种子植物\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (161, 1, '裸子植物的种子比蕨类植物的孢子具有更强的生命力，主要是因为种子有胚和营养组织（胚乳），以及种皮保护。种子植物的配子体进一步简化，雌配子体在胚珠内发育，这有利于？', 0, '', '', 'A. 增加配子数量\nB. 保护配子体和受精后的胚胎\nC. 减少花粉传播\nD. 促进多胚现象', 0, 0, 'B', '种子植物配子体在胚珠（孢子体）内发育，受孢子体保护，受精后的胚胎也在种子中受保护，提高了后代存活率。', 0, '[\"A. 增加配子数量\",\"B. 保护配子体和受精后的胚胎\",\"C. 减少花粉传播\",\"D. 促进多胚现象\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (162, 1, '被子植物的花与果实是其在演化中的关键创新。花的出现促进了传粉效率，果实则帮助种子散布。被子植物还拥有双受精现象，即两个精细胞分别与卵细胞和中央细胞融合，形成胚和胚乳。胚乳是？', 0, '', '', 'A. 单倍体\nB. 二倍体\nC. 三倍体\nD. 四倍体', 0, 0, 'C', '双受精中，一个精细胞与卵细胞（n）融合形成合子（2n），另一个精细胞与两个极核（中央细胞，n+n）融合形成初生胚乳核（3n），故胚乳为三倍体。', 0, '[\"A. 单倍体\",\"B. 二倍体\",\"C. 三倍体\",\"D. 四倍体\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (163, 1, '系统发育树构建中，最大简约法（Maximum Parsimony）的原则是选择对数据变异解释所需假设最少的树。这种方法常应用于形态性状分析。最大简约法的缺点是？', 0, '', '', 'A. 计算速度慢\nB. 可能忽略长枝吸引等问题\nC. 不适用于DNA数据\nD. 需要先验模型', 0, 0, 'B', '最大简约法在长分支情况下可能存在长枝吸引（long branch attraction）误差，导致系统发育推断错误。贝叶斯或最大似然法可以更好地处理速率变异。', 0, '[\"A. 计算速度慢\",\"B. 可能忽略长枝吸引等问题\",\"C. 不适用于DNA数据\",\"D. 需要先验模型\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (164, 1, '多倍体在植物中很常见。多倍体形成通常是物种形成的重要机制，尤其在被子植物中。多倍体植物通常表现有杂种优势和较大器官。多倍体化的细胞学基础是？', 0, '', '', 'A. 减数分裂异常导致配子未减数\nB. 有丝分裂失败\nC. 染色体缺失\nD. 基因突变', 0, 0, 'A', '多倍体化通常由减数分裂异常（如纺锤体形成缺陷）导致2n配子产生，两个未减数配子结合或2n配子与n配子结合形成多倍体。', 0, '[\"A. 减数分裂异常导致配子未减数\",\"B. 有丝分裂失败\",\"C. 染色体缺失\",\"D. 基因突变\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (165, 1, '植物基因组学研究利用高通量测序技术。全基因组关联分析（GWAS）是解析复杂性状遗传基础的重要方法。GWAS的原理是将表型与分子标记（SNP）进行关联分析。GWAS的关键是？', 0, '', '', 'A. 需要大的自然群体\nB. 需要构建连锁群体\nC. 需要转基因技术\nD. 不能用于数量性状', 0, 0, 'A', 'GWAS利用自然群体的多样性，通过大群体中的分子标记与表型关联，寻找与性状相关的基因位点，不依赖人工杂交群体。', 0, '[\"A. 需要大的自然群体\",\"B. 需要构建连锁群体\",\"C. 需要转基因技术\",\"D. 不能用于数量性状\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (166, 1, '植物基因编辑技术CRISPR/Cas9可以敲除基因或引入点突变。该技术对作物育种的意义在于？', 0, '', '', 'A. 不能用于改良目标性状\nB. 可以精确改良性状，缩短育种年限\nC. 只能用于模式植物\nD. 属于传统诱变育种', 0, 0, 'B', 'CRISPR/Cas9技术可以精准修饰目标基因，实现定向改良，明显缩短育种周期，并且可以避免传统育种的连锁累赘问题。', 0, '[\"A. 不能用于改良目标性状\",\"B. 可以精确改良性状，缩短育种年限\",\"C. 只能用于模式植物\",\"D. 属于传统诱变育种\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (167, 1, '在植物育种中，种质资源是育种的基础。种质资源不仅包括地方品种和野生种，还包括遗传材料和近缘种。种质资源收集和保存的首要目的是？', 0, '', '', 'A. 提供观赏材料\nB. 保护遗传多样性，为育种提供基因源\nC. 增加作物产量\nD. 扩大种植面积', 0, 0, 'B', '种质资源保存的目的是保护植物遗传多样性，为当前和未来的育种工作提供抗逆、优质等基因来源。', 0, '[\"A. 提供观赏材料\",\"B. 保护遗传多样性，为育种提供基因源\",\"C. 增加作物产量\",\"D. 扩大种植面积\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (168, 1, '植物细胞中，细胞质基质内含有多种细胞器。下列哪种细胞器在植物细胞中主要负责蛋白质的加工和分类包装？', 0, '', '', 'A. 核糖体\nB. 内质网\nC. 高尔基体\nD. 溶酶体', 0, 0, 'C', '高尔基体在植物细胞中负责对蛋白质进行加工、分类和包装，并参与细胞壁多糖的合成。核糖体是蛋白质合成场所，内质网负责初步加工和脂质合成。', 0, '[\"A. 核糖体\",\"B. 内质网\",\"C. 高尔基体\",\"D. 溶酶体\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (169, 1, '植物细胞中的胞间连丝是细胞间物质运输和信息交流的通道。胞间连丝穿越的结构是？', 0, '', '', 'A. 细胞壁和细胞膜\nB. 仅细胞壁\nC. 仅细胞膜\nD. 液泡膜', 0, 0, 'A', '胞间连丝是穿越相邻细胞细胞壁和细胞膜的通道，使细胞质相连，允许小分子和RNA等物质在细胞间运输。', 0, '[\"A. 细胞壁和细胞膜\",\"B. 仅细胞壁\",\"C. 仅细胞膜\",\"D. 液泡膜\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (170, 1, '植物体内，具有支持作用且细胞壁通常在角隅处加厚的组织是？', 0, '', '', 'A. 厚壁组织\nB. 厚角组织\nC. 薄壁组织\nD. 分生组织', 0, 0, 'B', '厚角组织的细胞壁在角隅处增厚，具有弹性支持作用，常见于幼茎和叶柄中。厚壁组织细胞壁均匀增厚且多为死细胞。', 0, '[\"A. 厚壁组织\",\"B. 厚角组织\",\"C. 薄壁组织\",\"D. 分生组织\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (171, 1, '植物体的输导组织包括导管和筛管。导管的细胞在成熟后失去原生质体，形成中空的管道。导管运输的主要物质是？', 0, '', '', 'A. 有机物\nB. 水和无机盐\nC. 氨基酸\nD. 植物激素', 0, 0, 'B', '导管运输水分和无机盐，方向向上。筛管运输有机物（如蔗糖），方向从源到库。', 0, '[\"A. 有机物\",\"B. 水和无机盐\",\"C. 氨基酸\",\"D. 植物激素\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (172, 1, '根尖从顶端起依次分为根冠、分生区、伸长区和成熟区。其中，根冠的作用除了保护分生组织外，还能分泌粘液，起什么作用？', 0, '', '', 'A. 促进细胞分裂\nB. 润滑土壤，利于根生长\nC. 吸收水分\nD. 合成激素', 0, 0, 'B', '根冠分泌粘液润滑根尖，减少摩擦，帮助根系在土壤中推进，并可能参与根际微生物互作。', 0, '[\"A. 促进细胞分裂\",\"B. 润滑土壤，利于根生长\",\"C. 吸收水分\",\"D. 合成激素\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (173, 1, '在根的初生结构中，中柱鞘细胞具有分生潜力。侧根起源于中柱鞘的哪一部分？', 0, '', '', 'A. 正对木质部的位置\nB. 正对韧皮部的位置\nC. 正对皮层的位置\nD. 任意位置', 0, 0, 'A', '双子叶植物侧根通常起源于中柱鞘细胞中正对木质部的位置（或木质部脊之间），穿过内皮层和皮层向外生长。', 0, '[\"A. 正对木质部的位置\",\"B. 正对韧皮部的位置\",\"C. 正对皮层的位置\",\"D. 任意位置\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (174, 1, '茎的初生结构中，维管束包括初生木质部和初生韧皮部。在双子叶植物中，初生木质部的分化方向是？', 0, '', '', 'A. 从外向内（外始式）\nB. 从内向外（内始式）\nC. 从中心向四周\nD. 没有方向', 0, 0, 'B', '双子叶植物茎的初生木质部分化方向为内始式，即原生木质部靠近中心，后生木质部向外发育。根的木质部为外始式。', 0, '[\"A. 从外向内（外始式）\",\"B. 从内向外（内始式）\",\"C. 从中心向四周\",\"D. 没有方向\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (175, 1, '木本植物茎的次生生长中，木栓形成层属于侧生分生组织，它起源于？', 0, '', '', 'A. 表皮\nB. 皮层或韧皮部\nC. 形成层\nD. 髓', 0, 0, 'B', '木栓形成层通常起源于皮层细胞，有时也起源于韧皮部薄壁细胞。它向外产生木栓层，向内产生栓内层，形成周皮。', 0, '[\"A. 表皮\",\"B. 皮层或韧皮部\",\"C. 形成层\",\"D. 髓\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (176, 1, '叶片中的栅栏组织细胞排列紧密，含较多叶绿体，主要功能是进行光合作用。在阴生植物中，栅栏组织通常？', 0, '', '', 'A. 更发达\nB. 不发达或只有一层\nC. 不含叶绿体\nD. 排列疏松', 0, 0, 'B', '阴生植物叶片较薄，栅栏组织不发达（常为一层），以增加单位面积的光能捕获效率。阳生植物栅栏组织发达，多层细胞。', 0, '[\"A. 更发达\",\"B. 不发达或只有一层\",\"C. 不含叶绿体\",\"D. 排列疏松\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (177, 1, '气孔的开闭受保卫细胞中K⁺浓度调控，同时也受其他信号分子影响。脱落酸（ABA）促进气孔关闭，其信号转导中涉及？', 0, '', '', 'A. Ca²⁺浓度升高\nB. 活性氧清除\nC. 细胞壁酸化\nD. 赤霉素合成', 0, 0, 'A', 'ABA信号途径中，ABA与其受体结合，使保卫细胞中Ca²⁺浓度升高，进而激活阴离子通道，使K⁺外流，气孔关闭。', 0, '[\"A. Ca²⁺浓度升高\",\"B. 活性氧清除\",\"C. 细胞壁酸化\",\"D. 赤霉素合成\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (178, 1, '花的着生方式中，花序分为无限花序和有限花序。无限花序的特点是花轴顶端继续生长，花从下向上（或从外向内）依次开放。下列哪种花序属于无限花序？', 0, '', '', 'A. 聚伞花序\nB. 总状花序\nC. 头状花序\nD. 伞形花序', 0, 0, 'B', '总状花序是典型的无限花序，花轴伸长，花柄等长，由下向上开放。聚伞花序是有限花序。头状花序是总状花序的特殊类型，但花轴短缩成盘状；伞形花序也是无限花序，总状花序更典型。', 0, '[\"A. 聚伞花序\",\"B. 总状花序\",\"C. 头状花序\",\"D. 伞形花序\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (179, 1, '在被子植物的花中，子房位置可分为上位子房、半下位子房和下位子房。当子房着生在花托的凹陷内，花萼和花冠着生在子房上方时，称为？', 0, '', '', 'A. 上位子房\nB. 半下位子房\nC. 下位子房\nD. 周位花', 0, 0, 'C', '下位子房（子房下位）是指子房位于花托凹陷内，花萼和花冠着生于子房顶端，如苹果、梨。上位子房花萼花冠生于子房下方。', 0, '[\"A. 上位子房\",\"B. 半下位子房\",\"C. 下位子房\",\"D. 周位花\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (180, 1, '有些植物的种子在成熟后，珠心组织未被完全吸收，形成外胚乳。外胚乳属于哪类组织？', 0, '', '', 'A. 胚乳\nB. 珠心残余\nC. 珠被\nD. 胚柄', 0, 0, 'B', '外胚乳是由珠心组织（母体组织）发育而来的储藏组织，区别于由受精极核发育的胚乳。常见于某些甜菜、胡椒等。', 0, '[\"A. 胚乳\",\"B. 珠心残余\",\"C. 珠被\",\"D. 胚柄\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (181, 1, '干果中的裂果和闭果是常见的两种类型。闭果的果皮在成熟时不开裂，如瘦果、坚果、颖果等。下列哪种属于闭果？', 0, '', '', 'A. 荚果\nB. 角果\nC. 瘦果\nD. 蒴果', 0, 0, 'C', '瘦果是闭果，果皮不开裂，内含一粒种子，如向日葵。荚果、角果、蒴果为裂果。', 0, '[\"A. 荚果\",\"B. 角果\",\"C. 瘦果\",\"D. 蒴果\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (182, 1, '水分从土壤进入根毛细胞，依次经过的途径是：根毛细胞→皮层→内皮层→中柱。其中，水分在皮层中主要通过什么途径运输？', 0, '', '', 'A. 质外体途径\nB. 共质体途径\nC. 跨细胞途径\nD. 质外体和共质体结合', 0, 0, 'A', '在根的皮层中，水分主要通过质外体途径（细胞壁和细胞间隙）横向运输，直到遇到内皮层的凯氏带，被阻挡后转为共质体途径。', 0, '[\"A. 质外体途径\",\"B. 共质体途径\",\"C. 跨细胞途径\",\"D. 质外体和共质体结合\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (183, 1, '蒸腾拉力是水分运输的主要动力。当叶片气孔开放，蒸腾作用加速，叶片细胞的水势降低，从导管中吸水。这种吸水产生拉力，使导管中的水柱处于什么状态？', 0, '', '', 'A. 正压\nB. 负压（张力）\nC. 无压力\nD. 交替变化', 0, 0, 'B', '蒸腾拉力使导管水柱产生负压（张力），这种拉力通过水分子间的内聚力传递，是水分向上运输的主要机制。', 0, '[\"A. 正压\",\"B. 负压（张力）\",\"C. 无压力\",\"D. 交替变化\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (184, 1, '植物矿质营养中，钙（Ca）是细胞壁果胶质的重要成分，钙缺乏通常导致什么症状？', 0, '', '', 'A. 生长点坏死\nB. 老叶黄化\nC. 叶片紫红色\nD. 茎秆柔软', 0, 0, 'A', '钙在植物体内不易移动，缺钙时生长点（根尖、茎尖）首先受害，出现坏死、卷曲。老叶黄化多为缺氮，紫红叶为缺磷，茎秆软为缺钾。', 0, '[\"A. 生长点坏死\",\"B. 老叶黄化\",\"C. 叶片紫红色\",\"D. 茎秆柔软\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (185, 1, '植物对矿质离子的吸收具有选择性，这主要与细胞膜上的哪种结构有关？', 0, '', '', 'A. 磷脂双分子层\nB. 转运蛋白（载体和通道）\nC. 细胞壁\nD. 液泡膜', 0, 0, 'B', '细胞膜上的转运蛋白具有特异性，不同离子通过不同载体或通道进行转运，从而实现选择性吸收。', 0, '[\"A. 磷脂双分子层\",\"B. 转运蛋白（载体和通道）\",\"C. 细胞壁\",\"D. 液泡膜\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (186, 1, '光合作用中，光反应产生的NADPH（还原型辅酶Ⅱ）在暗反应中用于什么反应？', 0, '', '', 'A. CO₂的固定\nB. 3-磷酸甘油酸的还原\nC. RuBP的再生\nD. 淀粉的合成', 0, 0, 'B', 'NADPH在暗反应中用于将3-磷酸甘油酸（PGA）还原为甘油醛-3-磷酸（G3P），这是碳同化步骤。CO₂固定由Rubisco催化，不需要NADPH。', 0, '[\"A. CO₂的固定\",\"B. 3-磷酸甘油酸的还原\",\"C. RuBP的再生\",\"D. 淀粉的合成\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (187, 1, 'CAM植物的特点是夜间气孔开放吸收CO₂，以苹果酸形式储存，白天气孔关闭，利用苹果酸脱羧释放的CO₂进行光合作用。这种模式适应的主要环境是？', 0, '', '', 'A. 高温高湿\nB. 干旱缺水\nC. 低温阴雨\nD. 强光弱风', 0, 0, 'B', 'CAM途径通过夜间固定CO₂，白天关闭气孔减少水分蒸腾，是对干旱环境的高度适应。常见于景天、仙人掌等。', 0, '[\"A. 高温高湿\",\"B. 干旱缺水\",\"C. 低温阴雨\",\"D. 强光弱风\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (188, 1, '在呼吸作用中，葡萄糖被彻底氧化分解成CO₂和H₂O。糖酵解、三羧酸循环和电子传递链三个阶段的ATP生成比例中，哪个阶段产生的ATP最多？', 0, '', '', 'A. 糖酵解\nB. 三羧酸循环\nC. 电子传递链（氧化磷酸化）\nD. 三者相同', 0, 0, 'C', '电子传递链和氧化磷酸化产生的ATP最多（约28-34个ATP），糖酵解产2个ATP，TCA循环产2个GTP（约2个ATP）。', 0, '[\"A. 糖酵解\",\"B. 三羧酸循环\",\"C. 电子传递链（氧化磷酸化）\",\"D. 三者相同\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (189, 1, '植物在无氧条件下进行发酵，在酒精发酵中，丙酮酸脱羧产生的乙醛随后被还原成乙醇。该还原过程所需的氢来自？', 0, '', '', 'A. NADH\nB. NADPH\nC. FADH₂\nD. ATP', 0, 0, 'A', '酒精发酵中，乙醛在乙醇脱氢酶催化下被NADH还原为乙醇，同时NADH氧化为NAD⁺，维持糖酵解所需NAD⁺的再生。', 0, '[\"A. NADH\",\"B. NADPH\",\"C. FADH₂\",\"D. ATP\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (190, 1, '植物激素中，细胞分裂素（CTK）主要在根尖合成，通过木质部向上运输。细胞分裂素的生理效应不包括？', 0, '', '', 'A. 促进细胞分裂\nB. 延缓叶片衰老\nC. 促进侧芽生长\nD. 促进果实成熟', 0, 0, 'D', '促进果实成熟是乙烯的作用。细胞分裂素促进细胞分裂、延缓叶片衰老、促进侧芽生长（与生长素拮抗）。', 0, '[\"A. 促进细胞分裂\",\"B. 延缓叶片衰老\",\"C. 促进侧芽生长\",\"D. 促进果实成熟\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (191, 1, '生长素在植物体内具有极性运输的特性，即从形态学上端运输到形态学下端。这种运输方式属于？', 0, '', '', 'A. 被动运输\nB. 主动运输\nC. 自由扩散\nD. 胞间连丝运输', 0, 0, 'B', '生长素极性运输是逆浓度梯度的主动运输过程，需要载体和能量，方向由PIN蛋白决定。', 0, '[\"A. 被动运输\",\"B. 主动运输\",\"C. 自由扩散\",\"D. 胞间连丝运输\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (192, 1, '在光周期调控开花中，植物叶片感知光周期信号后产生开花素（成花素），并通过韧皮部运输到茎顶端，诱导开花。目前认为开花素的化学本质是？', 0, '', '', 'A. 蛋白质\nB. 核酸\nC. 小分子代谢物\nD. 脂类', 0, 0, 'A', '成花素（Florigen）被鉴定为一种蛋白质，在拟南芥中为FT蛋白，在叶片合成后经韧皮部运输至茎尖分生组织。', 0, '[\"A. 蛋白质\",\"B. 核酸\",\"C. 小分子代谢物\",\"D. 脂类\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (193, 1, '植物在适应低温过程中，会积累可溶性糖、脯氨酸等物质，这些物质的作用是？', 0, '', '', 'A. 增加细胞质浓度，降低冰点\nB. 增加膜流动性\nC. 促进冰晶形成\nD. 减少水分吸收', 0, 0, 'A', '低温驯化中积累的可溶性糖和脯氨酸等作为渗透调节物质，增加细胞质浓度，降低冰点，保护细胞免受冰冻伤害。', 0, '[\"A. 增加细胞质浓度，降低冰点\",\"B. 增加膜流动性\",\"C. 促进冰晶形成\",\"D. 减少水分吸收\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (194, 1, '植物对高温的适应机制包括合成热激蛋白（HSP）、改变膜脂成分等。HSP的作用是帮助变性蛋白质重新折叠，这一过程需要？', 0, '', '', 'A. 水解ATP\nB. 合成ATP\nC. 氧化还原\nD. 光能', 0, 0, 'A', '热激蛋白作为分子伴侣，其蛋白折叠功能需要ATP水解提供能量。', 0, '[\"A. 水解ATP\",\"B. 合成ATP\",\"C. 氧化还原\",\"D. 光能\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (195, 1, '双名法中，种加词经常是形容词或名词，通常表示形态、产地或用途等。在“Oryza sativa L.”中，种加词“sativa”的意思是？', 0, '', '', 'A. 野生的\nB. 栽培的\nC. 大型的\nD. 芳香的', 0, 0, 'B', 'sativa是拉丁文形容词，意为“栽培的”，常用于栽培种，如Oryza sativa（水稻）。', 0, '[\"A. 野生的\",\"B. 栽培的\",\"C. 大型的\",\"D. 芳香的\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (196, 1, '绿藻门中，有些种类具有鞭毛，能在水中游动，如衣藻。衣藻的繁殖方式包括无性生殖和？', 0, '', '', 'A. 有性生殖（同配生殖）\nB. 孢子生殖\nC. 断裂生殖\nD. 出芽生殖', 0, 0, 'A', '衣藻有无性生殖（产生游动孢子）和有性生殖（同配生殖或异配生殖）。绿藻多数具有有性生殖。', 0, '[\"A. 有性生殖（同配生殖）\",\"B. 孢子生殖\",\"C. 断裂生殖\",\"D. 出芽生殖\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (197, 1, '红藻门植物中，藻红蛋白是其特有的辅助色素，使藻体呈红色。红藻的储存物是红藻淀粉，这种物质遇碘显什么颜色？', 0, '', '', 'A. 蓝色\nB. 紫色\nC. 红棕色\nD. 黄色', 0, 0, 'C', '红藻淀粉遇碘呈红棕色或红紫色，不同于淀粉遇碘显蓝色。这是鉴别红藻的一个化学特征。', 0, '[\"A. 蓝色\",\"B. 紫色\",\"C. 红棕色\",\"D. 黄色\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (198, 1, '藓纲（如葫芦藓）的孢子体由孢蒴、蒴柄和基足组成。孢蒴成熟后，通过环带和蒴齿协助释放孢子。藓纲的配子体在形态上具有？', 0, '', '', 'A. 背腹分化的叶状体\nB. 直立茎和螺旋状着生的小叶\nC. 无茎叶分化\nD. 角状孢子体', 0, 0, 'B', '藓纲配子体为茎叶体，有直立茎和螺旋状着生的小叶，具假根。苔纲多背腹分化的叶状体。', 0, '[\"A. 背腹分化的叶状体\",\"B. 直立茎和螺旋状着生的小叶\",\"C. 无茎叶分化\",\"D. 角状孢子体\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (199, 1, '角苔纲的配子体为叶状体，孢子体为角状，具有居间分生组织。角苔的孢子体绿色，能进行光合作用，这与苔纲和藓纲不同。角苔的叶状体上通常有？', 0, '', '', 'A. 气孔\nB. 假根\nC. 维管束\nD. 种子', 0, 0, 'B', '角苔配子体叶状体背面有气孔，腹面有假根。与藓纲不同，角苔假根为单细胞。', 0, '[\"A. 气孔\",\"B. 假根\",\"C. 维管束\",\"D. 种子\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (200, 1, '木贼类（Equisetum）的茎具有明显的节和节间，节上有轮生的小叶，茎表面有硅质沉积，因此粗糙。木贼类的孢子叶球着生在茎顶，孢子囊内孢子分化出弹丝，弹丝的作用是？', 0, '', '', 'A. 帮助传播\nB. 吸收水分\nC. 提供营养\nD. 保护孢子', 0, 0, 'A', '木贼的孢子具有弹丝，弹丝在潮湿时卷曲，干燥时伸展，协助孢子的散布。', 0, '[\"A. 帮助传播\",\"B. 吸收水分\",\"C. 提供营养\",\"D. 保护孢子\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (201, 1, '真蕨类中，许多种类具有根状茎，叶通常为大型叶（复叶），幼叶拳卷。真蕨类植物的孢子体发达，配子体为原叶体。真蕨类与石松类的关键区别之一在于？', 0, '', '', 'A. 是否具有维管束\nB. 叶的大小和叶脉类型\nC. 是否具有根\nD. 孢子体是否占优势', 0, 0, 'B', '真蕨类为大型叶（具叶柄和叶脉），石松类为小型叶（单脉）。两者均有维管束、根和孢子体占优势。', 0, '[\"A. 是否具有维管束\",\"B. 叶的大小和叶脉类型\",\"C. 是否具有根\",\"D. 孢子体是否占优势\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (202, 1, '裸子植物中，松科（如马尾松）的花粉具有两个气囊，这有助于风媒传粉。松树的雌球果成熟时，珠鳞张开释放种子。松树的种子具有翅，有利于？', 0, '', '', 'A. 动物传播\nB. 风力传播\nC. 水力传播\nD. 自体传播', 0, 0, 'B', '松树种子具翅，成熟后从张开珠鳞脱落，借风力传播。这是裸子植物风媒散布的典型方式。', 0, '[\"A. 动物传播\",\"B. 风力传播\",\"C. 水力传播\",\"D. 自体传播\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (203, 1, '苏铁科的植物具有粗壮的树干和大型羽状复叶。苏铁的生殖结构为大孢子叶和小孢子叶，分别着生胚珠和花粉囊。苏铁的精子具有鞭毛，能游动，这反映了？', 0, '', '', 'A. 对干燥环境的适应\nB. 与蕨类相似的原始特征\nC. 高度进化\nD. 专性自花传粉', 0, 0, 'B', '苏铁精子具鞭毛，需水环境受精，这是裸子植物中的原始特征，保留了与蕨类相似的特点。', 0, '[\"A. 对干燥环境的适应\",\"B. 与蕨类相似的原始特征\",\"C. 高度进化\",\"D. 专性自花传粉\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (204, 1, 'APG分类系统中，被子植物的科和属的界定多采用分子数据。APG系统与传统的恩格勒系统（Engler系统）在分类依据上有何不同？', 0, '', '', 'A. 恩格勒系统基于形态，APG基于分子和形态\nB. 两者完全一致\nC. APG不承认单子叶植物\nD. APG基于地理分布', 0, 0, 'A', 'APG系统主要依据分子系统学数据，结合形态学，强调单系群。恩格勒系统主要依据形态特征和生态习性。', 0, '[\"A. 恩格勒系统基于形态，APG基于分子和形态\",\"B. 两者完全一致\",\"C. APG不承认单子叶植物\",\"D. APG基于地理分布\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (205, 1, 'APG系统中，菊类（Asterids）是一个大的分支，包括菊科、茄科、唇形科等。菊科头状花序中，花序托上密集的小花称为？', 0, '', '', 'A. 花盘\nB. 小花\nC. 管状花\nD. 舌状花', 0, 0, 'B', '头状花序中密集着生的小花（floret）可分为舌状花和管状花。所有小花共同着生在花序托上。', 0, '[\"A. 花盘\",\"B. 小花\",\"C. 管状花\",\"D. 舌状花\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (206, 1, '豆科根据花的形态和雄蕊特征可分为三个亚科：含羞草亚科、苏木亚科和蝶形花亚科。蝶形花亚科的花冠为蝶形，雄蕊多为二体雄蕊。下列哪种属于蝶形花亚科？', 0, '', '', 'A. 合欢\nB. 皂荚\nC. 豌豆\nD. 含羞草', 0, 0, 'C', '豌豆是典型的蝶形花亚科，具有蝶形花冠和二体雄蕊。合欢和含羞草属于含羞草亚科，皂荚属于苏木亚科。', 0, '[\"A. 合欢\",\"B. 皂荚\",\"C. 豌豆\",\"D. 含羞草\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (207, 1, '菊科是双子叶植物中最大的科，其特点之一是花萼退化为冠毛或鳞片。冠毛在果实成熟后有助于种子散布。菊科的果实类型为瘦果，瘦果顶端通常具有冠毛，这利于？', 0, '', '', 'A. 风力传播\nB. 动物传播\nC. 水力传播\nD. 自体传播', 0, 0, 'A', '菊科瘦果顶端的冠毛（如蒲公英）可以增加空气浮力，协助风力传播。', 0, '[\"A. 风力传播\",\"B. 动物传播\",\"C. 水力传播\",\"D. 自体传播\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (208, 1, '禾本科（Poaceae）的花序为小穗，小穗由颖片和若干小花组成。小花外稃和内稃包裹浆片、雄蕊和雌蕊。禾本科的授粉方式主要是？', 0, '', '', 'A. 虫媒\nB. 风媒\nC. 鸟媒\nD. 水媒', 0, 0, 'B', '禾本科植物多为风媒传粉，花小、无蜜腺、花药丁字形着生、花粉量大，适应风媒。', 0, '[\"A. 虫媒\",\"B. 风媒\",\"C. 鸟媒\",\"D. 水媒\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (209, 1, '种群的空间分布格局中，均匀分布较少见，通常出现在种内竞争激烈的环境，如某些沙漠植物。均匀分布的主要形成机制是？', 0, '', '', 'A. 资源随机分布\nB. 个体间相互排斥\nC. 种子聚集散布\nD. 环境条件均一', 0, 0, 'B', '均匀分布通常由个体间的强烈竞争或相斥作用（如根系争夺水分）导致，使个体间隔较均匀。', 0, '[\"A. 资源随机分布\",\"B. 个体间相互排斥\",\"C. 种子聚集散布\",\"D. 环境条件均一\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (210, 1, '在生态学中，阿尔利效应（Allee effect）是指种群密度过低时，个体适合度下降的现象，这可能导致种群灭绝。Allee效应的可能原因是？', 0, '', '', 'A. 捕食压力减小\nB. 交配困难或合作行为减少\nC. 资源更充足\nD. 竞争减弱', 0, 0, 'B', 'Allee效应中，低密度种群可能面临交配对象难找、群体防御或合作行为减弱等困难，导致适合度下降。', 0, '[\"A. 捕食压力减小\",\"B. 交配困难或合作行为减少\",\"C. 资源更充足\",\"D. 竞争减弱\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (211, 1, '群落生态学中，物种多样性指数（如Shannon-Wiener指数）综合反映了物种丰富度和均匀度。如果一个群落中物种丰富度很高，但均匀度很低（少数物种占多数），多样性指数会？', 0, '', '', 'A. 很高\nB. 较低\nC. 不受影响\nD. 等于丰富度', 0, 0, 'B', 'Shannon-Wiener指数综合考虑丰富度和均匀度，均匀度低时多样性指数会降低，即使物种数较多。', 0, '[\"A. 很高\",\"B. 较低\",\"C. 不受影响\",\"D. 等于丰富度\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (212, 1, '群落演替的顶极概念中，单元顶极理论认为一个气候区内只有一个顶级群落（气候顶极），而多元顶极理论认为存在多个顶极。单元顶极理论的主要支持者是？', 0, '', '', 'A. 达尔文\nB. 林德曼\nC. 克莱门茨\nD. 坦斯利', 0, 0, 'C', '美国生态学家克莱门茨提出了单元顶极理论，认为演替最终到达与气候相适应的稳定顶极。坦斯利提出了多元顶极理论。', 0, '[\"A. 达尔文\",\"B. 林德曼\",\"C. 克莱门茨\",\"D. 坦斯利\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (213, 1, '生态系统中，能量流动沿食物链传递，能量损失的主要方式是？', 0, '', '', 'A. 未被摄食\nB. 呼吸散失\nC. 排泄物\nD. 以上都是', 0, 0, 'D', '能量在营养级间传递时，大部分能量用于呼吸消耗，部分以排泄物、热散失，极少部分同化并传递。', 0, '[\"A. 未被摄食\",\"B. 呼吸散失\",\"C. 排泄物\",\"D. 以上都是\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (214, 1, '氮循环中，植物不能直接利用大气中的N₂。固氮微生物将N₂转化为铵态氮（NH₄⁺），硝化作用将NH₄⁺转化为硝态氮（NO₃⁻），反硝化作用则将NO₃⁻还原为N₂释放回大气。反硝化作用主要发生在什么条件下？', 0, '', '', 'A. 好氧条件\nB. 厌氧条件\nC. 高温条件\nD. 酸性土壤', 0, 0, 'B', '反硝化作用由厌氧微生物（如假单胞菌）在缺氧条件下进行，将硝酸盐还原为N₂，完成氮循环。', 0, '[\"A. 好氧条件\",\"B. 厌氧条件\",\"C. 高温条件\",\"D. 酸性土壤\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (215, 1, '化感作用在植物群落中具有生态学意义。有些植物释放的化学物质能抑制其他植物的种子萌发，这种现象在什么类型的群落中较常见？', 0, '', '', 'A. 热带雨林\nB. 荒漠灌丛和温带森林\nC. 水生群落\nD. 农田生态系统', 0, 0, 'B', '化感作用在荒漠灌丛（如桉树、灌木蒿）和某些温带森林（如核桃、黑胡桃）中常见，可减少种间竞争。', 0, '[\"A. 热带雨林\",\"B. 荒漠灌丛和温带森林\",\"C. 水生群落\",\"D. 农田生态系统\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (216, 1, '地衣是藻类和真菌的共生体，真菌提供保护结构和水分，藻类提供光合产物。这种共生关系属于？', 0, '', '', 'A. 寄生\nB. 互利共生\nC. 偏利共生\nD. 化感作用', 0, 0, 'B', '地衣中真菌和藻类相互受益，真菌获得有机营养，藻类获得水分和保护，是典型的互利共生。', 0, '[\"A. 寄生\",\"B. 互利共生\",\"C. 偏利共生\",\"D. 化感作用\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (217, 1, '植物区系分区中，中国植物区系属于泛北极植物区，但南部属于古热带植物区。中国-日本森林植物亚区是东亚植物区的重要部分，其特点是？', 0, '', '', 'A. 物种贫乏\nB. 特有成分丰富\nC. 全是常绿树种\nD. 无珍稀植物', 0, 0, 'B', '中国-日本亚区是东亚植物区的重要组成部分，特有属和特有科丰富，如银杏、水杉等。', 0, '[\"A. 物种贫乏\",\"B. 特有成分丰富\",\"C. 全是常绿树种\",\"D. 无珍稀植物\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (218, 1, '高山植物通常具有矮小、匍匐生长、叶革质或具绒毛等形态特征，这些适应主要是为了应对什么环境压力？', 0, '', '', 'A. 强风、低温和强辐射\nB. 水分过多\nC. 高氧浓度\nD. 高pH土壤', 0, 0, 'A', '高山环境强风、低温、紫外线强，植物矮小匍匐可减少风损和保温，绒毛和厚角质层减少蒸腾和辐射伤害。', 0, '[\"A. 强风、低温和强辐射\",\"B. 水分过多\",\"C. 高氧浓度\",\"D. 高pH土壤\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (219, 1, '荒漠植被中，植物以旱生灌木和肉质植物为主，根系深广，叶退化或为刺。荒漠植物的主要水分来源是？', 0, '', '', 'A. 降水\nB. 深层地下水\nC. 露水\nD. 大气水', 0, 0, 'B', '荒漠植物多具深根系，可获取深层地下水；同时叶片退化、角质层厚以减少蒸腾。降水稀少，深层地下水是主要水源。', 0, '[\"A. 降水\",\"B. 深层地下水\",\"C. 露水\",\"D. 大气水\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (220, 1, '化石研究表明，最早的陆生植物出现在奥陶纪。这些早期陆生植物没有维管系统，形态简单，类似于今天的？', 0, '', '', 'A. 苔藓植物\nB. 蕨类植物\nC. 裸子植物\nD. 被子植物', 0, 0, 'A', '早期陆生植物（如顶囊蕨）结构简单，但最古老的完全陆生化石类似苔藓植物。苔藓是现存最古老的非维管陆生植物类群。', 0, '[\"A. 苔藓植物\",\"B. 蕨类植物\",\"C. 裸子植物\",\"D. 被子植物\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (221, 1, '分子系统学中，分子钟理论基于DNA序列的进化速率相对恒定，可用于推断类群分化时间。分子钟的应用需要？', 0, '', '', 'A. 化石标定\nB. 形态数据\nC. 地理分布\nD. 生态位模型', 0, 0, 'A', '分子钟分析需要利用化石作为校准点，将遗传距离转化为绝对时间，估算分歧时间。', 0, '[\"A. 化石标定\",\"B. 形态数据\",\"C. 地理分布\",\"D. 生态位模型\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (222, 1, '维管系统的形成包括木质部和韧皮部的分化，这使植物能长高和实现长距离运输。维管植物中，木质部的主要功能是运输水分和矿质，韧皮部运输有机物。最早具有真正维管系统的植物化石属于？', 0, '', '', 'A. 苔藓\nB. 莱尼蕨类（Rhyniophytes）\nC. 种子蕨\nD. 松柏类', 0, 0, 'B', '莱尼蕨类（如莱尼蕨）是已知最早的维管植物化石，出现于志留纪晚期，具有简单的维管系统。', 0, '[\"A. 苔藓\",\"B. 莱尼蕨类（Rhyniophytes）\",\"C. 种子蕨\",\"D. 松柏类\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (223, 1, '种子植物的演化中，大孢子（雌配子体）在胚珠内发育，不需要水环境，这是对陆生环境的重要适应。胚珠的结构包括珠被、珠心和珠孔。珠被在种子形成时发育为？', 0, '', '', 'A. 种皮\nB. 胚乳\nC. 果皮\nD. 胚', 0, 0, 'A', '珠被在受精后发育为种皮，保护胚。胚乳由受精极核发育，胚由合子发育。裸子植物种子无果皮。', 0, '[\"A. 种皮\",\"B. 胚乳\",\"C. 果皮\",\"D. 胚\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (224, 1, '被子植物中，花的演化趋势之一是从两性花到单性花，从虫媒到风媒。风媒花通常具有哪项特征？', 0, '', '', 'A. 花色鲜艳\nB. 花蜜丰富\nC. 花小、无香气\nD. 花大而美丽', 0, 0, 'C', '风媒花通常花小、无香气、无蜜腺，花粉量大且轻，利于风传。鲜艳花色和花蜜是虫媒花的特征。', 0, '[\"A. 花色鲜艳\",\"B. 花蜜丰富\",\"C. 花小、无香气\",\"D. 花大而美丽\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (225, 1, '被子植物在晚白垩世至新生代发生快速辐射演化，取代裸子植物成为陆地植被优势类群。其成功的关键创新包括花、果实和？', 0, '', '', 'A. 双受精和胚乳\nB. 维管系统\nC. 种子\nD. 胚', 0, 0, 'A', '双受精和胚乳是被子植物特有的创新，提高了种子萌发效率和营养供应，配合花和果实共同促进被子植物成功。', 0, '[\"A. 双受精和胚乳\",\"B. 维管系统\",\"C. 种子\",\"D. 胚\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (226, 1, '系统发育树中，单系群、并系群和多系群是重要的概念。一个单系群包含一个共同祖先及其所有后代。下列哪个属于单系群的例子？', 0, '', '', 'A. 被子植物\nB. 双子叶植物（传统）\nC. 苔藓植物（传统）\nD. 藻类（传统）', 0, 0, 'A', '被子植物是一个单系群，包含共同祖先及所有后代。传统双子叶、苔藓、藻类常被视为并系或多系群，不满足单系条件。', 0, '[\"A. 被子植物\",\"B. 双子叶植物（传统）\",\"C. 苔藓植物（传统）\",\"D. 藻类（传统）\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (227, 1, '基因树和物种树不一致的现象常由不完全谱系分选或基因渐渗引起。不完全谱系分选（ILS）在什么情况下更常见？', 0, '', '', 'A. 种群大且分化时间短\nB. 种群小且分化时间长\nC. 无基因交流\nD. 世代时间长', 0, 0, 'A', '不完全谱系分选在大种群和快速连续分歧中更常见，祖先多态性在不同支系中随机保留，导致基因树与物种树不一致。', 0, '[\"A. 种群大且分化时间短\",\"B. 种群小且分化时间长\",\"C. 无基因交流\",\"D. 世代时间长\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (228, 1, '同域物种形成不需要地理隔离，主要通过生态位分化或多倍体化等机制实现。同域物种形成在植物中较动物中常见，主要原因之一是？', 0, '', '', 'A. 植物可自交\nB. 植物不能移动\nC. 多倍体化\nD. 植物的传粉距离远', 0, 0, 'C', '多倍体化是植物同域物种形成的重要途径，可在一个世代内产生生殖隔离，不需要地理隔离。', 0, '[\"A. 植物可自交\",\"B. 植物不能移动\",\"C. 多倍体化\",\"D. 植物的传粉距离远\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (229, 1, '植物基因组中，叶绿体基因组（cpDNA）是研究系统发育的重要工具，其特点是？', 0, '', '', 'A. 单拷贝，变异速率快\nB. 多拷贝，保守性强\nC. 无编码基因\nD. 仅母系遗传', 0, 0, 'D', '叶绿体基因组通常母系遗传（被子植物），大小适中，结构保守，包含编码基因，广泛用于植物系统发育研究。', 0, '[\"A. 单拷贝，变异速率快\",\"B. 多拷贝，保守性强\",\"C. 无编码基因\",\"D. 仅母系遗传\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (230, 1, '数量性状（如产量）受多基因控制，QTL定位可以鉴定控制这些性状的基因座。常用的作图群体包括F2群体、BC群体和DH群体。其中，双单倍体（DH）群体的优点是？', 0, '', '', 'A. 基因型纯合、可长期重复\nB. 后代分离大\nC. 构建简单\nD. 包含所有等位基因', 0, 0, 'A', 'DH群体通过花药培养等产生纯合个体，基因型永久稳定，可重复实验，适合QTL精细定位。', 0, '[\"A. 基因型纯合、可长期重复\",\"B. 后代分离大\",\"C. 构建简单\",\"D. 包含所有等位基因\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (231, 1, '植物基因编辑技术除了CRISPR/Cas9外，还有TALEN和ZFN等技术。CRISPR/Cas9相比TALEN的优势在于？', 0, '', '', 'A. 设计简单、效率高\nB. 只能敲除基因\nC. 不能用于多基因编辑\nD. 需要蛋白质工程', 0, 0, 'A', 'CRISPR/Cas9通过guide RNA引导，设计简便，效率高，可实现多基因编辑。TALEN和ZFN需要构建融合蛋白，更复杂。', 0, '[\"A. 设计简单、效率高\",\"B. 只能敲除基因\",\"C. 不能用于多基因编辑\",\"D. 需要蛋白质工程\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (232, 1, '植物转基因中，选择标记基因（如抗生素抗性基因）用于筛选转化细胞。为了避免环境风险，现在常采用无选择标记或只带筛选标记的转化技术。选择标记基因在转基因植物中是？', 0, '', '', 'A. 必需保留\nB. 在筛选完成后可以删除\nC. 控制目的基因表达\nD. 提高产量', 0, 0, 'B', '选择标记基因用于初期筛选，之后可通过共转化、位点特异性重组等技术删除，以减少公众安全顾虑。', 0, '[\"A. 必需保留\",\"B. 在筛选完成后可以删除\",\"C. 控制目的基因表达\",\"D. 提高产量\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (233, 1, '杂交育种中，杂种优势（heterosis）是指杂交后代在生长势、产量等方面优于亲本的现象。杂种优势的遗传机制包括显性假说和超显性假说。显性假说认为杂种优势来自？', 0, '', '', 'A. 杂合位点产生的超亲效应\nB. 有利显性基因的掩盖\nC. 基因互作\nD. 染色体加倍', 0, 0, 'B', '显性假说认为亲本各自携带不利隐性基因，杂交后杂合状态掩盖了隐性不利基因，从而表现优势。', 0, '[\"A. 杂合位点产生的超亲效应\",\"B. 有利显性基因的掩盖\",\"C. 基因互作\",\"D. 染色体加倍\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (234, 1, '诱变育种中，化学诱变剂EMS（甲基磺酸乙酯）主要引起什么类型的突变？', 0, '', '', 'A. 染色体断裂\nB. 点突变（碱基替换）\nC. 基因组多倍化\nD. 转座子激活', 0, 0, 'B', 'EMS是一种烷化剂，主要引起鸟嘌呤的烷基化，导致G-C到A-T的转换突变，是点突变的主要诱导剂。', 0, '[\"A. 染色体断裂\",\"B. 点突变（碱基替换）\",\"C. 基因组多倍化\",\"D. 转座子激活\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (235, 1, '种质资源保存方式中，低温种质库（-18℃）主要适合储存传统种子。对于野生近缘种或稀有物种，还可以通过什么方式长期保存？', 0, '', '', 'A. 液氮超低温保存\nB. 常温储存\nC. 沙藏\nD. 石蜡密封', 0, 0, 'A', '液氮超低温保存（-196℃）可用于长期保存顽拗型种子、茎尖、胚等材料，保持遗传稳定。', 0, '[\"A. 液氮超低温保存\",\"B. 常温储存\",\"C. 沙藏\",\"D. 石蜡密封\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (236, 1, '种质资源在育种中利用时，常通过核心种质（core collection）的概念提高效率。核心种质是？', 0, '', '', 'A. 所有种质材料\nB. 具有代表性的遗传多样性亚集\nC. 仅地方品种\nD. 仅野生近缘种', 0, 0, 'B', '核心种质是从资源库中选出的有代表性的子集，尽可能保留最大遗传多样性，减少育种材料冗余。', 0, '[\"A. 所有种质材料\",\"B. 具有代表性的遗传多样性亚集\",\"C. 仅地方品种\",\"D. 仅野生近缘种\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (237, 1, '植物细胞中，细胞质基质内的微管和微丝等细胞骨架参与细胞形态维持和物质运输。微管的组成蛋白是？', 0, '', '', 'A. 肌动蛋白\nB. 微管蛋白\nC. 中间纤维\nD. 驱动蛋白', 0, 0, 'B', '微管由α-微管蛋白和β-微管蛋白二聚体聚合而成，参与细胞分裂、形态建成等。肌动蛋白组成微丝。', 0, '[\"A. 肌动蛋白\",\"B. 微管蛋白\",\"C. 中间纤维\",\"D. 驱动蛋白\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (238, 1, '机械组织中，纤维细胞和石细胞都属于厚壁组织，两者区别在于纤维细胞是长形、两端尖，石细胞是等径或不规则形。石细胞通常存在于哪些部位？', 0, '', '', 'A. 果皮、种皮\nB. 茎的韧皮部\nC. 根的皮层\nD. 叶片表皮', 0, 0, 'A', '石细胞广泛分布于果皮（如梨的果肉）、种皮（如核桃壳）等部位，提供硬质保护。纤维主要分布于茎木质部和韧皮部。', 0, '[\"A. 果皮、种皮\",\"B. 茎的韧皮部\",\"C. 根的皮层\",\"D. 叶片表皮\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (239, 1, '植物根的初生结构中，内皮层细胞常具有凯氏带，而禾本科植物根的初生结构内皮层细胞壁会进一步增厚，形成马蹄形或U形增厚，这属于什么类型？', 0, '', '', 'A. 凯氏带\nB. 栓质化\nC. 木质化\nD. 五面增厚', 0, 0, 'D', '禾本科植物内皮层细胞壁在凯氏带基础上进一步五面增厚（内壁、径向壁和横向壁），只留外壁薄，加强屏障功能。', 0, '[\"A. 凯氏带\",\"B. 栓质化\",\"C. 木质化\",\"D. 五面增厚\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (240, 1, '茎的次生结构中，早期形成的次生木质部（靠近形成层）颜色较浅，称为早材，晚材颜色较深。在温带地区，年轮边界通常清晰。年轮宽度受什么因素影响最大？', 0, '', '', 'A. 光照强度\nB. 降水和温度季节变化\nC. 土壤类型\nD. 二氧化碳浓度', 0, 0, 'B', '年轮宽度主要由生长季的水分和温度条件决定，降水多、温度适宜的年分年轮宽，反之窄。', 0, '[\"A. 光照强度\",\"B. 降水和温度季节变化\",\"C. 土壤类型\",\"D. 二氧化碳浓度\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (241, 1, '叶片的解剖结构中，气孔在光合作用和蒸腾作用中起关键调节作用。气孔密度在不同植物和环境中差异显著。干旱条件下，气孔密度通常会？', 0, '', '', 'A. 增大\nB. 减少\nC. 不变\nD. 先增后减', 0, 0, 'A', '干旱条件下，有些植物会增加气孔密度以增强气体交换效率，但更常见的是气孔变小或密度变化根据物种而异；也有研究表明干旱可使气孔密度增加以利于CO₂吸收。', 0, '[\"A. 增大\",\"B. 减少\",\"C. 不变\",\"D. 先增后减\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (242, 1, '花的结构中，胚珠着生在子房内，胚珠的发育过程包括珠心、珠被和胚囊的形成。大孢子母细胞经过减数分裂产生四个大孢子，通常其中三个退化，一个发育为？', 0, '', '', 'A. 胚囊\nB. 花粉囊\nC. 胚乳\nD. 珠被', 0, 0, 'A', '功能大孢子进行三次有丝分裂，形成包含8个核的胚囊（成熟胚囊），即雌配子体。', 0, '[\"A. 胚囊\",\"B. 花粉囊\",\"C. 胚乳\",\"D. 珠被\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (243, 1, '种子萌发时，胚乳或子叶中的营养物质被分解转运到胚根、胚轴和胚芽。在双子叶植物（如大豆）中，子叶在萌发过程中？', 0, '', '', 'A. 留在土中\nB. 出土变绿，进行光合作用\nC. 腐烂\nD. 转变为根系', 0, 0, 'B', '大豆等双子叶植物种子萌发时，子叶出土并变绿，能进行光合作用，为幼苗提供营养。', 0, '[\"A. 留在土中\",\"B. 出土变绿，进行光合作用\",\"C. 腐烂\",\"D. 转变为根系\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (244, 1, '植物对水分的吸收和运输中，水通道蛋白（aquaporin）在细胞膜上形成选择性通道，促进水分快速跨膜运输。水通道蛋白对水分的运输属于？', 0, '', '', 'A. 主动运输\nB. 协助扩散\nC. 自由扩散\nD. 胞吞作用', 0, 0, 'B', '水通道蛋白介导的水分跨膜运输是顺水势梯度的协助扩散，不消耗ATP，但比自由扩散效率高。', 0, '[\"A. 主动运输\",\"B. 协助扩散\",\"C. 自由扩散\",\"D. 胞吞作用\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (245, 1, '植物对矿质元素的吸收受根际pH影响。pH过低时，铝和锰的毒性可能增加；pH过高时，铁、锌等微量元素有效性降低。在石灰性土壤上（pH高），植物常出现什么缺素症？', 0, '', '', 'A. 缺氮\nB. 缺铁失绿\nC. 缺磷\nD. 缺钾', 0, 0, 'B', '石灰性土壤pH高，铁、锌、锰等微量元素溶解度降低，植物容易缺铁，表现为新叶脉间失绿。', 0, '[\"A. 缺氮\",\"B. 缺铁失绿\",\"C. 缺磷\",\"D. 缺钾\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (246, 1, 'C4植物和CAM植物的光合碳固定途径都是对高温干旱的适应，但两者在空间和时间分配上有区别。C4途径中，CO₂固定和C3循环发生在不同细胞中，而CAM途径的CO₂固定和还原发生在？', 0, '', '', 'A. 不同细胞\nB. 同一细胞，但时间上分开\nC. 不同器官\nD. 同时进行', 0, 0, 'B', 'CAM途径在时间上分开：夜间固定CO₂（形成苹果酸），白天在同一个细胞中释放并进入卡尔文循环。', 0, '[\"A. 不同细胞\",\"B. 同一细胞，但时间上分开\",\"C. 不同器官\",\"D. 同时进行\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (247, 1, '植物呼吸作用的速率受温度影响显著。在0-35℃范围内，呼吸速率随温度升高而增加，但超过一定温度后下降。这是因为高温导致？', 0, '', '', 'A. 酶变性失活\nB. 底物耗尽\nC. 氧气不足\nD. CO₂积累', 0, 0, 'A', '超过最适温度后，呼吸酶（尤其是线粒体酶）变性失活，呼吸速率迅速下降。', 0, '[\"A. 酶变性失活\",\"B. 底物耗尽\",\"C. 氧气不足\",\"D. CO₂积累\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (248, 1, '植物激素之间具有协同和拮抗作用。生长素和细胞分裂素在调控顶端优势时表现拮抗，生长素促进顶端优势，细胞分裂素促进侧芽生长。在组织培养中，调整二者比例可以决定什么？', 0, '', '', 'A. 愈伤组织形成\nB. 根或芽的分化\nC. 胚胎发生\nD. 体细胞胚成熟', 0, 0, 'B', '生长素/细胞分裂素比例高时诱导生根，比例低时促进生芽，二者平衡决定器官分化方向。', 0, '[\"A. 愈伤组织形成\",\"B. 根或芽的分化\",\"C. 胚胎发生\",\"D. 体细胞胚成熟\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (249, 1, '植物在光照下，光敏色素通过感受红光和远红光可逆转换来调节植物发育。红光（660nm）使光敏色素转变为Pfr型（活性形式），远红光（730nm）使其转变为Pr型。在黑暗中，种子萌发受什么因素限制？', 0, '', '', 'A. 缺乏水分\nB. 缺乏红光使Pfr不足\nC. 温度过高\nD. 氧气不足', 0, 0, 'B', '许多需光种子在黑暗下因为光敏色素Pfr型含量低而不能萌发，红光照射可提高Pfr水平，促进萌发。', 0, '[\"A. 缺乏水分\",\"B. 缺乏红光使Pfr不足\",\"C. 温度过高\",\"D. 氧气不足\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (250, 1, '植物在涝渍（水淹）胁迫下，根系缺氧，会诱导形成通气组织（aerenchyma），以利于氧气从地上部分向根运输。通气组织的形成通常通过细胞的什么过程？', 0, '', '', 'A. 细胞凋亡（程序性死亡）\nB. 细胞分裂\nC. 细胞扩大\nD. 胞间连丝增加', 0, 0, 'A', '通气组织是通过皮层细胞程序性死亡（PCD）形成，使细胞降解，形成气体通道。', 0, '[\"A. 细胞凋亡（程序性死亡）\",\"B. 细胞分裂\",\"C. 细胞扩大\",\"D. 胞间连丝增加\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (251, 1, '红藻门植物中，多数为海产，少数淡水。红藻的光合色素包括叶绿素a、藻红蛋白和藻蓝蛋白。红藻的细胞壁中含有什么胶质，使其有粘滑感？', 0, '', '', 'A. 琼脂和卡拉胶\nB. 果胶\nC. 木质素\nD. 纤维素', 0, 0, 'A', '红藻细胞壁含有琼脂和卡拉胶等胶质，可提取作为培养基原料和食品添加剂。', 0, '[\"A. 琼脂和卡拉胶\",\"B. 果胶\",\"C. 木质素\",\"D. 纤维素\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (252, 1, '褐藻门植物中，海带（Laminaria）是重要的经济海藻。海带的孢子体为大型带状，具有固着器、柄和叶状体。海带的生活史具有世代交替，其配子体为？', 0, '', '', 'A. 微小丝状体\nB. 大型叶状体\nC. 孢子囊\nD. 球状体', 0, 0, 'A', '海带的配子体微小，为丝状体或分枝丝状，与大型孢子体形成明显世代交替。', 0, '[\"A. 微小丝状体\",\"B. 大型叶状体\",\"C. 孢子囊\",\"D. 球状体\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (253, 1, '地钱（Marchantia）是苔纲的常见代表，配子体为叶状体，背部有气孔和气室，腹面有鳞片和假根。地钱的孢子在萌发后形成原丝体，但原丝体不发达。地钱的无性繁殖依靠？', 0, '', '', 'A. 芽胞\nB. 孢子\nC. 断裂\nD. 根茎', 0, 0, 'A', '地钱叶状体上的杯状结构（胞芽杯）产生胞芽，胞芽脱落后可发育成新的配子体，是重要的无性繁殖方式。', 0, '[\"A. 芽胞\",\"B. 孢子\",\"C. 断裂\",\"D. 根茎\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (254, 1, '松柏类是裸子植物中最大和分布最广的类群。松柏类植物多为常绿乔木，叶针形或鳞片形，适应寒冷或干旱环境。松柏类的输导组织仅具管胞，无导管，这属于？', 0, '', '', 'A. 原始特征\nB. 适应特征\nC. 进化优势\nD. 退化特征', 0, 0, 'A', '裸子植物（包括松柏类）的木质部仅具管胞，无导管，是被子植物出现之前的原始特征，管胞同时承担输导和支持功能。', 0, '[\"A. 原始特征\",\"B. 适应特征\",\"C. 进化优势\",\"D. 退化特征\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (255, 1, '银杏和松柏类不同，其木质部具有导管，但数量少。银杏的生殖结构为雌雄异株，雄球花为柔荑花序状，雌球花顶端二歧分叉。银杏的种子具肉质外种皮，成熟后呈黄色，散发特殊气味，这种气味可能有助于什么？', 0, '', '', 'A. 吸引昆虫传粉\nB. 吸引动物取食传播\nC. 驱避害虫\nD. 抵御细菌', 0, 0, 'B', '银杏种子的肉质外种皮腐烂后散发特殊气味，吸引动物取食，帮助种子散布。', 0, '[\"A. 吸引昆虫传粉\",\"B. 吸引动物取食传播\",\"C. 驱避害虫\",\"D. 抵御细菌\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (256, 1, '禾本科植物的叶具有独特的叶舌和叶耳，叶舌位于叶鞘和叶片的交界处，防止水分和病菌侵入。禾本科的叶片条形，具平行脉，叶片基部常有鞘。禾本科的花序是小穗，小穗的基部有两片颖片。颖片的本质是？', 0, '', '', 'A. 退化叶\nB. 萼片\nC. 苞片\nD. 花瓣', 0, 0, 'C', '颖片是禾本科小穗基部的苞片，不是真正的花萼或花瓣。小花由外稃和内稃包裹浆片、雄蕊和雌蕊。', 0, '[\"A. 退化叶\",\"B. 萼片\",\"C. 苞片\",\"D. 花瓣\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (257, 1, '豆科的蝶形花亚科的花冠由旗瓣、翼瓣和龙骨瓣组成，龙骨瓣包裹雄蕊和雌蕊。蝶形花的雄蕊常为二体雄蕊（9+1）或单体雄蕊。二体雄蕊的特征是？', 0, '', '', 'A. 全部雄蕊分离\nB. 9枚合生，1枚分离\nC. 全部合生成管\nD. 雄蕊数目不定', 0, 0, 'B', '二体雄蕊是蝶形花亚科常见特征，9枚雄蕊花丝合生，1枚离生。单体雄蕊（如锦葵科）全部合生。', 0, '[\"A. 全部雄蕊分离\",\"B. 9枚合生，1枚分离\",\"C. 全部合生成管\",\"D. 雄蕊数目不定\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (258, 1, '群落演替中，中期群落通常物种多样性最高，演替到后期顶级群落时，物种多样性可能略降，这是因为？', 0, '', '', 'A. 优势种竞争排除\nB. 环境压力增大\nC. 资源变少\nD. 干扰增多', 0, 0, 'A', '演替后期，优势种竞争力强，可能使一些竞争弱的物种消失，导致多样性略降，即“中等干扰假说”或“竞争排除”影响。', 0, '[\"A. 优势种竞争排除\",\"B. 环境压力增大\",\"C. 资源变少\",\"D. 干扰增多\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (259, 1, '生态系统中，食物链中的营养级通常不超过4-5级，原因是能量逐级递减。在极地或荒漠生态系统，食物链往往更短，因为？', 0, '', '', 'A. 生产力低\nB. 物种丰富\nC. 能量传递效率高\nD. 分解者少', 0, 0, 'A', '极地或荒漠初级生产力低，可支持的营养级数量有限，因此食物链短。', 0, '[\"A. 生产力低\",\"B. 物种丰富\",\"C. 能量传递效率高\",\"D. 分解者少\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (260, 1, '氮素是植物需求量最大的矿质元素之一。植物吸收的铵态氮和硝态氮在根和叶中可同化为氨基酸。铵态氮的直接同化产物是谷氨酰胺，涉及的酶是？', 0, '', '', 'A. 硝酸还原酶\nB. 谷氨酰胺合成酶\nC. 转氨酶\nD. 固氮酶', 0, 0, 'B', '铵态氮在谷氨酰胺合成酶（GS）催化下与谷氨酸反应生成谷氨酰胺，是氮同化的关键步骤。', 0, '[\"A. 硝酸还原酶\",\"B. 谷氨酰胺合成酶\",\"C. 转氨酶\",\"D. 固氮酶\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (261, 1, '植物的化感物质可影响邻近植物的生长、萌发和微生物活动。化感物质属于植物的次生代谢产物。次生代谢物在植物中的主要生态功能是？', 0, '', '', 'A. 能量储存\nB. 防御和信号传递\nC. 光合作用\nD. 细胞壁合成', 0, 0, 'B', '次生代谢物（如酚类、萜类、生物碱）多用于植物防御（抗虫、抗病）、化感和信号传导，非直接生长所需。', 0, '[\"A. 能量储存\",\"B. 防御和信号传递\",\"C. 光合作用\",\"D. 细胞壁合成\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (262, 1, '泛热带分布类型是指广泛分布于全球热带地区的类群。在中国南部，泛热带分布的科有棕榈科、天南星科等。这些科的植物在温带地区少见，原因是？', 0, '', '', 'A. 不耐低温\nB. 不耐干旱\nC. 需弱光\nD. 需酸性土壤', 0, 0, 'A', '泛热带分布类群通常喜温暖，对低温敏感，因此在温带和寒带地区自然分布受限。', 0, '[\"A. 不耐低温\",\"B. 不耐干旱\",\"C. 需弱光\",\"D. 需酸性土壤\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (263, 1, '硬叶常绿林是地中海气候区的典型植被，树种叶片革质、坚硬，叶缘常具刺。这种硬叶特征的主要适应性是？', 0, '', '', 'A. 减少水分蒸腾和防食草\nB. 增加光合面积\nC. 促进落叶\nD. 吸收更多阳光', 0, 0, 'A', '地中海气候夏季炎热干旱，硬叶革质、具刺可减少水分蒸腾，并防御草食动物啃食。', 0, '[\"A. 减少水分蒸腾和防食草\",\"B. 增加光合面积\",\"C. 促进落叶\",\"D. 吸收更多阳光\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (264, 1, '植物从水生到陆生的演化中，气孔的出现解决了气体交换和蒸腾调控的矛盾。早期陆生植物（如角苔、苔藓）已有气孔，但它们的传粉和受精仍然需要水。种子植物通过什么方式彻底摆脱了水对受精的限制？', 0, '', '', 'A. 异花传粉\nB. 花粉管将精子输送到卵细胞\nC. 借助风力\nD. 自花传粉', 0, 0, 'B', '种子植物的花粉管将精子直接输送到雌配子体，不依赖水作为媒介，这是适应陆生的重要创新。', 0, '[\"A. 异花传粉\",\"B. 花粉管将精子输送到卵细胞\",\"C. 借助风力\",\"D. 自花传粉\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (265, 1, '被子植物中，小孢子母细胞（花粉母细胞）在花药内进行减数分裂产生四分体，随后形成花粉粒。花粉粒在传粉时通常处于什么发育阶段？', 0, '', '', 'A. 单核期\nB. 二核期或三核期\nC. 精子期\nD. 四分体期', 0, 0, 'B', '大多数被子植物的花粉在散出时为二核期（一个营养核和一个生殖核）或三核期（两个精核和一个营养核）。', 0, '[\"A. 单核期\",\"B. 二核期或三核期\",\"C. 精子期\",\"D. 四分体期\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (266, 1, '植物的生长和发育受基因调控。控制花器官发育的ABCDE模型中，D类基因主要控制胚珠发育。在拟南芥中，D类基因突变会导致什么？', 0, '', '', 'A. 胚珠缺失或异常\nB. 花瓣缺失\nC. 雄蕊缺失\nD. 萼片异常', 0, 0, 'A', 'ABCDE模型中，D类基因（如STK、SHP）调控胚珠和心皮的发育，突变会导致胚珠发育异常。', 0, '[\"A. 胚珠缺失或异常\",\"B. 花瓣缺失\",\"C. 雄蕊缺失\",\"D. 萼片异常\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (267, 1, '全基因组测序技术的进步极大推动了比较基因组学和进化研究。在植物中，多倍体化事件后常常发生基因组重排和基因丢失，这个过程称为？', 0, '', '', 'A. 二倍化\nB. 多倍化\nC. 转座扩增\nD. 甲基化', 0, 0, 'A', '多倍体化后，基因组会经历二倍化过程，即基因丢失、重排和功能分化，使多倍体基因组趋向二倍体表现。', 0, '[\"A. 二倍化\",\"B. 多倍化\",\"C. 转座扩增\",\"D. 甲基化\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (268, 1, '植物表观遗传调控包括DNA甲基化、组蛋白修饰和RNA干扰等。这些修饰可影响基因表达而不改变DNA序列，并在植物对环境响应中起作用。DNA甲基化通常发生在哪种序列上？', 0, '', '', 'A. 外显子\nB. CpG岛或对称CG位点\nC. 增强子\nD. 启动子中的所有位置', 0, 0, 'B', '在植物中，DNA甲基化常发生在CG、CHG和CHH序列（H=A/T/C），其中CG甲基化最为常见，主要影响转座子和基因表达。', 0, '[\"A. 外显子\",\"B. CpG岛或对称CG位点\",\"C. 增强子\",\"D. 启动子中的所有位置\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (269, 1, '细胞质雄性不育（CMS）在杂交种子生产中具有重要应用。CMS的育性恢复通常由核基因控制，称为恢复基因（Rf）。Rf基因通过什么机制恢复育性？', 0, '', '', 'A. 敲除不育基因\nB. 编辑线粒体转录本\nC. 增加花粉数量\nD. 促进叶绿体发育', 0, 0, 'B', '恢复基因（Rf）通常编码参与线粒体RNA加工的蛋白（如PPR蛋白），能编辑或切割异常转录本，恢复线粒体功能，使花粉可育。', 0, '[\"A. 敲除不育基因\",\"B. 编辑线粒体转录本\",\"C. 增加花粉数量\",\"D. 促进叶绿体发育\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (270, 1, '数量性状的遗传分析中，遗传力（heritability）是衡量遗传因素对表型变异的贡献程度。广义遗传力包括所有遗传效应，狭义遗传力仅考虑加性遗传效应。狭义遗传力较高的性状在育种中较易选择，因为？', 0, '', '', 'A. 加性效应可稳定遗传\nB. 显性效应占主导\nC. 环境变异小\nD. 非加性效应可传递', 0, 0, 'A', '加性遗传效应在子代中可以稳定传递，狭义遗传力越高，表型选择效果越好，育种进展越快。', 0, '[\"A. 加性效应可稳定遗传\",\"B. 显性效应占主导\",\"C. 环境变异小\",\"D. 非加性效应可传递\"]', 0, 0, 1, '', 0, 2);
-INSERT INTO `x2_exam_question` VALUES (271, 1, '植物基因编辑技术可用于提高作物抗病性。例如，通过编辑感病基因（如小麦的MLO基因）获得广谱抗白粉病突变体。这种策略称为？', 0, '', '', 'A. 基因敲除\nB. 基因替换\nC. 基因增强\nD. 基因插入', 0, 0, 'A', '敲除感病基因（如MLO）使病原菌不能侵入，是基因敲除策略在抗病育种中的应用。', 0, '[\"A. 基因敲除\",\"B. 基因替换\",\"C. 基因增强\",\"D. 基因插入\"]', 0, 0, 1, '', 0, 1);
-INSERT INTO `x2_exam_question` VALUES (272, 1, '杂交育种中，对于自花授粉作物（如水稻、小麦），通常采用人工去雄和授粉的方法获得杂交种子。对于异花授粉作物（如玉米），常利用什么类型简化杂交？', 0, '', '', 'A. 自交系和雄性不育系\nB. 无融合生殖\nC. 无性繁殖\nD. 嫁接', 0, 0, 'A', '玉米等异花授粉作物利用自交系和雄性不育系生产杂交种，省去人工去雄。', 0, '[\"A. 自交系和雄性不育系\",\"B. 无融合生殖\",\"C. 无性繁殖\",\"D. 嫁接\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (448, 1, '我国境内目前已知最早的古人类之一，距今约170万年，发现于云南元谋的是（　）', 0, '', '', '元谋人\n蓝田人\n北京人\n山顶洞人', 0, 0, 'A', '元谋人距今约170万年，发现于云南元谋县，是我国境内目前已知最早的古人类之一。', 0, '[\"元谋人\",\"蓝田人\",\"北京人\",\"山顶洞人\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (449, 1, '元谋人距今约多少年（　）', 0, '', '', '170万年\n70万—20万年\n3万年\n5300年', 0, 0, 'A', '元谋人距今约170万年，是我国境内目前已知最早的古人类之一。', 0, '[\"170万年\",\"70万—20万年\",\"3万年\",\"5300年\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (450, 7, '元谋人发现于何地？在我国人类起源研究中有何地位？', 0, '', '', '', 0, 0, '发现于云南元谋县。距今约170万年，是我国境内目前已知最早的古人类之一。', '考查元谋人的发现地点与地位。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (451, 1, '亚洲北部迄今所知最古老的直立人是（　）', 0, '', '', '蓝田人\n元谋人\n北京人\n山顶洞人', 0, 0, 'A', '蓝田人是亚洲北部迄今所知最古老的直立人。', 0, '[\"蓝田人\",\"元谋人\",\"北京人\",\"山顶洞人\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (452, 1, '蓝田人在人类进化中属于（　）', 0, '', '', '直立人\n早期智人\n晚期智人\n现代人', 0, 0, 'A', '蓝田人是亚洲北部迄今所知最古老的直立人。', 0, '[\"直立人\",\"早期智人\",\"晚期智人\",\"现代人\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (453, 7, '蓝田人在人类进化史上处于什么阶段？', 0, '', '', '', 0, 0, '处于直立人阶段，是亚洲北部迄今所知最古老的直立人。', '考查蓝田人的进化阶段。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (454, 1, '北京人生活在距今约70万—20万年，其遗址位于（　）', 0, '', '', '北京周口店龙骨山\n云南元谋县\n陕西蓝田\n浙江余杭', 0, 0, 'A', '北京人生活在距今约70万—20万年，遗址在北京周口店龙骨山上。', 0, '[\"北京周口店龙骨山\",\"云南元谋县\",\"陕西蓝田\",\"浙江余杭\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (455, 1, '北京人使用的火是（　）', 0, '', '', '天然火\n人工取火\n钻木取火\n击石取火', 0, 0, 'A', '北京人会使用天然火；人工取火是山顶洞人的成就。', 0, '[\"天然火\",\"人工取火\",\"钻木取火\",\"击石取火\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (456, 7, '北京人的生活情况如何？', 0, '', '', '', 0, 0, '①采集狩猎；②过群居生活；③会使用天然火；④制作和使用工具。', '考查北京人的生活状况，按四点归纳。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (457, 1, '下列关于周口店北京人遗址地位的说法，正确的是（　）', 0, '', '', '是迄今所知世界上内涵最丰富、材料最齐全的直立人遗址之一\n是我国已发现年代最早的直立人遗址\n是世界上最早使用人工取火的遗址\n是我国第一个奴隶制王朝的都城遗址', 0, 0, 'A', '周口店北京人遗址是迄今所知世界上内涵最丰富、材料最齐全的直立人遗址之一，对研究人类起源和古人类演化具有重要意义。', 0, '[\"是迄今所知世界上内涵最丰富、材料最齐全的直立人遗址之一\",\"是我国已发现年代最早的直立人遗址\",\"是世界上最早使用人工取火的遗址\",\"是我国第一个奴隶制王朝的都城遗址\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (458, 1, '周口店北京人遗址对研究人类起源的重要意义在于（　）', 0, '', '', '是内涵最丰富、材料最齐全的直立人遗址之一\n出土了世界上最早的水稻\n发现了最早的青铜礼器\n保存了最早的宫殿建筑', 0, 0, 'A', '北京人遗址内涵丰富、材料齐全，对研究人类起源和古人类演化具有重要意义。', 0, '[\"是内涵最丰富、材料最齐全的直立人遗址之一\",\"出土了世界上最早的水稻\",\"发现了最早的青铜礼器\",\"保存了最早的宫殿建筑\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (459, 7, '为什么说周口店北京人遗址具有重要价值？', 0, '', '', '', 0, 0, '它是迄今所知世界上内涵最丰富、材料最齐全的直立人遗址之一，为研究人类的起源和古人类演化的历史提供了丰富材料，具有重要意义。', '考查北京人遗址的价值。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (460, 1, '下列属于山顶洞人生活特点的是（　）', 0, '', '', '知道人工取火，掌握磨光和钻孔技术\n只会使用天然火，不会取火\n使用磨制石器并最早种植水稻\n会制造陶器但不会缝制衣服', 0, 0, 'A', '山顶洞人距今约3万年，使用打制石器、制作骨器，掌握磨光和钻孔技术，知道人工取火，有爱美意识。', 0, '[\"知道人工取火，掌握磨光和钻孔技术\",\"只会使用天然火，不会取火\",\"使用磨制石器并最早种植水稻\",\"会制造陶器但不会缝制衣服\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (461, 1, '山顶洞人距今约（　）', 0, '', '', '3万年\n70万年\n170万年\n1万年', 0, 0, 'A', '山顶洞人距今约3万年，遗址在北京周口店龙骨山顶部洞穴。', 0, '[\"3万年\",\"70万年\",\"170万年\",\"1万年\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (462, 7, '山顶洞人在工具制作和用火方面有哪些进步？', 0, '', '', '', 0, 0, '使用打制石器，会制作骨器；掌握磨光和钻孔技术；知道人工取火。', '考查山顶洞人的技术进步。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (463, 7, '化石对研究人类历史有什么作用？', 0, '', '', '', 0, 0, '化石是研究古人类历史和古环境变迁的重要依据。通过化石可以推断古人类的体质特征、生活年代和生存环境，从而了解人类的起源和演化过程。', '本题考查化石的研究价值，属教材基础结论。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (464, 1, '研究古人类历史和古环境变迁的重要依据是（　）', 0, '', '', '化石\n神话传说\n甲骨卜辞\n青铜铭文', 0, 0, 'A', '化石是研究古人类历史和古环境变迁的重要依据。', 0, '[\"化石\",\"神话传说\",\"甲骨卜辞\",\"青铜铭文\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (465, 7, '为什么说化石是研究古人类历史的重要依据？', 0, '', '', '', 0, 0, '化石保存了古人类的遗骸和活动遗迹，据此可以推断古人类的体质特征、生活年代和生存环境，从而认识人类的起源与演化。', '考查化石的研究价值。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (466, 7, '人与动物最根本的区别有哪些？', 0, '', '', '', 0, 0, '主要有：能否制作和使用工具、能否直立行走、脑容量的多少等。其中能否制作和使用工具是人与动物最根本的区别。人类是由古猿演化而来的。', '本题考查人与动物的根本区别，注意区分“使用工具”与“制作工具”的层次。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (467, 1, '人与动物最根本的区别是（　）', 0, '', '', '能否制作和使用工具\n能否奔跑\n能否群居生活\n能否发出声音', 0, 0, 'A', '人与动物的区别有能否制作和使用工具、能否直立行走、脑容量多少等，其中制作和使用工具最根本。', 0, '[\"能否制作和使用工具\",\"能否奔跑\",\"能否群居生活\",\"能否发出声音\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (468, 7, '人类是由什么演化而来的？人与动物有哪些区别？', 0, '', '', '', 0, 0, '人类是由古猿演化而来的。区别主要有：能否制作和使用工具、能否直立行走、脑容量的多少，其中能否制作和使用工具是最根本的区别。', '考查人类起源与人与动物的区别。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (469, 1, '原始农业的起源与人类生活方式的哪一变化直接相关（　）', 0, '', '', '由迁徙走向定居\n由定居走向游牧\n由采集走向狩猎\n由群居走向独居', 0, 0, 'A', '农业的起源和发展促进了人类的定居生活，人类由迁徙走向定居。', 0, '[\"由迁徙走向定居\",\"由定居走向游牧\",\"由采集走向狩猎\",\"由群居走向独居\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (470, 1, '原始农业产生后，人类生活方式发生的变化是（　）', 0, '', '', '由迁徙走向定居\n由定居走向迁徙\n由农耕走向游牧\n由定居走向城市化', 0, 0, 'A', '农业的起源和发展促进人类由迁徙走向定居。', 0, '[\"由迁徙走向定居\",\"由定居走向迁徙\",\"由农耕走向游牧\",\"由定居走向城市化\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (471, 7, '原始农业的起源与人类定居生活有什么关系？', 0, '', '', '', 0, 0, '原始农业的起源和发展促使人们定居下来以便照料农作物、饲养家畜，定居生活又反过来推动农业的发展，二者相互促进。', '考查农业与定居的相互关系。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (472, 1, '下列不属于原始社会生产力发展标志的是（　）', 0, '', '', '铁制农具的使用\n定居生活\n磨制石器\n制作陶器', 0, 0, 'A', '原始社会生产力发展的标志是定居生活、磨制石器、制作陶器、饲养家畜和农作物的出现；铁制农具出现于春秋时期。', 0, '[\"铁制农具的使用\",\"定居生活\",\"磨制石器\",\"制作陶器\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (473, 1, '下列属于原始社会生产力发展标志的是（　）', 0, '', '', '磨制石器和制作陶器\n铁犁牛耕\n青铜铸造\n曲辕犁和筒车', 0, 0, 'A', '原始社会生产力发展的标志包括定居生活、磨制石器、制作陶器、饲养家畜和农作物的出现。', 0, '[\"磨制石器和制作陶器\",\"铁犁牛耕\",\"青铜铸造\",\"曲辕犁和筒车\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (474, 7, '原始社会生产力发展有哪些标志？', 0, '', '', '', 0, 0, '①定居生活；②磨制石器；③制作陶器；④饲养家畜；⑤农作物的出现。', '考查原始社会生产力发展标志。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (475, 1, '原始农业的发展对中华文明的意义是（　）', 0, '', '', '为古代文明社会的形成奠定了重要基础\n标志着国家的产生\n使中国进入封建社会\n直接导致私有制消亡', 0, 0, 'A', '原始农业为古代文明社会的形成奠定了重要基础。', 0, '[\"为古代文明社会的形成奠定了重要基础\",\"标志着国家的产生\",\"使中国进入封建社会\",\"直接导致私有制消亡\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (476, 1, '原始农业为哪一社会阶段的形成奠定了重要基础（　）', 0, '', '', '古代文明社会\n封建社会\n资本主义社会\n工业社会', 0, 0, 'A', '原始农业为古代文明社会的形成奠定了重要基础。', 0, '[\"古代文明社会\",\"封建社会\",\"资本主义社会\",\"工业社会\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (477, 7, '原始农业的发展有什么历史意义？', 0, '', '', '', 0, 0, '原始农业为古代文明社会的形成奠定了重要基础，同时促进了人类的定居生活和社会组织的发展。', '考查原始农业的意义。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (478, 1, '世界上最早的栽培水稻、粟、黍均发现于（　）', 0, '', '', '中国\n印度\n埃及\n两河流域', 0, 0, 'A', '世界上最早的栽培水稻、粟、黍均发现于我国，是我国祖先为人类文明作出的重要贡献。', 0, '[\"中国\",\"印度\",\"埃及\",\"两河流域\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (479, 1, '下列不属于我国最早栽培的农作物是（　）', 0, '', '', '玉米\n水稻\n粟\n黍', 0, 0, 'A', '世界上最早的栽培水稻、粟、黍均发现于我国；玉米原产美洲，明代传入。', 0, '[\"玉米\",\"水稻\",\"粟\",\"黍\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (480, 7, '我国祖先在农作物栽培方面为人类文明作出了什么贡献？', 0, '', '', '', 0, 0, '世界上最早的栽培水稻、粟、黍均发现于我国，这是我国祖先为人类文明作出的重要贡献。', '考查我国农作物栽培的贡献。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (481, 1, '河姆渡人居住的房屋样式是（　）', 0, '', '', '干栏式房屋\n半地穴式房屋\n窑洞\n四合院', 0, 0, 'A', '河姆渡人生活在长江流域，居住干栏式房屋，可以防潮并防蛇虫猛兽之害。', 0, '[\"干栏式房屋\",\"半地穴式房屋\",\"窑洞\",\"四合院\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (482, 1, '河姆渡人主要生活的流域是（　）', 0, '', '', '长江流域\n黄河流域\n辽河流域\n珠江流域', 0, 0, 'A', '河姆渡人生活在长江流域，气候湿热，居住干栏式房屋。', 0, '[\"长江流域\",\"黄河流域\",\"辽河流域\",\"珠江流域\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (483, 7, '河姆渡人的房屋样式是什么？为什么这样建造？', 0, '', '', '', 0, 0, '干栏式房屋。河姆渡人生活在长江流域，气候湿热，干栏式房屋可以防潮，还可以防蛇虫猛兽之害。', '考查河姆渡人的房屋及原因。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (484, 1, '半坡人居住的房屋样式是（　）', 0, '', '', '半地穴式房屋\n干栏式房屋\n吊脚楼\n木结构水井房', 0, 0, 'A', '半坡人生活在黄河流域，居住半地穴式房屋，可以御寒保暖。', 0, '[\"半地穴式房屋\",\"干栏式房屋\",\"吊脚楼\",\"木结构水井房\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (485, 1, '半坡人主要生活的流域是（　）', 0, '', '', '黄河流域\n长江流域\n淮河流域\n辽河流域', 0, 0, 'A', '半坡人生活在黄河流域，风大、干旱寒冷，居住半地穴式房屋。', 0, '[\"黄河流域\",\"长江流域\",\"淮河流域\",\"辽河流域\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (486, 7, '半坡人的房屋样式是什么？为什么这样建造？', 0, '', '', '', 0, 0, '半地穴式房屋。半坡人生活在黄河流域，风大、干旱寒冷，半地穴式房屋可以御寒保暖。', '考查半坡人的房屋及原因。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (487, 7, '河姆渡人和半坡人的房屋样式为什么不同？', 0, '', '', '', 0, 0, '河姆渡人居住在长江流域，气候湿热，干栏式房屋可以防潮，还可以防蛇虫猛兽之害；半坡人居住在黄河流域，风大、干旱寒冷，半地穴式房屋可以御寒保暖。根本原因是两地自然环境不同。', '本题考查房屋样式差异的原因，答题要落到“自然环境不同”上。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (488, 1, '河姆渡人与半坡人房屋样式不同的根本原因是（　）', 0, '', '', '自然环境不同\n生产力水平不同\n宗教信仰不同\n人口数量不同', 0, 0, 'A', '两地气候、地理条件不同，决定了房屋样式的差异。', 0, '[\"自然环境不同\",\"生产力水平不同\",\"宗教信仰不同\",\"人口数量不同\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (489, 7, '河姆渡人与半坡人的房屋样式差异说明了什么？', 0, '', '', '', 0, 0, '说明房屋建筑形式受当地自然环境的制约，人们根据气候、地理条件选择合适的生活方式，体现了因地制宜的智慧。', '考查房屋差异反映的规律。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (490, 7, '河姆渡人与半坡人房屋样式的差异给我们什么启示？', 0, '', '', '', 0, 0, '人类在利用自然时要因地制宜，根据当地的自然环境特点安排生产和生活。', '本题考查因地制宜的启示，属于情感态度价值观类设问。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (491, 1, '河姆渡人和半坡人不同的房屋样式反映出中华先民（　）', 0, '', '', '因地制宜的智慧\n统一规划的布局\n等级森严的制度\n重视商业的传统', 0, 0, 'A', '不同房屋样式是因地制宜利用自然的结果。', 0, '[\"因地制宜的智慧\",\"统一规划的布局\",\"等级森严的制度\",\"重视商业的传统\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (492, 7, '先民因地制宜建造房屋给我们今天的建设什么启示？', 0, '', '', '', 0, 0, '进行生产和建设要尊重自然规律、因地制宜，合理利用自然资源，实现人与自然和谐相处。', '考查因地制宜的现实启示。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (493, 1, '我国新石器时代文化遗存的分布特点是（　）', 0, '', '', '数量多，分布广泛，多元一体，以中原为核心\n集中在长江流域，单一发展\n只分布于北方草原地区\n零星分布，彼此孤立', 0, 0, 'A', '新石器文化遗存分布的特点是数量多、分布广泛、多元一体，以中原为核心。', 0, '[\"数量多，分布广泛，多元一体，以中原为核心\",\"集中在长江流域，单一发展\",\"只分布于北方草原地区\",\"零星分布，彼此孤立\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (494, 1, '新石器文化遗存“以中原为核心”说明（　）', 0, '', '', '中原地区在中华文明起源中居于核心地位\n中原文化单一无变化\n其他地区没有文化遗存\n中华文明起源于西方', 0, 0, 'A', '我国新石器文化遗存数量多、分布广泛、多元一体，以中原为核心。', 0, '[\"中原地区在中华文明起源中居于核心地位\",\"中原文化单一无变化\",\"其他地区没有文化遗存\",\"中华文明起源于西方\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (495, 7, '我国新石器文化遗存的分布有什么特点？', 0, '', '', '', 0, 0, '数量多，分布广泛，多元一体，以中原为核心。', '考查新石器文化遗存分布特点。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (496, 1, '人类进入文明社会的重要标志是（　）', 0, '', '', '私有制、阶级和国家的产生\n磨制石器的使用\n农业和畜牧业的出现\n文字的发明', 0, 0, 'A', '私有制、阶级和国家的产生是人类进入文明社会的重要标志。', 0, '[\"私有制、阶级和国家的产生\",\"磨制石器的使用\",\"农业和畜牧业的出现\",\"文字的发明\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (497, 1, '下列属于人类进入文明社会重要标志的是（　）', 0, '', '', '阶级和国家的产生\n使用打制石器\n学会使用天然火\n开始种植水稻', 0, 0, 'A', '私有制、阶级和国家的产生是人类进入文明社会的重要标志。', 0, '[\"阶级和国家的产生\",\"使用打制石器\",\"学会使用天然火\",\"开始种植水稻\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (498, 7, '为什么说私有制、阶级和国家的产生是进入文明社会的重要标志？', 0, '', '', '', 0, 0, '私有制出现后社会分化为不同阶级，阶级对立推动了国家的产生；国家是阶级统治的工具，它的出现标志着原始社会解体、文明社会开始。', '考查文明社会标志的理解。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (499, 1, '位于浙江余杭、距今约5300—4300年的良渚古城，其规模在当时世界上（　）', 0, '', '', '首屈一指\n位居第二\n规模很小\n无从比较', 0, 0, 'A', '良渚古城规模在当时世界上首屈一指，其水利系统是同期世界上规模最大的水利工程。', 0, '[\"首屈一指\",\"位居第二\",\"规模很小\",\"无从比较\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (500, 1, '良渚古城距今约（　）', 0, '', '', '5300—4300年\n4300—4000年\n7000年\n3000年', 0, 0, 'A', '良渚古城位于浙江余杭，距今约5300—4300年。', 0, '[\"5300—4300年\",\"4300—4000年\",\"7000年\",\"3000年\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (501, 7, '良渚古城的规模和水利系统各有什么特点？', 0, '', '', '', 0, 0, '古城规模在当时世界上首屈一指；其水利系统是同期世界上规模最大的水利工程。', '考查良渚古城的规模与水利成就。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (502, 1, '良渚古城的考古发现证实，距今约5000年哪一地区已经出现早期国家（　）', 0, '', '', '长江下游地区\n黄河中游地区\n辽河流域\n珠江三角洲', 0, 0, 'A', '良渚古城的考古发现证实距今约5000年，长江下游地区已经出现早期国家。', 0, '[\"长江下游地区\",\"黄河中游地区\",\"辽河流域\",\"珠江三角洲\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (503, 1, '良渚古城的发现证明长江下游地区出现早期国家的时间是（　）', 0, '', '', '距今约5000年\n距今约4000年\n距今约3000年\n距今约7000年', 0, 0, 'A', '良渚古城的考古发现证实距今约5000年长江下游地区已经出现早期国家。', 0, '[\"距今约5000年\",\"距今约4000年\",\"距今约3000年\",\"距今约7000年\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (504, 7, '良渚古城的考古发现有什么意义？', 0, '', '', '', 0, 0, '证实距今约5000年长江下游地区已经出现早期国家，为研究中华文明的起源和形成提供了重要证据。', '考查良渚古城发现的意义。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (505, 1, '陶寺都城遗址的发现表明，距今约4300—4000年哪一地区已经出现早期国家（　）', 0, '', '', '黄河中游地区\n长江下游地区\n长江上游地区\n淮河流域', 0, 0, 'A', '陶寺都城位于山西襄汾，其发现表明当时黄河中游地区已经出现早期国家。', 0, '[\"黄河中游地区\",\"长江下游地区\",\"长江上游地区\",\"淮河流域\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (506, 1, '陶寺都城位于（　）', 0, '', '', '山西襄汾\n浙江余杭\n四川广汉\n河南安阳', 0, 0, 'A', '陶寺都城位于山西襄汾，距今约4300—4000年。', 0, '[\"山西襄汾\",\"浙江余杭\",\"四川广汉\",\"河南安阳\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (507, 7, '陶寺都城遗址的发现说明了什么？', 0, '', '', '', 0, 0, '表明距今约4300—4000年，黄河中游地区已经出现了早期国家。', '考查陶寺都城的历史意义。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (508, 7, '如何理解中华文明起源的“多元一体”特征？', 0, '', '', '', 0, 0, '多元指文明起源分布广泛、各具特色；一体指各地区文明相互融合、相互影响。距今5000年左右，黄河、长江、西辽河流域都发展出了各具特色的史前文明，它们彼此之间不断交流和融合，共同构成了早期中华文明的主体。良渚古城、陶寺都城等考古发现表明中华文明的起源、形成和发展具有“多元一体”的特征。', '本题考查中华文明起源特征，需分别解释“多元”与“一体”。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (509, 1, '中华文明起源中“一体”指的是（　）', 0, '', '', '各地区文明相互融合、相互影响\n各地区文化完全相同\n只有一个文明起源地\n各地区彼此孤立发展', 0, 0, 'A', '多元指分布广泛、各具特色，一体指相互融合、相互影响。', 0, '[\"各地区文明相互融合、相互影响\",\"各地区文化完全相同\",\"只有一个文明起源地\",\"各地区彼此孤立发展\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (510, 7, '距今5000年左右，哪几个流域发展出了各具特色的史前文明？', 0, '', '', '', 0, 0, '黄河、长江、西辽河流域都发展出了各具特色的史前文明，它们彼此不断交流和融合，共同构成早期中华文明的主体。', '考查中华文明起源的地域范围。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (511, 1, '炎黄部落联盟最终战胜蚩尤部落的战役是（　）', 0, '', '', '涿鹿之战\n阪泉之战\n牧野之战\n巨鹿之战', 0, 0, 'A', '涿鹿之战中炎黄部落联盟战胜蚩尤部落，蚩尤战败归附；阪泉之战是炎帝与黄帝之战。', 0, '[\"涿鹿之战\",\"阪泉之战\",\"牧野之战\",\"巨鹿之战\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (512, 1, '阪泉之战的交战双方是（　）', 0, '', '', '炎帝与黄帝\n炎黄部落与蚩尤\n商与周\n秦与赵', 0, 0, 'A', '阪泉之战炎帝失败归顺黄帝，两大部落结成联盟。', 0, '[\"炎帝与黄帝\",\"炎黄部落与蚩尤\",\"商与周\",\"秦与赵\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (513, 7, '炎黄部落联盟是怎样形成并壮大的？', 0, '', '', '', 0, 0, '阪泉之战中炎帝失败归顺黄帝，两大部落结成联盟；涿鹿之战中炎黄部落联盟打败蚩尤，蚩尤归附，联盟进一步壮大。', '考查炎黄联盟的形成过程。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (514, 1, '被后人尊崇为中华民族人文初祖的是（　）', 0, '', '', '炎帝和黄帝\n尧和舜\n大禹和启\n蚩尤和黄帝', 0, 0, 'A', '炎黄部落联盟逐渐演化为华夏族，后人尊崇炎帝和黄帝为中华民族的人文初祖，海内外华人以“炎黄子孙”自称。', 0, '[\"炎帝和黄帝\",\"尧和舜\",\"大禹和启\",\"蚩尤和黄帝\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (515, 1, '“炎黄子孙”这一称呼的由来是（　）', 0, '', '', '炎黄部落联盟逐渐演化为华夏族\n夏朝的建立\n商朝甲骨文的出现\n西周实行分封制', 0, 0, 'A', '炎黄部落联盟逐渐演化为华夏族，后人尊崇炎帝、黄帝为人文初祖，海内外华人自称“炎黄子孙”。', 0, '[\"炎黄部落联盟逐渐演化为华夏族\",\"夏朝的建立\",\"商朝甲骨文的出现\",\"西周实行分封制\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (516, 7, '华夏族是怎样形成的？有什么特点？', 0, '', '', '', 0, 0, '华夏族是由错居杂处的众多民族在不断交流、交往的过程中逐渐融合而成的，具有多元一体的特点。', '考查华夏族的形成与特点。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (517, 1, '尧、舜、禹时期部落联盟首领传位给贤德之人的制度是（　）', 0, '', '', '禅让制\n世袭制\n分封制\n郡县制', 0, 0, 'A', '禅让制是部落联盟首领传位给贤德之人的制度，原则是贤德，特点是天下为公、选贤举能。', 0, '[\"禅让制\",\"世袭制\",\"分封制\",\"郡县制\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (518, 1, '禅让制下首领传位的原则是（　）', 0, '', '', '贤德\n血缘\n军功\n财富', 0, 0, 'A', '禅让制按贤德传位，特点是天下为公、选贤举能。', 0, '[\"贤德\",\"血缘\",\"军功\",\"财富\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (519, 7, '禅让制的原则和特点是什么？', 0, '', '', '', 0, 0, '原则是贤德；特点是天下为公、选贤举能，部落联盟首领传位给贤德之人。', '考查禅让制。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (520, 7, '大禹治水体现了怎样的精神品质？', 0, '', '', '', 0, 0, '体现了勇于创新、不屈不挠、坚持不懈的斗争精神，无私奉献、刻苦耐劳的敬业精神以及高度的社会责任感。“三过家门而不入”正是这种舍小家为大家精神的体现。', '本题考查大禹精神品质，可结合“三过家门而不入”作答。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (521, 1, '“三过家门而不入”说的是（　）', 0, '', '', '大禹\n尧\n舜\n启', 0, 0, 'A', '大禹治水三过家门而不入，后人以此形容舍小家为大家的奉献精神。', 0, '[\"大禹\",\"尧\",\"舜\",\"启\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (522, 7, '大禹为什么被民众尊称为“大禹”？', 0, '', '', '', 0, 0, '因为大禹治水有功，解除了水患，受到民众的拥戴，被尊称为“大禹”。', '考查大禹治水。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (523, 1, '我国历史上第一个奴隶制王朝是（　）', 0, '', '', '夏朝\n商朝\n西周\n秦朝', 0, 0, 'A', '夏朝是我国历史上第一个奴隶制王朝，标志着中国早期国家的产生。', 0, '[\"夏朝\",\"商朝\",\"西周\",\"秦朝\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (524, 1, '夏朝的建立者和历史地位分别是（　）', 0, '', '', '禹；我国历史上第一个奴隶制王朝\n启；我国历史上第二个奴隶制王朝\n汤；我国历史上第一个奴隶制王朝\n周武王；我国历史上第一个统一王朝', 0, 0, 'A', '禹建立夏朝，夏朝是我国历史上第一个奴隶制王朝。', 0, '[\"禹；我国历史上第一个奴隶制王朝\",\"启；我国历史上第二个奴隶制王朝\",\"汤；我国历史上第一个奴隶制王朝\",\"周武王；我国历史上第一个统一王朝\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (525, 7, '夏朝的建立标志着什么？', 0, '', '', '', 0, 0, '标志着中国早期国家的产生。夏朝是我国历史上第一个奴隶制王朝。', '考查夏朝建立的意义。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (526, 1, '世袭制取代禅让制、“公天下”变为“家天下”开始于（　）', 0, '', '', '启继承禹的王位\n禹建立夏朝\n汤建立商朝\n武王建立西周', 0, 0, 'A', '启直接继承了禹的王位，从此世袭制取代禅让制，“公天下”变为“家天下”。', 0, '[\"启继承禹的王位\",\"禹建立夏朝\",\"汤建立商朝\",\"武王建立西周\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (527, 1, '“家天下”的局面从谁开始（　）', 0, '', '', '启\n禹\n汤\n周武王', 0, 0, 'A', '启直接继承禹的王位，“公天下”变为“家天下”。', 0, '[\"启\",\"禹\",\"汤\",\"周武王\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (528, 7, '世袭制是怎样取代禅让制的？带来什么变化？', 0, '', '', '', 0, 0, '禹死后，启直接继承了禹的王位，从此世袭制取代了禅让制，“公天下”变为“家天下”，王位在一家一姓中传承。', '考查世袭制取代禅让制的过程。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (529, 1, '约公元前1600年建立商朝、定都亳的是（　）', 0, '', '', '汤\n盘庚\n纣王\n周武王', 0, 0, 'A', '约公元前1600年，商汤建立商朝，定都亳。商朝是我国历史上第二个奴隶制王朝，也是我国历史上第一个有出土文字证实的王朝。', 0, '[\"汤\",\"盘庚\",\"纣王\",\"周武王\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (530, 1, '商朝建立的时间是（　）', 0, '', '', '约公元前1600年\n公元前1046年\n约公元前2070年\n公元前221年', 0, 0, 'A', '约公元前1600年商汤灭夏建立商朝，定都亳。', 0, '[\"约公元前1600年\",\"公元前1046年\",\"约公元前2070年\",\"公元前221年\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (531, 7, '商朝建立的基本情况如何？', 0, '', '', '', 0, 0, '约公元前1600年商汤建立商朝，定都亳。商朝是中国历史上第二个奴隶制王朝，也是我国历史上第一个有出土文字证实的王朝。', '考查商朝建立。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (532, 7, '商朝盘庚迁殷的原因和结果是什么？', 0, '', '', '', 0, 0, '原因：受战乱、环境变化等因素影响，如自然灾害严重、王室争夺权力。结果：盘庚迁到殷后，统治保持相对稳定，控制范围拓展。', '本题考查盘庚迁殷，注意区分原因与结果。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (533, 1, '商朝把都城迁到殷的国王是（　）', 0, '', '', '盘庚\n汤\n纣王\n武丁', 0, 0, 'A', '盘庚把都城迁到殷，此后商朝统治相对稳定。', 0, '[\"盘庚\",\"汤\",\"纣王\",\"武丁\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (534, 7, '盘庚迁殷后商朝的统治状况如何？', 0, '', '', '', 0, 0, '迁到殷后，商朝的统治保持相对稳定，控制范围不断拓展。', '考查盘庚迁殷的结果。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (535, 1, '公元前1046年，周武王在牧野之战中大败商军，这一事件标志着（　）', 0, '', '', '商朝灭亡、西周建立\n商朝建立\n夏朝灭亡\n西周灭亡', 0, 0, 'A', '公元前1046年牧野之战，商朝灭亡，西周建立。', 0, '[\"商朝灭亡、西周建立\",\"商朝建立\",\"夏朝灭亡\",\"西周灭亡\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (536, 1, '牧野之战发生的时间是（　）', 0, '', '', '公元前1046年\n公元前1600年\n公元前771年\n公元前841年', 0, 0, 'A', '公元前1046年，周武王在牧野之战中大败商军。', 0, '[\"公元前1046年\",\"公元前1600年\",\"公元前771年\",\"公元前841年\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (537, 7, '简述武王伐纣的过程和结果。', 0, '', '', '', 0, 0, '公元前1046年，周武王联合各部在牧野之战中大败商军，商朝灭亡，西周建立。', '考查武王伐纣。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (538, 1, '西周建立的时间、建立者和都城分别是（　）', 0, '', '', '公元前1046年、周武王、镐京\n公元前1600年、商汤、亳\n公元前202年、刘邦、长安\n公元前221年、嬴政、咸阳', 0, 0, 'A', '前1046年，周武王建立周朝，定都镐京，史称西周。', 0, '[\"公元前1046年、周武王、镐京\",\"公元前1600年、商汤、亳\",\"公元前202年、刘邦、长安\",\"公元前221年、嬴政、咸阳\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (539, 1, '西周的都城是（　）', 0, '', '', '镐京\n洛邑\n咸阳\n殷', 0, 0, 'A', '公元前1046年周武王建立周朝，定都镐京，史称西周。', 0, '[\"镐京\",\"洛邑\",\"咸阳\",\"殷\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (540, 7, '西周建立后为什么要实行分封制？', 0, '', '', '', 0, 0, '为了稳定周初的政治形势，巩固疆土（巩固统治）。', '考查西周实行分封制的目的。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (541, 1, '西周实行分封制的目的和分封对象分别是（　）', 0, '', '', '稳定周初的政治形势、巩固疆土；宗亲和功臣\n增加财政收入；商人和手工业者\n发展农业生产；平民和奴隶\n加强思想控制；士人和平民', 0, 0, 'A', '分封制的目的是稳定周初政治形势、巩固疆土；依据是血缘关系远近和功劳大小；对象是宗亲和功臣。', 0, '[\"稳定周初的政治形势、巩固疆土；宗亲和功臣\",\"增加财政收入；商人和手工业者\",\"发展农业生产；平民和奴隶\",\"加强思想控制；士人和平民\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (542, 1, '西周分封制的依据是（　）', 0, '', '', '血缘关系远近和功劳大小\n土地和人口的多少\n诸侯国兵力强弱\n考试成绩', 0, 0, 'A', '分封依据是血缘关系远近和功劳大小，对象是宗亲和功臣。', 0, '[\"血缘关系远近和功劳大小\",\"土地和人口的多少\",\"诸侯国兵力强弱\",\"考试成绩\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (543, 7, '西周分封制的对象和依据是什么？', 0, '', '', '', 0, 0, '对象是宗亲和功臣；依据是血缘关系远近和功劳大小。', '考查分封的对象与依据。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (544, 7, '西周分封制下，周王授予诸侯哪些权力？诸侯对周王承担哪些义务？', 0, '', '', '', 0, 0, '周王授予诸侯的权力：建立诸侯国；管理土地和人民的权力；可以在自己的封地内再分封。诸侯对周王的义务：向周王进献贡物，服从周王调兵。', '本题考查分封制的内容，权力与义务要分开答。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (545, 1, '西周分封制下诸侯对周王承担的义务是（　）', 0, '', '', '进献贡物，服从周王调兵\n自行任命官吏\n自定历法\n自行铸造货币', 0, 0, 'A', '诸侯要向周王进献贡物、服从周王调兵；同时拥有建立诸侯国、管理土地和人民、再分封的权力。', 0, '[\"进献贡物，服从周王调兵\",\"自行任命官吏\",\"自定历法\",\"自行铸造货币\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (546, 7, '西周分封制下周王与诸侯的关系是怎样体现的？', 0, '', '', '', 0, 0, '周王授予诸侯建立诸侯国、管理土地和人民、在封地内再分封的权力；诸侯须向周王进献贡物、服从周王调兵，由此形成层层分封、上下相维的等级关系。', '考查分封制下的权力与义务关系。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (547, 7, '西周分封制有什么特点和影响？', 0, '', '', '', 0, 0, '特点：层层分封，等级森严，实质是确立了周王朝的社会等级制度。积极影响：确立了周朝内部严格的等级结构和统治秩序，加强了对地方的控制，稳定了局势，扩大了统治范围。消极影响：诸侯势力强大，拥兵自重，威胁周王室，导致周王室衰微，出现春秋战国的诸侯割据局面。', '本题考查分封制的评价，须从积极和消极两面作答。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (548, 1, '西周分封制的实质是（　）', 0, '', '', '确立了周王朝的社会等级制度\n建立了中央集权制度\n废除了贵族特权\n确立了土地私有制', 0, 0, 'A', '分封制实质是确立周王朝的社会等级制度（周天子—诸侯—卿大夫—士）。', 0, '[\"确立了周王朝的社会等级制度\",\"建立了中央集权制度\",\"废除了贵族特权\",\"确立了土地私有制\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (549, 7, '西周分封制的消极影响是什么？', 0, '', '', '', 0, 0, '诸侯势力强大，拥兵自重，威胁周王室，导致周王室衰微，出现春秋战国的诸侯割据局面。', '考查分封制的消极影响。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (550, 1, '西周礼乐制的制定者是（　）', 0, '', '', '周公旦\n周武王\n姜尚\n周厉王', 0, 0, 'A', '周公旦制定礼乐制，目的是巩固统治，周礼成为维护等级制度和分封制的工具。', 0, '[\"周公旦\",\"周武王\",\"姜尚\",\"周厉王\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (551, 1, '西周礼乐制的作用是（　）', 0, '', '', '维护等级制度和分封制\n发展农业生产\n加强军事力量\n促进商业繁荣', 0, 0, 'A', '周礼成为维护等级制度与分封制的工具，有利于统治秩序的稳定。', 0, '[\"维护等级制度和分封制\",\"发展农业生产\",\"加强军事力量\",\"促进商业繁荣\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (552, 7, '西周礼乐制是谁制定的？有什么作用？', 0, '', '', '', 0, 0, '由周公旦制定，目的是巩固统治。周礼成为维护等级制度与分封制的工具，有利于统治秩序的稳定。', '考查礼乐制。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (553, 1, '西周由盛转衰的标志性事件是（　）', 0, '', '', '公元前841年国人暴动\n公元前771年犬戎攻陷镐京\n周平王东迁洛邑\n牧野之战', 0, 0, 'A', '公元前841年周厉王与民争利引发国人暴动，是西周由盛转衰的标志；公元前771年犬戎攻陷镐京，西周灭亡。', 0, '[\"公元前841年国人暴动\",\"公元前771年犬戎攻陷镐京\",\"周平王东迁洛邑\",\"牧野之战\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (554, 1, '西周灭亡的时间和直接原因是（　）', 0, '', '', '前771年犬戎攻陷镐京\n前841年国人暴动\n前770年平王东迁\n前1046年牧野之战', 0, 0, 'A', '公元前771年犬戎攻陷镐京，西周灭亡。', 0, '[\"前771年犬戎攻陷镐京\",\"前841年国人暴动\",\"前770年平王东迁\",\"前1046年牧野之战\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (555, 7, '西周是怎样走向衰亡的？', 0, '', '', '', 0, 0, '公元前841年周厉王与民争利引发国人暴动，厉王逃亡，这是西周由盛转衰的标志；公元前771年周幽王时朝政腐败、内外矛盾激化，犬戎攻陷镐京，西周灭亡。', '考查西周衰亡过程。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (556, 7, '夏、商、西周灭亡的共同原因是什么？给我们什么启示？', 0, '', '', '', 0, 0, '共同原因：都是由于统治者的残暴统治，失去民心。启示：得民心者得天下，失民心者失天下；统治者要勤政爱民；得道者多助，失道者寡助。', '本题考查三个王朝灭亡的共同原因，落脚点是民心向背。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (557, 1, '夏、商、西周灭亡的共同原因是（　）', 0, '', '', '统治者的残暴统治，失去民心\n外族入侵\n严重自然灾害\n分封制崩溃', 0, 0, 'A', '三个王朝都因统治者残暴统治、失去民心而灭亡。', 0, '[\"统治者的残暴统治，失去民心\",\"外族入侵\",\"严重自然灾害\",\"分封制崩溃\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (558, 7, '从夏、商、西周的更替中我们能得到什么认识？', 0, '', '', '', 0, 0, '王朝兴衰取决于民心向背，得民心者得天下，失民心者失天下；统治者要勤政爱民，施行仁政，否则将被人民推翻。', '考查王朝更替的认识。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (559, 1, '春秋时期（前770年—前476年）得名于（　）', 0, '', '', '孔子编订的编年体史书《春秋》\n刘向编订的国别体史书《战国策》\n鲁国的国号\n周王室的年号', 0, 0, 'A', '春秋时期因与孔子编订的编年体史书《春秋》年代相当而得名；战国时期因刘向编订的《战国策》而得名。', 0, '[\"孔子编订的编年体史书《春秋》\",\"刘向编订的国别体史书《战国策》\",\"鲁国的国号\",\"周王室的年号\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (560, 1, '战国时期得名于（　）', 0, '', '', '刘向编订的国别体史书《战国策》\n孔子编订的《春秋》\n《左传》\n《国语》', 0, 0, 'A', '战国时期因西汉刘向编订的国别体史书《战国策》而得名。', 0, '[\"刘向编订的国别体史书《战国策》\",\"孔子编订的《春秋》\",\"《左传》\",\"《国语》\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (561, 7, '春秋和战国分别处于什么社会阶段？', 0, '', '', '', 0, 0, '春秋时期（前770—前476年）是奴隶社会瓦解时期；战国时期（前475—前221年）是封建社会形成时期。', '考查春秋战国的社会性质。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (562, 7, '春秋时期王室衰微的原因和表现是什么？', 0, '', '', '', 0, 0, '原因：周王室缺乏经济、军事实力，权威削弱，失去对诸侯的控制。表现：“礼崩乐坏”，分封制逐步被瓦解；诸侯不再分封，而是设置县郡、委派官员管理；周王室仅管辖洛邑一带；诸侯不听从周王命令，各自为政；诸侯不再定期向天子纳贡。', '本题考查王室衰微，原因与表现分开作答。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (563, 1, '春秋时期王室衰微的直接影响是（　）', 0, '', '', '诸侯崛起，竞相争霸，国家处于分裂割据状态\n周王室加强中央集权\n分封制更加巩固\n统一趋势不断加强', 0, 0, 'A', '王室衰微、诸侯崛起、竞相争霸，国家处于分裂割据状态。', 0, '[\"诸侯崛起，竞相争霸，国家处于分裂割据状态\",\"周王室加强中央集权\",\"分封制更加巩固\",\"统一趋势不断加强\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (564, 7, '王室衰微对周天子和大的诸侯国分别产生了什么影响？', 0, '', '', '', 0, 0, '对周王室：周天子失去对国家的实际统治权。对大的诸侯国：势力雄厚、影响强大，操控政治、竞相角逐，使春秋时期的政治呈现出新面貌。', '考查王室衰微的影响。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (565, 1, '西周分封制逐步走向瓦解的标志是（　）', 0, '', '', '诸侯不再分封，而是设置县郡、委派官员管理\n周平王东迁洛邑\n齐桓公称霸\n铁制农具的出现', 0, 0, 'A', '诸侯不再分封而设置县郡、委派官员管理，标志着西周时期的分封制逐步走向瓦解。', 0, '[\"诸侯不再分封，而是设置县郡、委派官员管理\",\"周平王东迁洛邑\",\"齐桓公称霸\",\"铁制农具的出现\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (566, 1, '春秋时期诸侯设置县郡、委派官员管理，反映出（　）', 0, '', '', '分封制逐步瓦解\n郡县制普遍推行\n中央集权制度确立\n世袭制取代禅让制', 0, 0, 'A', '诸侯不再分封而设置县郡、委派官员，标志着分封制逐步瓦解。', 0, '[\"分封制逐步瓦解\",\"郡县制普遍推行\",\"中央集权制度确立\",\"世袭制取代禅让制\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (567, 7, '春秋时期分封制瓦解有哪些表现？', 0, '', '', '', 0, 0, '①诸侯不再分封，而是设置县郡、委派官员管理；②周王室仅管辖洛邑一带；③诸侯不听从周王命令，各自为政；④诸侯不再定期向天子纳贡。', '考查分封制瓦解的表现。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (568, 7, '春秋时期诸侯争霸的原因有哪些？', 0, '', '', '', 0, 0, '①周王室衰微；②各诸侯国政治经济发展不平衡；③为了追逐自身的利益；④为了争夺霸主地位。', '本题考查诸侯争霸的原因，注意与王室衰微的联系。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (569, 1, '春秋时期诸侯争霸的根本原因是（　）', 0, '', '', '周王室衰微，各诸侯国政治经济发展不平衡\n铁制农具刚刚出现\n少数民族大规模入侵\n自然灾害频繁发生', 0, 0, 'A', '争霸原因包括周王室衰微、诸侯国政治经济发展不平衡、追逐自身利益、争夺霸主地位。', 0, '[\"周王室衰微，各诸侯国政治经济发展不平衡\",\"铁制农具刚刚出现\",\"少数民族大规模入侵\",\"自然灾害频繁发生\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (570, 7, '春秋时期诸侯争霸的直接目的有哪些？', 0, '', '', '', 0, 0, '为了追逐自身的利益，为了争夺霸主地位。', '考查争霸目的。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (571, 1, '春秋时期诸侯争霸打出的旗号是（　）', 0, '', '', '“尊王攘夷”\n“王侯将相宁有种乎”\n“苍天已死，黄天当立”\n“罢黜百家，尊崇儒术”', 0, 0, 'A', '诸侯争霸打出“尊王攘夷”的旗号，“尊王”可挟天子以令诸侯，“攘夷”是中原诸侯国联合对付非中原诸侯国。', 0, '[\"“尊王攘夷”\",\"“王侯将相宁有种乎”\",\"“苍天已死，黄天当立”\",\"“罢黜百家，尊崇儒术”\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (572, 1, '“攘夷”的含义是（　）', 0, '', '', '中原诸侯国团结起来共同对付和打击非中原区诸侯国\n推翻周天子的统治\n消灭其他所有诸侯\n抵御北方游牧民族南下', 0, 0, 'A', '“尊王”可挟天子以令诸侯，“攘夷”是中原诸侯国联合对付非中原区诸侯国。', 0, '[\"中原诸侯国团结起来共同对付和打击非中原区诸侯国\",\"推翻周天子的统治\",\"消灭其他所有诸侯\",\"抵御北方游牧民族南下\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (573, 7, '诸侯争霸为什么要打出“尊王攘夷”的旗号？', 0, '', '', '', 0, 0, '周王室仍具有天下共主的名分，“尊王”可以挟天子以令诸侯；“攘夷”可以使中原诸侯国团结在一起，共同对付和打击非中原区诸侯国，从而使争霸名正言顺。', '考查“尊王攘夷”旗号的原因。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (574, 1, '春秋时期第一个称霸的诸侯是（　）', 0, '', '', '齐桓公\n晋文公\n楚庄王\n秦穆公', 0, 0, 'A', '齐桓公任用管仲改革，成为春秋首霸；春秋霸主还有晋文公、秦穆公、楚庄王、宋襄公、吴王夫差、越王勾践等。', 0, '[\"齐桓公\",\"晋文公\",\"楚庄王\",\"秦穆公\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (575, 1, '任用管仲改革、成为春秋首霸的是（　）', 0, '', '', '齐桓公\n晋文公\n楚庄王\n秦穆公', 0, 0, 'A', '齐桓公任用管仲改革，成为春秋首霸。', 0, '[\"齐桓公\",\"晋文公\",\"楚庄王\",\"秦穆公\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (576, 7, '春秋时期有哪些著名的霸主？', 0, '', '', '', 0, 0, '齐桓公（春秋首霸）、晋文公、秦穆公、楚庄王、宋襄公、吴王夫差、越王勾践等。', '考查春秋霸主。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (577, 7, '如何评价春秋时期的诸侯争霸？', 0, '', '', '', 0, 0, '积极影响：有利于实现局部统一，促进民族交融，产生华夏认同观念。消极影响：社会动荡，给社会和人民带来巨大的灾难。', '本题考查争霸战争的双重影响，须辩证评价。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (578, 1, '春秋争霸的积极影响是（　）', 0, '', '', '有利于实现局部统一，促进民族交融，产生华夏认同观念\n彻底消除战乱\n建立中央集权制度\n实现全国统一', 0, 0, 'A', '争霸战争客观上有利于局部统一和民族交融，产生华夏认同观念。', 0, '[\"有利于实现局部统一，促进民族交融，产生华夏认同观念\",\"彻底消除战乱\",\"建立中央集权制度\",\"实现全国统一\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (579, 7, '春秋争霸给社会带来什么消极影响？', 0, '', '', '', 0, 0, '社会动荡不安，给社会和人民带来巨大的灾难。', '考查争霸的消极影响。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (580, 1, '下列不属于春秋时期经济发展表现的是（　）', 0, '', '', '铁制农具和牛耕尚未出现\n铁制农具和牛耕的使用推广\n手工业分工更加细密\n商业活动逐渐活跃，出现商品交换市场', 0, 0, 'A', '春秋时期铁制农具和牛耕已经出现并推广，是生产力发展的重要表现。', 0, '[\"铁制农具和牛耕尚未出现\",\"铁制农具和牛耕的使用推广\",\"手工业分工更加细密\",\"商业活动逐渐活跃，出现商品交换市场\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (581, 1, '春秋时期生产力发展的重要标志是（　）', 0, '', '', '铁制农具和牛耕的使用推广\n青铜农具普及\n曲辕犁的出现\n筒车的使用', 0, 0, 'A', '春秋时期铁制农具和牛耕出现并推广，是生产力发展的重要标志。', 0, '[\"铁制农具和牛耕的使用推广\",\"青铜农具普及\",\"曲辕犁的出现\",\"筒车的使用\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (582, 7, '春秋时期经济发展有哪些表现？', 0, '', '', '', 0, 0, '农业上铁制农具和牛耕的使用推广；手工业分工更加细密；商业活动逐渐活跃，出现商品交换市场。', '考查春秋经济发展。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (583, 1, '战国七雄指的是（　）', 0, '', '', '齐、楚、秦、燕、赵、魏、韩\n齐、鲁、秦、燕、赵、魏、韩\n齐、楚、秦、晋、赵、魏、韩\n吴、楚、秦、燕、赵、魏、韩', 0, 0, 'A', '战国七雄为齐、楚、秦、燕、赵、魏、韩，可用“东南西北到中间”帮助记忆。', 0, '[\"齐、楚、秦、燕、赵、魏、韩\",\"齐、鲁、秦、燕、赵、魏、韩\",\"齐、楚、秦、晋、赵、魏、韩\",\"吴、楚、秦、燕、赵、魏、韩\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (584, 1, '“三家分晋”中的三家是（　）', 0, '', '', '赵、魏、韩\n齐、楚、燕\n秦、楚、齐\n韩、赵、燕', 0, 0, 'A', '赵、魏、韩三家分晋，与田氏代齐一起反映卿大夫夺权、旧制度瓦解。', 0, '[\"赵、魏、韩\",\"齐、楚、燕\",\"秦、楚、齐\",\"韩、赵、燕\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (585, 7, '战国七雄的局面是怎样形成的？', 0, '', '', '', 0, 0, '齐国由大夫田氏取代（田氏代齐），晋国被赵、魏、韩三家瓜分（三家分晋），卿大夫夺权使维系周王室统治的各种制度走向瓦解，最终形成齐、楚、秦、燕、赵、魏、韩七雄并立的局面。', '考查战国七雄的形成。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (586, 1, '下列战役与成语对应错误的是（　）', 0, '', '', '长平之战——增兵减灶\n桂陵之战——围魏救赵\n马陵之战——增兵减灶\n长平之战——纸上谈兵', 0, 0, 'A', '桂陵之战对应“围魏救赵”，马陵之战对应“增兵减灶”，长平之战对应“纸上谈兵”。', 0, '[\"长平之战——增兵减灶\",\"桂陵之战——围魏救赵\",\"马陵之战——增兵减灶\",\"长平之战——纸上谈兵\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (587, 1, '“围魏救赵”出自哪一战役（　）', 0, '', '', '桂陵之战\n马陵之战\n长平之战\n牧野之战', 0, 0, 'A', '桂陵之战对应围魏救赵，马陵之战对应增兵减灶，长平之战对应纸上谈兵。', 0, '[\"桂陵之战\",\"马陵之战\",\"长平之战\",\"牧野之战\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (588, 7, '战国时期有哪些著名战役？各对应什么成语？', 0, '', '', '', 0, 0, '桂陵之战——围魏救赵；马陵之战——增兵减灶；长平之战——纸上谈兵。', '考查战国著名战役。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (589, 7, '战国时期战争的特点和性质是什么？', 0, '', '', '', 0, 0, '特点：规模大、参兵多、区域广、时间长。性质：兼并（统一）战争，由春秋时期的争霸战争转变为兼并战争；各诸侯国致力于拓展疆域。', '本题考查战国战争的特点与性质，注意“争霸—兼并”的转变。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (590, 1, '战国时期战争的性质是（　）', 0, '', '', '兼并（统一）战争\n争霸战争\n民族战争\n农民战争', 0, 0, 'A', '由春秋时期的争霸战争转变为兼并（统一）战争。', 0, '[\"兼并（统一）战争\",\"争霸战争\",\"民族战争\",\"农民战争\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (591, 7, '战国时期的战争给社会带来哪些影响？', 0, '', '', '', 0, 0, '消极影响：给人民的生命财产带来巨大损失，给社会经济带来巨大破坏。积极影响：客观上推动了当时的政治改革，促进了民族交融和国家统一。', '考查战国战争的影响。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (592, 7, '战国时期各国实行变法的原因和目的是什么？', 0, '', '', '', 0, 0, '原因：①根本原因：铁制农具和牛耕的使用进一步推广，社会生产力不断提高；②政治原因：各诸侯国统治者要求实行变法改革，确立新的政治经济秩序；③军事原因：各诸侯国富国强兵的需要。目的：以求富国强兵，在兼并战争中取胜。', '本题考查商鞅变法的背景，需区分根本原因与目的。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (593, 1, '战国时期各国变法的根本原因是（　）', 0, '', '', '铁制农具和牛耕推广，社会生产力不断提高\n周王室彻底衰微\n战争频繁发生\n百家争鸣的影响', 0, 0, 'A', '根本原因是生产力发展；政治上要求确立新的政治经济秩序，军事上要求富国强兵。', 0, '[\"铁制农具和牛耕推广，社会生产力不断提高\",\"周王室彻底衰微\",\"战争频繁发生\",\"百家争鸣的影响\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (594, 7, '战国时期有哪些国家进行了变法改革？', 0, '', '', '', 0, 0, '魏国李悝变法、楚国吴起变法、赵国赵武灵王胡服骑射军事改革、秦国商鞅变法等。', '考查战国变法概况。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (595, 1, '公元前356年任用商鞅主持变法的是（　）', 0, '', '', '秦孝公\n秦穆公\n秦始皇\n魏文侯', 0, 0, 'A', '公元前356年，秦孝公任用商鞅主持变法。', 0, '[\"秦孝公\",\"秦穆公\",\"秦始皇\",\"魏文侯\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (596, 1, '商鞅变法开始于（　）', 0, '', '', '公元前356年\n公元前221年\n公元前475年\n公元前202年', 0, 0, 'A', '公元前356年，秦孝公任用商鞅主持变法。', 0, '[\"公元前356年\",\"公元前221年\",\"公元前475年\",\"公元前202年\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (597, 7, '商鞅变法由谁支持？何时开始？', 0, '', '', '', 0, 0, '由秦孝公支持，公元前356年开始。', '考查商鞅变法的时间与支持者。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (598, 1, '商鞅变法中加强中央集权、影响最深远的措施是（　）', 0, '', '', '确立县制，由国君直接派官吏治理\n废除贵族的世袭特权\n建立户籍制度\n严明法度，禁止私斗', 0, 0, 'A', '确立县制、由国君直接派官吏治理，加强了中央集权，是政治措施中影响最深远的一项。', 0, '[\"确立县制，由国君直接派官吏治理\",\"废除贵族的世袭特权\",\"建立户籍制度\",\"严明法度，禁止私斗\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (599, 1, '商鞅变法中建立户籍制度的作用是（　）', 0, '', '', '加强对人民的管理，加强基层管理\n加强中央集权\n提高军队战斗力\n便利赋税征收', 0, 0, 'A', '户籍制度加强对人民的管理；确立县制才是加强中央集权。', 0, '[\"加强对人民的管理，加强基层管理\",\"加强中央集权\",\"提高军队战斗力\",\"便利赋税征收\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (600, 7, '商鞅变法在政治方面有哪些措施？', 0, '', '', '', 0, 0, '①确立县制，由国君直接派官吏治理（加强中央集权，影响最深远）；②废除贵族的世袭特权；③建立户籍制度，加强对人民的管理；④严明法度，禁止私斗。', '考查商鞅变法的政治措施。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (601, 1, '商鞅变法中最能体现新兴地主阶级需求的措施是（　）', 0, '', '', '废除旧的土地制度\n鼓励耕织\n统一度量衡\n奖励军功', 0, 0, 'A', '废除旧的土地制度使封建土地所有制得以建立，最能体现新兴地主阶级的需求。', 0, '[\"废除旧的土地制度\",\"鼓励耕织\",\"统一度量衡\",\"奖励军功\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (602, 1, '商鞅变法中“鼓励耕织”的直接作用是（　）', 0, '', '', '提高人民生产积极性，实现国富\n加强中央集权\n提高军队战斗力\n便利赋税征收', 0, 0, 'A', '生产粮食布帛多的人可免除徭役，有利于提高积极性，实现国富。', 0, '[\"提高人民生产积极性，实现国富\",\"加强中央集权\",\"提高军队战斗力\",\"便利赋税征收\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (603, 7, '商鞅变法的经济措施有哪些？', 0, '', '', '', 0, 0, '①废除旧的土地制度（使封建土地所有制得以建立，最能体现新兴地主阶级的需求）；②鼓励耕织，生产粮食、布帛多的人可免除徭役；③统一度量衡，便利赋税的征收。', '考查商鞅变法的经济措施。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (604, 1, '商鞅变法在军事方面采取的措施是（　）', 0, '', '', '奖励军功，对有军功者授予爵位并赏赐土地\n确立县制\n统一度量衡\n建立户籍制度', 0, 0, 'A', '奖励军功有利于提高军队战斗力，但也损害了旧贵族的利益。', 0, '[\"奖励军功，对有军功者授予爵位并赏赐土地\",\"确立县制\",\"统一度量衡\",\"建立户籍制度\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (605, 1, '商鞅变法奖励军功的直接作用是（　）', 0, '', '', '提高军队战斗力\n加强中央集权\n便利赋税征收\n增加国家财政收入', 0, 0, 'A', '奖励军功、按军功授爵赐地，提高了军队战斗力，实现兵强。', 0, '[\"提高军队战斗力\",\"加强中央集权\",\"便利赋税征收\",\"增加国家财政收入\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (606, 7, '商鞅变法的军事措施损害了谁的利益？为什么？', 0, '', '', '', 0, 0, '损害了旧贵族的利益。因为奖励军功、按军功授予爵位并赏赐土地，打破了旧贵族依靠世袭获得特权的局面，这也是后来商鞅被处死的原因之一。', '考查商鞅变法军事措施的影响。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (607, 7, '商鞅变法的性质和影响是什么？', 0, '', '', '', 0, 0, '性质：一场自上而下的封建地主阶级性质的改革运动。影响：使秦国的综合国力大为增强，提高了军队战斗力，一跃成为最强盛的诸侯国，为以后秦统一中国奠定了基础。', '本题考查商鞅变法的性质与影响，注意“为秦统一奠定基础”的表述。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (608, 1, '商鞅变法后秦国的状况是（　）', 0, '', '', '综合国力大为增强，成为最强盛的诸侯国\n实现了全国统一\n建立起中央集权制度\n废除了奴隶制度', 0, 0, 'A', '商鞅变法使秦国综合国力增强、战斗力提高，成为最强盛诸侯国，为秦统一奠定基础。', 0, '[\"综合国力大为增强，成为最强盛的诸侯国\",\"实现了全国统一\",\"建立起中央集权制度\",\"废除了奴隶制度\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (609, 7, '商鞅变法对秦国历史发展有什么作用？', 0, '', '', '', 0, 0, '使秦国的综合国力大为增强，提高了军队战斗力，一跃成为最强盛的诸侯国，为以后秦统一中国奠定了基础。', '考查商鞅变法的作用。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (610, 7, '商鞅变法成功的原因是什么？给我们什么启示？', 0, '', '', '', 0, 0, '原因：①顺应了历史发展的潮流（根本原因）；②秦孝公的支持；③商鞅个人公正无私，敢于与旧势力坚决斗争，不畏艰难、不怕牺牲。启示：改革要顺应历史发展的潮流，要有创新精神；改革不是一帆风顺的。', '本题考查变法成功的原因与启示，可结合“评判改革成败的方法”作答。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (611, 1, '商鞅变法成功的根本原因是（　）', 0, '', '', '顺应了历史发展的潮流\n秦孝公的强力支持\n商鞅个人的优秀品质\n旧贵族的主动让步', 0, 0, 'A', '根本原因是顺应历史发展潮流；秦孝公支持和商鞅品质是重要原因。', 0, '[\"顺应了历史发展的潮流\",\"秦孝公的强力支持\",\"商鞅个人的优秀品质\",\"旧贵族的主动让步\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (612, 7, '评判改革成功与否的方法是什么？', 0, '', '', '', 0, 0, '要放在特定的历史环境中考察，看其是否顺应历史发展的潮流、是否推动社会的发展。', '考查评判改革成败的标准。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (613, 1, '战国时期农业发展的主要表现是（　）', 0, '', '', '铁制农具和牛耕进一步推广，修建都江堰等水利工程\n出现曲辕犁和筒车\n开始使用青铜农具\n推广代田法', 0, 0, 'A', '战国时期铁制农具和牛耕进一步推广，各国兴修水利，秦国修都江堰。曲辕犁、筒车是唐朝的。', 0, '[\"铁制农具和牛耕进一步推广，修建都江堰等水利工程\",\"出现曲辕犁和筒车\",\"开始使用青铜农具\",\"推广代田法\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (614, 1, '战国时期手工业发展的表现是（　）', 0, '', '', '冶铁、制盐、纺织等手工业进一步发展\n出现资本主义萌芽\n机器生产取代手工劳动\n官营手工业完全消失', 0, 0, 'A', '战国时期冶铁、制盐、纺织等手工业进一步发展，商业活动更加活跃。', 0, '[\"冶铁、制盐、纺织等手工业进一步发展\",\"出现资本主义萌芽\",\"机器生产取代手工劳动\",\"官营手工业完全消失\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (615, 7, '战国时期商业发展有哪些表现？', 0, '', '', '', 0, 0, '商品交换更加频繁，出现许多商品交换市场，金属货币广泛流通，城市日益繁荣。', '考查战国商业发展。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (616, 1, '战国时期由秦国蜀郡守李冰主持修建的水利工程是（　）', 0, '', '', '都江堰\n郑国渠\n灵渠\n大运河', 0, 0, 'A', '都江堰由李冰主持修建，兼具防洪、灌溉、水运等功能，使成都平原成为“天府之国”。', 0, '[\"都江堰\",\"郑国渠\",\"灵渠\",\"大运河\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (617, 1, '都江堰的主要功能是（　）', 0, '', '', '防洪、灌溉、水运\n军事防御\n调节气候\n沟通南北水系', 0, 0, 'A', '都江堰是集防洪、灌溉、水运于一体的综合水利工程。', 0, '[\"防洪、灌溉、水运\",\"军事防御\",\"调节气候\",\"沟通南北水系\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (618, 7, '都江堰的修建有什么意义？', 0, '', '', '', 0, 0, '使成都平原成为沃野，促进了秦国农业的发展，为秦统一六国提供了物质基础；工程历经两千多年仍在发挥作用，体现了古代劳动人民的智慧。', '考查都江堰的意义。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (619, 1, '百家争鸣中各学派争论的焦点是（　）', 0, '', '', '如何治理社会，即建立什么样的社会秩序\n是否统一文字\n如何进行变法\n如何发展农业生产', 0, 0, 'A', '百家争鸣争论的焦点是如何治理社会，即建立什么样的社会秩序，争的是国家的治理方略。', 0, '[\"如何治理社会，即建立什么样的社会秩序\",\"是否统一文字\",\"如何进行变法\",\"如何发展农业生产\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (620, 1, '下列不属于“百家”中主要学派的是（　）', 0, '', '', '基督教\n儒家\n道家\n法家', 0, 0, 'A', '主要学派有儒、墨、道、法、阴阳、杂、名、纵横、兵、小说等十家。', 0, '[\"基督教\",\"儒家\",\"道家\",\"法家\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (621, 7, '“百家争鸣”的含义是什么？', 0, '', '', '', 0, 0, '“百”是泛指，意为数量多，主要分为儒家、墨家、道家、法家、阴阳家、杂家、名家、纵横家、兵家、小说家等；“争鸣”指各学派或思想家著书立说、广收门徒、相互辩难，争相发表见解、提出治国救世的主张。', '考查百家争鸣的含义。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (622, 7, '百家争鸣的时代背景是什么？', 0, '', '', '', 0, 0, '①政治大动荡：分封制瓦解，旧制度分崩离析，士阶层崛起；②经济大发展：铁犁牛耕推广，生产力提高，促进了封建经济发展，为文化繁荣提供了物质基础；③文化大繁荣：私学兴起，为学术繁荣提供了阵地。', '本题考查百家争鸣的背景，按政治、经济、文化三个维度归纳。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (623, 1, '百家争鸣中“文化大繁荣”的重要表现是（　）', 0, '', '', '私学兴起\n设立太学\n罢黜百家\n八股取士', 0, 0, 'A', '私学兴起，为学术繁荣提供了阵地。', 0, '[\"私学兴起\",\"设立太学\",\"罢黜百家\",\"八股取士\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (624, 7, '为什么说经济发展为百家争鸣提供了物质基础？', 0, '', '', '', 0, 0, '铁犁牛耕推广、生产力提高，促进了封建经济发展，使一部分人能够脱离生产从事学术文化活动，为思想文化的繁荣提供了物质基础。', '考查经济与思想文化的关系。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (625, 1, '百家争鸣出现的根本原因是（　）', 0, '', '', '春秋战国时期经济大发展、政治大动荡、社会大变革\n孔子创办私学\n各诸侯国重视人才\n铁制农具的发明', 0, 0, 'A', '百家争鸣的根本原因是春秋战国时期处于经济大发展、政治大动荡、社会大变革的时代。', 0, '[\"春秋战国时期经济大发展、政治大动荡、社会大变革\",\"孔子创办私学\",\"各诸侯国重视人才\",\"铁制农具的发明\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (626, 1, '百家争鸣反映的社会本质是（　）', 0, '', '', '社会大变革在思想文化领域的反映\n统治者提倡学术的结果\n知识分子争名夺利\n外来文化的传播', 0, 0, 'A', '百家争鸣是春秋战国社会大变革在思想文化领域的反映。', 0, '[\"社会大变革在思想文化领域的反映\",\"统治者提倡学术的结果\",\"知识分子争名夺利\",\"外来文化的传播\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (627, 7, '为什么说社会大变革是百家争鸣的根本原因？', 0, '', '', '', 0, 0, '春秋战国时期经济大发展、政治大动荡、社会大变革，各阶级、各阶层纷纷从自身利益出发提出治理社会的主张，形成思想解放的潮流，所以说社会大变革是根本原因。', '考查百家争鸣的根本原因。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (628, 1, '下列学派与代表人物对应正确的是（　）', 0, '', '', '儒家——孔子\n道家——韩非\n法家——庄子\n墨家——孙武', 0, 0, 'A', '孔子是儒家创始人；韩非是法家代表，庄子是道家代表，孙武是兵家代表。', 0, '[\"儒家——孔子\",\"道家——韩非\",\"法家——庄子\",\"墨家——孙武\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (629, 1, '主张“兼爱”“非攻”的学派是（　）', 0, '', '', '墨家\n儒家\n法家\n道家', 0, 0, 'A', '墨家主张兼爱、非攻、尚贤、节俭；儒家讲仁、礼；法家主张以法治国；道家主张无为而治。', 0, '[\"墨家\",\"儒家\",\"法家\",\"道家\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (630, 7, '列举战国时期各主要学派的代表人物（各一位）。', 0, '', '', '', 0, 0, '儒家：孟子、荀子；道家：庄子；法家：韩非；墨家：墨子；兵家：孙武、孙膑。', '考查各学派代表人物。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (631, 7, '孔子的思想和教育贡献有哪些？', 0, '', '', '', 0, 0, '思想上，核心是“仁”，主张“为政以德”，反对苛政；教育上，提出“有教无类”，创办私学、广收门徒，注重因材施教，整理《诗》《书》等文化典籍。其言论被弟子整理成《论语》。', '本题考查孔子，注意思想与教育两方面分别作答。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (632, 1, '孔子的言论被弟子整理成（　）', 0, '', '', '《论语》\n《春秋》\n《诗经》\n《道德经》', 0, 0, 'A', '孔子的言论由弟子整理成《论语》。', 0, '[\"《论语》\",\"《春秋》\",\"《诗经》\",\"《道德经》\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (633, 7, '孔子在教育方面有哪些贡献？', 0, '', '', '', 0, 0, '创办私学，广收门徒，主张“有教无类”，注重因材施教；整理《诗》《书》等文化典籍；其言行被弟子整理成《论语》。', '考查孔子的教育贡献。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (634, 1, '百家争鸣在中国思想文化史上的地位是（　）', 0, '', '', '中国古代第一次思想文化发展的高峰\n中国第一次统一思想的运动\n儒家思想开始成为正统思想的标志\n中国近代思想解放的开端', 0, 0, 'A', '百家争鸣促进了思想和学术的繁荣，成为中国古代第一次思想文化发展的高峰，为中国古代文化发展奠定基础。', 0, '[\"中国古代第一次思想文化发展的高峰\",\"中国第一次统一思想的运动\",\"儒家思想开始成为正统思想的标志\",\"中国近代思想解放的开端\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (635, 1, '百家争鸣为中国古代文化的发展（　）', 0, '', '', '奠定了基础\n画上了句号\n造成了断裂\n没有产生影响', 0, 0, 'A', '百家争鸣为中国古代文化的发展奠定了基础，对后世影响十分深远。', 0, '[\"奠定了基础\",\"画上了句号\",\"造成了断裂\",\"没有产生影响\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (636, 7, '百家争鸣对中国思想文化发展有什么深远影响？', 0, '', '', '', 0, 0, '促进了思想和学术的繁荣，成为中国古代第一次思想文化发展的高峰，为中国古代文化的发展奠定了基础，对后世有十分重要而深远的影响。', '考查百家争鸣的影响。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (637, 7, '面对优秀传统文化我们应持什么态度？', 0, '', '', '', 0, 0, '要弘扬优秀传统文化，坚定中华文化自信；取其精华、去其糟粕，继承和发扬传统文化中的优秀成果，为社会主义现代化建设和实现中华民族伟大复兴的中国梦作贡献。', '本题考查对待传统文化的态度，关键是“取其精华、去其糟粕”。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (638, 1, '对待传统文化的正确态度是（　）', 0, '', '', '取其精华，去其糟粕\n全盘肯定，照搬照抄\n全盘否定，彻底抛弃\n不加区分地兼收并蓄', 0, 0, 'A', '对待传统文化要取精去糟，继承和发扬优秀成果。', 0, '[\"取其精华，去其糟粕\",\"全盘肯定，照搬照抄\",\"全盘否定，彻底抛弃\",\"不加区分地兼收并蓄\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (639, 7, '我们应该怎样继承和弘扬中华优秀传统文化？', 0, '', '', '', 0, 0, '弘扬优秀传统文化，坚定中华文化自信；取其精华、去其糟粕，继承和发扬优秀文化成果，为社会主义现代化建设和实现中华民族伟大复兴的中国梦作贡献。', '考查对待传统文化的态度。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (640, 1, '我国历史上第一次有确切日期的日食记载出自（　）', 0, '', '', '《诗经》\n《春秋》\n《夏小正》\n《黄帝内经》', 0, 0, 'A', '商朝甲骨文已有日食、月食记载；西周《诗经》中有我国历史上第一次有确切日期的日食记载。', 0, '[\"《诗经》\",\"《春秋》\",\"《夏小正》\",\"《黄帝内经》\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (641, 1, '商朝甲骨文中已有关于什么的记载（　）', 0, '', '', '日食、月食\n二十四节气\n彗星回归周期\n太阳黑子', 0, 0, 'A', '商朝甲骨文中已有日食、月食的记载。', 0, '[\"日食、月食\",\"二十四节气\",\"彗星回归周期\",\"太阳黑子\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (642, 7, '夏商周时期的天文成就有哪些？', 0, '', '', '', 0, 0, '商朝甲骨文中有日食、月食的记载；西周《诗经》中有我国历史上第一次有确切日期的日食记载。', '考查夏商周天文成就。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (643, 1, '商朝历法的最大成就是（　）', 0, '', '', '干支纪日法\n二十四节气\n《夏小正》\n阴阳合历', 0, 0, 'A', '干支纪日法是商朝历法的最大成就，是现今已知世界最早的纪日方法。', 0, '[\"干支纪日法\",\"二十四节气\",\"《夏小正》\",\"阴阳合历\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (644, 1, '我国古代历法采用阴阳合历，以什么作为一年（　）', 0, '', '', '太阳的运动周期\n月亮的圆缺周期\n闰月的周期\n星辰的位置变化', 0, 0, 'A', '阴阳合历以太阳运动周期作为年，以月亮圆缺周期作为月，以闰月协调年月关系。', 0, '[\"太阳的运动周期\",\"月亮的圆缺周期\",\"闰月的周期\",\"星辰的位置变化\"]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (645, 7, '夏商周时期的历法成就有哪些？', 0, '', '', '', 0, 0, '夏朝已有历法《夏小正》；商朝历法逐渐完备，干支纪日法是商朝历法的最大成就，是现今已知世界最早的纪日方法；战国时期人们测定出二十四节气，中国古代历法采用阴阳合历。', '考查历法成就。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (646, 1, '二十四节气测定于（　）', 0, '', '', '战国时期\n夏朝\n商朝\n西汉', 0, 0, 'A', '战国时期人们测定出一年二十四节气，它反映了一年四季的变化，被称为中国第五大发明。', 0, '[\"战国时期\",\"夏朝\",\"商朝\",\"西汉\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (647, 1, '二十四节气被称为（　）', 0, '', '', '中国第五大发明\n中国四大发明之一\n世界第八大奇迹\n我国最早的历法', 0, 0, 'A', '二十四节气被称为中国第五大发明。', 0, '[\"中国第五大发明\",\"中国四大发明之一\",\"世界第八大奇迹\",\"我国最早的历法\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (648, 7, '二十四节气有什么作用？', 0, '', '', '', 0, 0, '反映了一年四季的变化，表明天文学与农学的重要关系以及天文观测对农业生产的巨大影响。', '考查二十四节气的意义。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (649, 1, '发明切脉诊法、使用望闻问切四诊法的名医是（　）', 0, '', '', '扁鹊\n张仲景\n华佗\n李时珍', 0, 0, 'A', '扁鹊发明切脉诊法，使用望、闻、问、切四诊法。', 0, '[\"扁鹊\",\"张仲景\",\"华佗\",\"李时珍\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (650, 1, '四诊法指的是（　）', 0, '', '', '望、闻、问、切\n望、触、叩、听\n汗、吐、下、和\n针、灸、药、石', 0, 0, 'A', '扁鹊使用望、闻、问、切四诊法诊断疾病。', 0, '[\"望、闻、问、切\",\"望、触、叩、听\",\"汗、吐、下、和\",\"针、灸、药、石\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (651, 7, '扁鹊在医学上有什么贡献？', 0, '', '', '', 0, 0, '发明切脉诊法，总结并使用望、闻、问、切四诊法诊断疾病，为我国传统医学的发展作出重要贡献。', '考查扁鹊的医学贡献。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (652, 1, '中医学的奠基之作是（　）', 0, '', '', '《黄帝内经》\n《伤寒杂病论》\n《神农本草经》\n《千金方》', 0, 0, 'A', '《黄帝内经》是一部重要的中医理论著作，是中医学的奠基之作。', 0, '[\"《黄帝内经》\",\"《伤寒杂病论》\",\"《神农本草经》\",\"《千金方》\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (653, 1, '《黄帝内经》的价值在于（　）', 0, '', '', '奠定中医学的理论基础\n记载了最早的医案\n发明了麻沸散\n创立了五禽戏', 0, 0, 'A', '《黄帝内经》是重要的中医理论著作，是中医学的奠基之作。', 0, '[\"奠定中医学的理论基础\",\"记载了最早的医案\",\"发明了麻沸散\",\"创立了五禽戏\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (654, 7, '《黄帝内经》在医学史上有什么地位？', 0, '', '', '', 0, 0, '它是一部重要的中医理论著作，是中医学的奠基之作。', '考查《黄帝内经》的地位。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (655, 1, '甲骨文首次被发现于1899年，发现者是（　）', 0, '', '', '王懿荣\n王国维\n郭沫若\n罗振玉', 0, 0, 'A', '1899年清朝官员王懿荣最早发现甲骨文。甲骨文是商周时期刻写在龟甲和牛、羊等兽骨上的文字。', 0, '[\"王懿荣\",\"王国维\",\"郭沫若\",\"罗振玉\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (656, 1, '甲骨文是刻写在什么上面的文字（　）', 0, '', '', '龟甲和牛、羊等兽骨\n青铜器\n竹简\n丝帛', 0, 0, 'A', '甲骨文是商周时期刻写在龟甲和牛、羊等兽骨上的文字。', 0, '[\"龟甲和牛、羊等兽骨\",\"青铜器\",\"竹简\",\"丝帛\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (657, 7, '甲骨文是怎样被发现的？', 0, '', '', '', 0, 0, '1899年清朝官员王懿荣首先发现了甲骨文。甲骨文是商周时期刻写在龟甲和牛、羊等兽骨上的文字。', '考查甲骨文的发现。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (658, 7, '甲骨文有什么地位和史学价值？', 0, '', '', '', 0, 0, '地位：甲骨文已经具备了汉字的基本结构，是汉字发展的重要阶段，也是我国已发现的古代文字中年代最早、体系较为完整的成熟文字。史学价值：目前所知，我国有文字可考的历史从商朝开始。', '本题考查甲骨文地位与史学价值，两句结论要准确。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (659, 1, '我国有文字可考的历史从何时开始（　）', 0, '', '', '商朝\n夏朝\n西周\n春秋', 0, 0, 'A', '甲骨文是我国已发现的年代最早、体系较为完整的成熟文字，我国有文字可考的历史从商朝开始。', 0, '[\"商朝\",\"夏朝\",\"西周\",\"春秋\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (660, 7, '甲骨文为什么被认为是成熟的文字？', 0, '', '', '', 0, 0, '甲骨文已经具备了汉字的基本结构，是汉字发展的重要阶段，也是我国已发现的古代文字中年代最早、体系较为完整的成熟文字。', '考查甲骨文的地位。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (661, 1, '甲骨文中“日”“田”等字采用的造字方法是（　）', 0, '', '', '象形\n指事\n会意\n形声', 0, 0, 'A', '象形是用图形、线条把物体的外形特征勾画出来，如日、田；指事如上、下；会意如明、从；形声如河、柄。', 0, '[\"象形\",\"指事\",\"会意\",\"形声\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (662, 1, '“明”“从”等字采用的造字方法是（　）', 0, '', '', '会意\n象形\n指事\n形声', 0, 0, 'A', '会意是把两个或两个以上独体字结合起来表示新意义，如明、从、意、章。', 0, '[\"会意\",\"象形\",\"指事\",\"形声\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (663, 7, '甲骨文的主要造字方法有哪些？请各举一例。', 0, '', '', '', 0, 0, '象形（日、田）、指事（上、下）、会意（明、从）、形声（河、柄）；此外还有假借、转注等用字方法。', '考查甲骨文造字法。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (664, 1, '目前已知最重的青铜器是（　）', 0, '', '', '司母戊鼎\n四羊方尊\n何尊\n毛公鼎', 0, 0, 'A', '青铜器代表有四羊方尊、司母戊鼎（最重）、何尊等；商周时期青铜铸造已采用“泥范铸造法”。', 0, '[\"司母戊鼎\",\"四羊方尊\",\"何尊\",\"毛公鼎\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (665, 1, '商周时期青铜铸造采用的方法是（　）', 0, '', '', '泥范铸造法\n失蜡法\n翻砂法\n锻造法', 0, 0, 'A', '商周时期青铜铸造已采用“泥范铸造法”，工艺高超。', 0, '[\"泥范铸造法\",\"失蜡法\",\"翻砂法\",\"锻造法\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (666, 7, '青铜器有什么特点和功能？', 0, '', '', '', 0, 0, '特点：分布广泛、种类丰富、数量众多、规模宏大、组织严密、分工细致、工艺高超。功能：主要用于祭祀及军事等方面，成为王公贵族身份地位乃至国家权力的象征。', '考查青铜器的特点与功能。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (667, 1, '商周时期铸刻在青铜器上的文字被称为（　）', 0, '', '', '金文（铭文）\n甲骨文\n小篆\n隶书', 0, 0, 'A', '商朝中晚期开始，钟、鼎等青铜器上铸刻的文字被称为“金文”，也叫“铭文”。', 0, '[\"金文（铭文）\",\"甲骨文\",\"小篆\",\"隶书\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (668, 1, '金文开始出现于（　）', 0, '', '', '商朝中晚期\n夏朝\n西周晚期\n战国时期', 0, 0, 'A', '商朝中晚期开始，青铜器上铸刻文字，被称为金文（铭文）。', 0, '[\"商朝中晚期\",\"夏朝\",\"西周晚期\",\"战国时期\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (669, 7, '什么是金文？', 0, '', '', '', 0, 0, '商朝中晚期开始，钟、鼎等青铜器上铸刻的文字被称为“金文”，也叫“铭文”。', '考查金文的概念。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (670, 1, '三星堆遗址位于（　）', 0, '', '', '四川广汉\n浙江余杭\n山西襄汾\n河南安阳', 0, 0, 'A', '三星堆遗址位于四川广汉，是夏商周时期丰富多彩的古蜀文明，表明它与中原王朝具有密切关系，体现中华文明多元一体。', 0, '[\"四川广汉\",\"浙江余杭\",\"山西襄汾\",\"河南安阳\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (671, 1, '三星堆遗址的年代是（　）', 0, '', '', '前1201—前1012年\n前2070—前1600年\n前1046—前771年\n前221—前207年', 0, 0, 'A', '三星堆遗址位于四川广汉，年代为前1201—前1012年。', 0, '[\"前1201—前1012年\",\"前2070—前1600年\",\"前1046—前771年\",\"前221—前207年\"]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (672, 7, '三星堆遗址的发现有什么意义？', 0, '', '', '', 0, 0, '表明古蜀文明与中原王朝具有密切关系，反映了中华文明多元一体的特征。', '考查三星堆的意义。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (673, 1, '《诗经》分为“风”“雅”“颂”三部分，共有诗歌（　）', 0, '', '', '305篇\n300篇\n350篇\n160篇', 0, 0, 'A', '《诗经》是我国现存第一部诗歌总集，共305篇，分为风、雅、颂三部分，保存了丰富的先秦史料。', 0, '[\"305篇\",\"300篇\",\"350篇\",\"160篇\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (674, 1, '《诗经》的内容分为（　）', 0, '', '', '风、雅、颂\n赋、比、兴\n经、史、子\n诗、书、礼', 0, 0, 'A', '《诗经》共305篇，分为“风”“雅”“颂”三部分。', 0, '[\"风、雅、颂\",\"赋、比、兴\",\"经、史、子\",\"诗、书、礼\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (675, 7, '《诗经》的地位和意义是什么？', 0, '', '', '', 0, 0, '《诗经》是我国现存第一部诗歌总集，共305篇，分为“风”“雅”“颂”三部分，反映现实、内容丰富，保存了丰富的先秦史料。', '考查《诗经》的地位。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (676, 1, '楚辞的代表人物是（　）', 0, '', '', '屈原\n孔子\n司马迁\n曹操', 0, 0, 'A', '楚辞以屈原等人为代表，吸取民歌精华、采用楚国方言创作，与《诗经》同为我国古典诗歌的两大源头。', 0, '[\"屈原\",\"孔子\",\"司马迁\",\"曹操\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (677, 1, '楚辞创作采用的语言是（　）', 0, '', '', '楚国方言\n中原雅言\n关中方言\n吴地方言', 0, 0, 'A', '楚辞吸收民歌精华、采用楚国方言创作。', 0, '[\"楚国方言\",\"中原雅言\",\"关中方言\",\"吴地方言\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (678, 7, '楚辞是怎样的一种诗体？', 0, '', '', '', 0, 0, '是吸取民歌精华、采用楚国方言、以浓郁的情感和丰富的想象创作出的新诗体，代表人物是屈原，与《诗经》同为我国古典诗歌的两大源头。', '考查楚辞。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (679, 7, '秦能够统一六国的原因有哪些？', 0, '', '', '', 0, 0, '①社会趋势：各国之间的战争影响社会稳定，广大民众期盼结束战乱、过上安定生活；②综合实力：秦国经过商鞅变法，在经济和军事上超过东方六国，具备了统一的实力；③个人因素：秦王嬴政即位后，积极筹划统一大计。', '本题考查秦统一的背景，按社会趋势、综合实力、个人因素三点归纳。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (680, 1, '秦具备统一六国的实力，主要得益于（　）', 0, '', '', '商鞅变法\n兴修都江堰\n百家争鸣\n铁制农具的出现', 0, 0, 'A', '秦国经过商鞅变法，在经济和军事上超过东方六国，具备统一的实力。', 0, '[\"商鞅变法\",\"兴修都江堰\",\"百家争鸣\",\"铁制农具的出现\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (681, 7, '秦统一六国具备哪些有利条件？', 0, '', '', '', 0, 0, '①社会趋势：各国战争影响社会稳定，民众期盼结束战乱；②综合实力：秦国经过商鞅变法，经济军事上超过东方六国；③个人因素：秦王嬴政即位后积极筹划统一大计；④秦采取远交近攻、各个击破的方针。', '考查秦统一的条件。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (682, 1, '秦灭六国的顺序是（　）', 0, '', '', '韩、赵、魏、楚、燕、齐\n齐、楚、燕、韩、赵、魏\n赵、韩、魏、燕、楚、齐\n韩、魏、赵、齐、楚、燕', 0, 0, 'A', '公元前230—前221年，秦采取远交近攻、各个击破的方针，按韩、赵、魏、楚、燕、齐的顺序灭六国。', 0, '[\"韩、赵、魏、楚、燕、齐\",\"齐、楚、燕、韩、赵、魏\",\"赵、韩、魏、燕、楚、齐\",\"韩、魏、赵、齐、楚、燕\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (683, 1, '秦灭六国、完成统一的时间是（　）', 0, '', '', '公元前221年\n公元前230年\n公元前202年\n公元前209年', 0, 0, 'A', '公元前230—前221年秦灭六国，前221年完成统一。', 0, '[\"公元前221年\",\"公元前230年\",\"公元前202年\",\"公元前209年\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (684, 7, '秦灭六国采取了什么战略方针？', 0, '', '', '', 0, 0, '采取远交近攻、各个击破的方针，从公元前230年到公元前221年，按韩、赵、魏、楚、燕、齐的顺序灭掉六国。', '考查秦统一的战略。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (685, 1, '秦朝建立于公元前221年，建立者是（　）', 0, '', '', '秦王嬴政\n秦孝公\n秦穆公\n刘邦', 0, 0, 'A', '公元前221年秦王嬴政建立秦朝，定都咸阳。', 0, '[\"秦王嬴政\",\"秦孝公\",\"秦穆公\",\"刘邦\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (686, 1, '秦朝的都城是（　）', 0, '', '', '咸阳\n长安\n洛阳\n镐京', 0, 0, 'A', '秦朝定都咸阳（今陕西咸阳）。', 0, '[\"咸阳\",\"长安\",\"洛阳\",\"镐京\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (687, 7, '秦朝建立的基本情况如何？', 0, '', '', '', 0, 0, '公元前221年，秦王嬴政（秦始皇）建立秦朝，定都咸阳（今陕西咸阳）。', '考查秦朝建立。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (688, 7, '秦的统一有什么意义？秦朝的历史地位如何？', 0, '', '', '', 0, 0, '意义：结束了春秋战国长期分裂混乱的局面，是历史发展的必然结果，有利于社会稳定，促进经济的恢复和发展，有利于各民族的交流和发展。地位：秦朝是我国历史上第一个统一多民族的封建国家。', '本题考查秦统一的意义与地位，注意“第一个统一多民族的封建国家”这一结论。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (689, 1, '秦朝在我国历史上的地位是（　）', 0, '', '', '我国历史上第一个统一多民族的封建国家\n我国历史上第二个奴隶制王朝\n我国历史上第一个奴隶制王朝\n我国历史上第一个大一统的社会主义国家', 0, 0, 'A', '秦朝是我国历史上第一个统一多民族的封建国家。', 0, '[\"我国历史上第一个统一多民族的封建国家\",\"我国历史上第二个奴隶制王朝\",\"我国历史上第一个奴隶制王朝\",\"我国历史上第一个大一统的社会主义国家\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (690, 7, '秦的统一对经济发展和民族关系有什么影响？', 0, '', '', '', 0, 0, '秦的统一有利于社会稳定，促进经济的恢复和发展，也有利于各民族之间的交流和发展。', '考查秦统一的影响。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (691, 1, '秦朝中央官制中负责监察的官员是（　）', 0, '', '', '御史大夫\n丞相\n太尉\n郡守', 0, 0, 'A', '秦朝中央设丞相、太尉、御史大夫，合称“三公”，分别掌管行政、军事和监察。', 0, '[\"御史大夫\",\"丞相\",\"太尉\",\"郡守\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (692, 1, '秦朝中央“三公”中掌管行政的是（　）', 0, '', '', '丞相\n太尉\n御史大夫\n郡守', 0, 0, 'A', '丞相掌行政，太尉掌军事，御史大夫掌监察。', 0, '[\"丞相\",\"太尉\",\"御史大夫\",\"郡守\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (693, 7, '秦朝三公九卿制的内容和作用是什么？', 0, '', '', '', 0, 0, '皇帝之下设丞相、太尉、御史大夫，称为“三公”，分别掌管行政、军事和监察；丞相之下设置“九卿”。作用：减轻皇帝负担，分工明确，有利于提高行政效率。', '考查三公九卿制。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (694, 7, '秦朝推行郡县制有什么作用和历史地位？', 0, '', '', '', 0, 0, '作用：加强中央集权，维护国家统一。地位：郡县制的普遍推行，开创了此后我国历代王朝地方行政的基本模式。', '本题考查郡县制，作用与地位要分别表述。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (695, 1, '秦朝在地方推行的行政制度是（　）', 0, '', '', '郡县制\n分封制\n行省制\n三省六部制', 0, 0, 'A', '秦朝在地方推行郡县制，郡县长官由中央任免。', 0, '[\"郡县制\",\"分封制\",\"行省制\",\"三省六部制\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (696, 7, '秦朝为什么要在地方推行郡县制？', 0, '', '', '', 0, 0, '为了加强中央集权、维护国家统一。郡县制的普遍推行，开创了此后我国历代王朝地方行政的基本模式。', '考查郡县制的目的与地位。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (697, 1, '秦朝建立的中央集权制度的影响是（　）', 0, '', '', '使国家一切权力高度集中于中央政府，奠定了后世政治制度的框架\n削弱了皇权，加强了地方势力\n导致地方割据局面长期存在\n恢复了西周的分封制', 0, 0, 'A', '秦朝建立的中央集权制度使国家一切权力高度集中在中央政府，奠定了后世政治制度的框架，对以后历史发展影响深远。', 0, '[\"使国家一切权力高度集中于中央政府，奠定了后世政治制度的框架\",\"削弱了皇权，加强了地方势力\",\"导致地方割据局面长期存在\",\"恢复了西周的分封制\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (698, 1, '秦朝中央集权制度对后世的影响是（　）', 0, '', '', '奠定了后世政治制度的框架\n被后世完全废除\n阻碍了历史发展\n只对秦朝起作用', 0, 0, 'A', '秦朝中央集权制度奠定了后世政治制度的框架，对以后历史的发展影响深远。', 0, '[\"奠定了后世政治制度的框架\",\"被后世完全废除\",\"阻碍了历史发展\",\"只对秦朝起作用\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (699, 7, '秦朝中央集权制度是怎样建立起来的？', 0, '', '', '', 0, 0, '秦始皇通过建立皇帝制度、在中央设三公九卿制、在地方推行郡县制，把国家一切权力高度集中到中央政府，从而建立起中央集权制度。', '考查中央集权制度的建立。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (700, 1, '下列不属于秦始皇巩固统一措施的是（　）', 0, '', '', '颁布推恩令\n统一文字\n统一货币\n统一度量衡', 0, 0, 'A', '推恩令是汉武帝时期的措施；秦始皇统一文字、货币、度量衡，还统一车轨、修长城、开灵渠等。', 0, '[\"颁布推恩令\",\"统一文字\",\"统一货币\",\"统一度量衡\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (701, 1, '为便利中原与岭南的交通，秦始皇派人开凿了（　）', 0, '', '', '灵渠\n都江堰\n郑国渠\n大运河', 0, 0, 'A', '秦始皇派人开凿灵渠，沟通湘江和漓江，便利了中原与岭南的交通。', 0, '[\"灵渠\",\"都江堰\",\"郑国渠\",\"大运河\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (702, 7, '秦始皇为巩固统一采取了哪些措施？', 0, '', '', '', 0, 0, '统一文字、统一货币、统一度量衡，统一车轨，修驰道，开凿灵渠，北击匈奴并修筑长城等。', '考查巩固统一的措施。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (703, 7, '有人称秦始皇为“千古一帝”，也有人称其为“暴君”，请分别说明理由。', 0, '', '', '', 0, 0, '“千古一帝”的理由：①统一六国，建立我国历史上第一个统一多民族的封建国家；②首创中国历史上延续两千多年的专制主义中央集权制度；③统一文字、货币、度量衡等，巩固了统一的多民族国家。“暴君”的理由：①统治时期赋税沉重，徭役兵役繁重，刑罚残酷，人民生活困苦；②实行“焚书坑儒”，钳制思想、摧残文化。', '本题考查对秦始皇的评价，需一分为二、史论结合。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (704, 1, '下列属于秦始皇历史功绩的是（　）', 0, '', '', '建立我国历史上第一个统一多民族的封建国家\n焚书坑儒\n赋税沉重\n刑罚严酷', 0, 0, 'A', '统一六国、首创中央集权制度、统一文字货币度量衡是功绩；焚书坑儒、赋役繁重、刑罚严酷是过失。', 0, '[\"建立我国历史上第一个统一多民族的封建国家\",\"焚书坑儒\",\"赋税沉重\",\"刑罚严酷\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (705, 7, '我们应该怎样评价秦始皇？', 0, '', '', '', 0, 0, '应一分为二地评价。功绩：统一六国，建立我国历史上第一个统一多民族的封建国家；首创专制主义中央集权制度；统一文字、货币、度量衡，巩固统一。过失：赋税沉重、徭役兵役繁重、刑罚残酷，实行“焚书坑儒”。总体来看功大于过。', '考查对秦始皇的评价。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (706, 1, '下列不属于秦始皇暴政表现的是（　）', 0, '', '', '轻徭薄赋，休养生息\n赋税沉重\n徭役兵役繁重\n刑罚严苛', 0, 0, 'A', '秦始皇暴政表现为赋税沉重、徭役兵役繁重、刑罚严苛、“焚书坑儒”；轻徭薄赋、休养生息是汉初政策。', 0, '[\"轻徭薄赋，休养生息\",\"赋税沉重\",\"徭役兵役繁重\",\"刑罚严苛\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (707, 1, '秦朝“徭役兵役繁重”的直接后果是（　）', 0, '', '', '大量劳动力脱离生产，人民不堪重负\n促进了经济发展\n加强了中央集权\n提高了军队战斗力', 0, 0, 'A', '徭役兵役繁重使大量劳动力脱离农业生产，人民生活困苦。', 0, '[\"大量劳动力脱离生产，人民不堪重负\",\"促进了经济发展\",\"加强了中央集权\",\"提高了军队战斗力\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (708, 7, '秦始皇的暴政表现在哪些方面？', 0, '', '', '', 0, 0, '①赋税沉重；②徭役兵役繁重；③刑罚严苛；④“焚书坑儒”。', '考查秦的暴政表现。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (709, 7, '“焚书坑儒”的目的是什么？产生了什么影响？', 0, '', '', '', 0, 0, '目的：巩固专制主义中央集权制度。影响：禁锢了人们的思想和言论，焚毁了许多文化典籍，是一场思想文化方面的浩劫，对后世产生了恶劣影响。', '本题考查“焚书坑儒”，目的与影响分点作答。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (710, 1, '“焚书坑儒”发生在哪位皇帝在位时期（　）', 0, '', '', '秦始皇\n秦二世\n汉武帝\n汉高祖', 0, 0, 'A', '“焚书坑儒”是秦始皇为巩固专制主义中央集权而采取的措施。', 0, '[\"秦始皇\",\"秦二世\",\"汉武帝\",\"汉高祖\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (711, 7, '为什么说“焚书坑儒”是一场思想文化浩劫？', 0, '', '', '', 0, 0, '它焚毁了许多文化典籍，禁锢了人们的思想和言论，摧残了文化，对后世产生了恶劣影响，因此是一场思想文化方面的浩劫。', '考查“焚书坑儒”的影响。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (712, 1, '下列属于秦二世暴政史实的是（　）', 0, '', '', '沙丘政变，逼死扶苏\n实行休养生息政策\n分封诸侯以巩固统治\n统一文字、货币和度量衡', 0, 0, 'A', '秦二世通过沙丘政变逼死扶苏，残害手足与忠良，残酷剥削民众，对民众的压迫更为残酷。', 0, '[\"沙丘政变，逼死扶苏\",\"实行休养生息政策\",\"分封诸侯以巩固统治\",\"统一文字、货币和度量衡\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (713, 1, '秦二世即位的方式是（　）', 0, '', '', '沙丘政变，逼死扶苏\n正常继承皇位\n禅让\n农民起义拥立', 0, 0, 'A', '秦二世通过沙丘政变逼死扶苏而即位。', 0, '[\"沙丘政变，逼死扶苏\",\"正常继承皇位\",\"禅让\",\"农民起义拥立\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (714, 7, '秦二世的暴政表现在哪些方面？', 0, '', '', '', 0, 0, '①沙丘政变，逼死扶苏；②残害手足，处死兄妹；③残害忠良，逼死蒙恬；④残酷剥削民众，使百姓无法生活。', '考查秦二世的暴政。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (715, 1, '陈胜、吴广起义的直接原因是（　）', 0, '', '', '遇雨误期，按律当斩\n秦的暴政\n反抗匈奴侵扰\n争夺皇位', 0, 0, 'A', '陈胜、吴广起义的根本原因是秦的暴政，直接原因是遇雨误期、按律当斩。', 0, '[\"遇雨误期，按律当斩\",\"秦的暴政\",\"反抗匈奴侵扰\",\"争夺皇位\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (716, 1, '陈胜、吴广起义的根本原因是（　）', 0, '', '', '秦的暴政\n遇雨误期\n争夺皇位\n反抗匈奴', 0, 0, 'A', '根本原因是秦的暴政，直接原因是遇雨误期、按律当斩。', 0, '[\"秦的暴政\",\"遇雨误期\",\"争夺皇位\",\"反抗匈奴\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (717, 7, '陈胜、吴广起义的根本原因和直接原因分别是什么？', 0, '', '', '', 0, 0, '根本原因（必然性）：秦的暴政；直接原因（偶然性）：遇雨误期，按律当斩。起义的目的是反抗秦的暴政。', '考查起义原因。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (718, 1, '陈胜、吴广起义爆发的地点和口号是（　）', 0, '', '', '大泽乡；“王侯将相宁有种乎”\n巨鹿；“苍天已死，黄天当立”\n陈县；“尊王攘夷”\n咸阳；“得民心者得天下”', 0, 0, 'A', '公元前209年，陈胜、吴广在大泽乡起义，提出“王侯将相宁有种乎”的口号。', 0, '[\"大泽乡；“王侯将相宁有种乎”\",\"巨鹿；“苍天已死，黄天当立”\",\"陈县；“尊王攘夷”\",\"咸阳；“得民心者得天下”\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (719, 1, '大泽乡起义爆发于（　）', 0, '', '', '公元前209年\n公元前207年\n公元前221年\n公元前202年', 0, 0, 'A', '公元前209年陈胜、吴广在大泽乡起义。', 0, '[\"公元前209年\",\"公元前207年\",\"公元前221年\",\"公元前202年\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (720, 7, '大泽乡起义的领导人、地点和口号是什么？', 0, '', '', '', 0, 0, '领导人是陈胜、吴广；地点是大泽乡；口号是“王侯将相宁有种乎”。', '考查大泽乡起义基本要素。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (721, 7, '陈胜、吴广起义的历史地位和影响是什么？', 0, '', '', '', 0, 0, '地位：陈胜、吴广起义是中国历史上第一次农民大起义。影响：沉重地打击了秦王朝的统治，他们的革命首创精神鼓舞了千百万劳动人民起来反抗残暴的统治。', '本题考查大泽乡起义的地位与影响，注意“第一次农民大起义”的表述。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (722, 1, '陈胜、吴广起义的历史地位是（　）', 0, '', '', '中国历史上第一次农民大起义\n中国历史上第二次农民起义\n资产阶级革命\n奴隶反抗奴隶主的起义', 0, 0, 'A', '陈胜、吴广起义是中国历史上第一次农民大起义。', 0, '[\"中国历史上第一次农民大起义\",\"中国历史上第二次农民起义\",\"资产阶级革命\",\"奴隶反抗奴隶主的起义\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (723, 7, '陈胜、吴广起义的过程如何？', 0, '', '', '', 0, 0, '大泽乡起义→占领陈县，建立张楚政权→起义军不断壮大→直逼咸阳，在骊山与秦军交战→失败。', '考查起义过程。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (724, 1, '公元前207年在巨鹿之战中以少胜多、歼灭秦军主力的是（　）', 0, '', '', '项羽\n刘邦\n陈胜\n吴广', 0, 0, 'A', '公元前207年巨鹿之战，项羽军队以少胜多，歼灭秦军主力。', 0, '[\"项羽\",\"刘邦\",\"陈胜\",\"吴广\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (725, 1, '巨鹿之战的特点是（　）', 0, '', '', '以少胜多\n以多胜少\n不战而降\n长期相持', 0, 0, 'A', '巨鹿之战中项羽以少胜多，歼灭秦军主力。', 0, '[\"以少胜多\",\"以多胜少\",\"不战而降\",\"长期相持\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (726, 7, '巨鹿之战的时间、双方和结果是什么？', 0, '', '', '', 0, 0, '公元前207年，秦军对项羽军队，项羽以少胜多，歼灭秦军主力。', '考查巨鹿之战。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (727, 1, '秦朝灭亡的时间和标志是（　）', 0, '', '', '公元前207年，秦王子婴出城投降\n公元前209年，大泽乡起义爆发\n公元前221年，秦统一六国\n公元前202年，刘邦称帝', 0, 0, 'A', '公元前207年，刘邦直抵咸阳，秦王子婴出城投降，秦朝灭亡。', 0, '[\"公元前207年，秦王子婴出城投降\",\"公元前209年，大泽乡起义爆发\",\"公元前221年，秦统一六国\",\"公元前202年，刘邦称帝\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (728, 1, '秦朝灭亡时在位的君主是（　）', 0, '', '', '子婴\n胡亥\n嬴政\n扶苏', 0, 0, 'A', '公元前207年秦王子婴出城投降，秦朝灭亡。', 0, '[\"子婴\",\"胡亥\",\"嬴政\",\"扶苏\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (729, 7, '秦朝是怎样灭亡的？', 0, '', '', '', 0, 0, '巨鹿之战后秦军主力被歼灭，刘邦抓住时机直抵秦都咸阳，公元前207年秦王子婴出城投降，秦朝灭亡。', '考查秦朝灭亡过程。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (730, 1, '从秦朝速亡中可得出的启示是（　）', 0, '', '', '得民心者得天下，失民心者失天下\n统一必然导致王朝灭亡\n中央集权制度不可取\n严刑峻法有利于长治久安', 0, 0, 'A', '秦因暴政失去民心而速亡，说明得民心者得天下，失民心者失天下，统治者应爱惜民力。', 0, '[\"得民心者得天下，失民心者失天下\",\"统一必然导致王朝灭亡\",\"中央集权制度不可取\",\"严刑峻法有利于长治久安\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (731, 1, '秦朝速亡说明（　）', 0, '', '', '暴政必然失去民心，导致王朝灭亡\n统一不利于社会稳定\n法律越严越好\n君主不应集权', 0, 0, 'A', '秦因暴政失民心而速亡，说明得民心者得天下，失民心者失天下。', 0, '[\"暴政必然失去民心，导致王朝灭亡\",\"统一不利于社会稳定\",\"法律越严越好\",\"君主不应集权\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (732, 7, '从秦朝的兴亡中我们可以得到什么启示？', 0, '', '', '', 0, 0, '得民心者得天下，失民心者失天下。统治者要爱惜民力、施行仁政，才能长治久安。', '考查秦亡启示。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (733, 1, '楚汉之争的交战双方是（　）', 0, '', '', '项羽与刘邦\n秦国与东方六国\n秦军与项羽军队\n王莽与刘秀', 0, 0, 'A', '秦亡后，项羽、刘邦双方为争夺国家统治权展开争战，史称“楚汉之争”。', 0, '[\"项羽与刘邦\",\"秦国与东方六国\",\"秦军与项羽军队\",\"王莽与刘秀\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (734, 1, '楚汉之争发生的时间是（　）', 0, '', '', '秦亡后（公元前206—前202年）\n秦统一六国之前\n西汉末年\n东汉末年', 0, 0, 'A', '秦亡后项羽、刘邦争夺统治权，史称楚汉之争。', 0, '[\"秦亡后（公元前206—前202年）\",\"秦统一六国之前\",\"西汉末年\",\"东汉末年\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (735, 7, '楚汉之争的结果如何？', 0, '', '', '', 0, 0, '刘邦战胜项羽，于公元前202年建立西汉，定都长安。', '考查楚汉之争结果。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (736, 1, '楚汉之争的性质是（　）', 0, '', '', '统治阶级争夺国家统治权的战争\n反抗暴秦的农民起义\n民族之间的战争\n诸侯争霸战争', 0, 0, 'A', '秦末农民起义是反抗暴秦的农民起义，而楚汉之争是统治阶级争夺国家统治权的战争。', 0, '[\"统治阶级争夺国家统治权的战争\",\"反抗暴秦的农民起义\",\"民族之间的战争\",\"诸侯争霸战争\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (737, 1, '秦末农民起义与楚汉之争的性质分别是（　）', 0, '', '', '反抗暴秦的农民起义；统治阶级争夺国家统治权的战争\n都是农民起义\n都是诸侯争霸战争\n都是民族战争', 0, 0, 'A', '秦末农民起义反抗暴秦，楚汉之争则是统治阶级争夺统治权的战争。', 0, '[\"反抗暴秦的农民起义；统治阶级争夺国家统治权的战争\",\"都是农民起义\",\"都是诸侯争霸战争\",\"都是民族战争\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (738, 7, '为什么说楚汉之争不是农民起义？', 0, '', '', '', 0, 0, '因为楚汉之争发生在秦朝灭亡之后，交战双方项羽和刘邦都是统治阶级的代表，目的是争夺国家统治权，因此属于统治阶级内部的战争。', '考查楚汉之争的性质。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (739, 1, '西汉建立的时间、建立者和都城分别是（　）', 0, '', '', '公元前202年、刘邦、长安\n公元前221年、嬴政、咸阳\n公元25年、刘秀、洛阳\n公元前1046年、周武王、镐京', 0, 0, 'A', '公元前202年刘邦建立西汉，定都长安，刘邦即汉高祖。', 0, '[\"公元前202年、刘邦、长安\",\"公元前221年、嬴政、咸阳\",\"公元25年、刘秀、洛阳\",\"公元前1046年、周武王、镐京\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (740, 1, '刘邦建立西汉后被尊称为（　）', 0, '', '', '汉高祖\n汉文帝\n汉武帝\n光武帝', 0, 0, 'A', '刘邦即汉高祖；汉文帝、汉景帝开创“文景之治”；光武帝建立东汉。', 0, '[\"汉高祖\",\"汉文帝\",\"汉武帝\",\"光武帝\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (741, 7, '西汉是怎样建立的？', 0, '', '', '', 0, 0, '秦亡后刘邦在楚汉之争中战胜项羽，于公元前202年称帝，建立西汉，定都长安。', '考查西汉建立。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (742, 7, '汉高祖实行休养生息政策的背景和目的是什么？', 0, '', '', '', 0, 0, '背景：汉高祖吸取秦朝因暴政而亡的教训。目的：为了巩固政权和稳定社会局势。', '本题考查休养生息政策，注意“吸取秦亡教训”这一背景。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (743, 1, '汉初实行休养生息政策的直接目的是（　）', 0, '', '', '恢复生产、稳定社会、巩固政权\n扩大疆域\n加强思想控制\n增加军费开支', 0, 0, 'A', '休养生息的目的是巩固政权和稳定社会局势，恢复发展生产。', 0, '[\"恢复生产、稳定社会、巩固政权\",\"扩大疆域\",\"加强思想控制\",\"增加军费开支\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (744, 7, '汉高祖为什么采取休养生息政策？', 0, '', '', '', 0, 0, '汉高祖吸取秦朝因暴政而亡的教训，为巩固政权、稳定社会局势、恢复和发展生产，采取了休养生息政策。', '考查休养生息政策的原因。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (745, 1, '汉高祖休养生息政策中直接增加农业劳动力的措施是（　）', 0, '', '', '让士兵复员还乡务农，释放部分奴婢为平民\n减轻农民赋税\n减免徭役和兵役\n对匈奴采取和亲政策', 0, 0, 'A', '士兵复员还乡务农、释放奴婢为平民，增加了农业劳动力；轻徭薄赋稳定民心，和亲营造相对和平的环境。', 0, '[\"让士兵复员还乡务农，释放部分奴婢为平民\",\"减轻农民赋税\",\"减免徭役和兵役\",\"对匈奴采取和亲政策\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (746, 1, '汉高祖对匈奴采取的政策是（　）', 0, '', '', '和亲\n北击匈奴\n断绝往来\n经济封锁', 0, 0, 'A', '汉高祖对匈奴采取和亲政策，营造了相对和平的环境，促进民族交往交流交融。', 0, '[\"和亲\",\"北击匈奴\",\"断绝往来\",\"经济封锁\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (747, 7, '汉高祖采取哪些措施恢复经济？', 0, '', '', '', 0, 0, '士兵复员还乡务农；释放部分奴婢为平民；减轻农民赋税；减免徭役和兵役；对匈奴采取和亲政策。', '考查汉高祖的治国措施。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (748, 1, '下列不属于“文景之治”措施的是（　）', 0, '', '', '罢黜百家，尊崇儒术\n以农为本\n轻徭薄赋\n提倡勤俭治国，减轻刑罚', 0, 0, 'A', '“文景之治”的措施是以农为本、轻徭薄赋、提倡勤俭治国、减轻刑罚；罢黜百家、尊崇儒术是汉武帝的措施。', 0, '[\"罢黜百家，尊崇儒术\",\"以农为本\",\"轻徭薄赋\",\"提倡勤俭治国，减轻刑罚\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (749, 1, '“文景之治”出现在哪两位皇帝统治时期（　）', 0, '', '', '汉文帝、汉景帝\n汉高祖、汉文帝\n汉武帝\n光武帝', 0, 0, 'A', '汉文帝、汉景帝时期继续实行休养生息政策，出现“文景之治”。', 0, '[\"汉文帝、汉景帝\",\"汉高祖、汉文帝\",\"汉武帝\",\"光武帝\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (750, 7, '“文景之治”局面出现的原因是什么？', 0, '', '', '', 0, 0, '统治者吸取秦亡教训，继续实行休养生息政策：以农为本、轻徭薄赋、提倡勤俭治国、减轻刑罚，从而出现政治清明、经济发展、人口增长的局面。', '考查“文景之治”的原因。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (751, 7, '“文景之治”的历史地位和作用是什么？', 0, '', '', '', 0, 0, '文景时期政治清明，经济发展，人口增长，人民生活安定，历史上称为“文景之治”。它是中国封建社会第一个盛世局面，为汉武帝巩固“大一统”的局面奠定了物质基础。', '本题考查“文景之治”，注意“第一个盛世局面”和为汉武帝奠定物质基础。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (752, 1, '“文景之治”是（　）', 0, '', '', '中国封建社会第一个盛世局面\n中国封建社会第二个盛世局面\n西汉的衰世\n东汉的盛世', 0, 0, 'A', '“文景之治”是中国封建社会第一个盛世局面。', 0, '[\"中国封建社会第一个盛世局面\",\"中国封建社会第二个盛世局面\",\"西汉的衰世\",\"东汉的盛世\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (753, 7, '“文景之治”为哪一局面奠定了物质基础？', 0, '', '', '', 0, 0, '为汉武帝巩固“大一统”的局面奠定了物质基础。', '考查“文景之治”的作用。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (754, 7, '比较秦亡与汉兴的原因，可以得到什么启示？', 0, '', '', '', 0, 0, '秦亡原因：统治残暴，赋税沉重，徭役兵役繁重，法律严苛，社会矛盾尖锐。汉兴原因：吸取秦亡的教训，采用休养生息政策，勤于政事，轻徭薄赋，发展生产，提倡节俭。启示：统治者应当爱惜民力，以身作则，重视农业生产；民生是人民幸福之基、社会和谐之本。', '本题考查秦亡汉兴的比较，须分列原因并落到民本思想上。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (755, 1, '秦亡与汉兴的根本区别在于（　）', 0, '', '', '是否爱惜民力、施行仁政\n是否统一文字\n是否修筑长城\n是否北击匈奴', 0, 0, 'A', '秦因暴政失民心而亡，汉初因休养生息得民心而兴。', 0, '[\"是否爱惜民力、施行仁政\",\"是否统一文字\",\"是否修筑长城\",\"是否北击匈奴\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (756, 7, '汉初统治者从秦亡中吸取了什么教训？', 0, '', '', '', 0, 0, '认识到暴政会失去民心，因此轻徭薄赋、休养生息、重视农业生产、提倡节俭，努力缓和社会矛盾、稳定统治。', '考查秦亡汉兴的比较。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (757, 1, '“大一统”是指中央在哪些方面进行统一领导（　）', 0, '', '', '政治、经济、思想、文化、军事等各方面\n只指政治上的统一\n只指思想上的统一\n只指军事上的征服', 0, 0, 'A', '“大一统”指中央在政治、经济、思想、文化、军事等各方面进行统一领导，形成中央高度集权的政治局面，其涵盖范围比“统一”要广得多。', 0, '[\"政治、经济、思想、文化、军事等各方面\",\"只指政治上的统一\",\"只指思想上的统一\",\"只指军事上的征服\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (758, 1, '“大一统”指的是（　）', 0, '', '', '中央加强对政治、经济、思想文化等方面的统一领导，形成高度中央集权的政治局面\n疆域面积空前辽阔\n民族数量众多\n社会经济高度繁荣', 0, 0, 'A', '“大一统”是中央加强对政治、经济、思想文化等各方面的统一领导，形成高度中央集权的政治局面。', 0, '[\"中央加强对政治、经济、思想文化等方面的统一领导，形成高度中央集权的政治局面\",\"疆域面积空前辽阔\",\"民族数量众多\",\"社会经济高度繁荣\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (759, 7, '汉武帝巩固大一统的目的是什么？', 0, '', '', '', 0, 0, '为加强中央集权、巩固西汉王朝的统治，解决诸侯王势力过大、匈奴威胁、思想不统一等问题，汉武帝从政治、思想、经济和军事等方面采取措施巩固大一统。', '考查汉武帝巩固大一统的目的。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (760, 1, '汉武帝为削弱地方诸侯势力而采纳主父偃建议实行的措施是（　）', 0, '', '', '推恩令\n分封制\n郡县制\n盐铁官营', 0, 0, 'A', '推恩令将封地再次分封给诸侯子弟作为侯国，侯国越来越多，诸侯王封地和势力越来越小。', 0, '[\"推恩令\",\"分封制\",\"郡县制\",\"盐铁官营\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (761, 1, '“推恩令”的提出者是（　）', 0, '', '', '主父偃\n董仲舒\n晁错\n张骞', 0, 0, 'A', '汉武帝采纳主父偃的建议实行“推恩令”。', 0, '[\"主父偃\",\"董仲舒\",\"晁错\",\"张骞\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (762, 7, '“推恩令”是怎样削弱诸侯王势力的？', 0, '', '', '', 0, 0, '汉武帝下诏允许诸侯王除以嫡长子继承王位外，将封地再分封给其他子弟，使诸侯王的封地和势力越来越小，从而大大削弱了诸侯王的势力，加强了中央集权。', '考查推恩令。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (763, 1, '汉武帝将铸币权收归中央，统一铸造的货币是（　）', 0, '', '', '五铢钱\n半两钱\n开元通宝\n交子', 0, 0, 'A', '汉武帝把铸币权收归中央，统一铸造五铢钱；设盐铁官，实行盐铁和酒的官营、专卖。', 0, '[\"五铢钱\",\"半两钱\",\"开元通宝\",\"交子\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (764, 1, '汉武帝统一铸造的钱币是（　）', 0, '', '', '五铢钱\n半两钱\n开元通宝\n交子', 0, 0, 'A', '汉武帝把铸币权收归中央，统一铸造五铢钱，并实行盐铁官营、专卖。', 0, '[\"五铢钱\",\"半两钱\",\"开元通宝\",\"交子\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (765, 7, '汉武帝统一铸币与盐铁官营的内容和作用是什么？', 0, '', '', '', 0, 0, '把铸币权收归中央，统一铸造五铢钱；实行盐铁官营、专卖。作用：加强了朝廷对社会经济的控制，使国家财政状况有很大改善，为许多政策的推行奠定了经济基础。', '考查统一铸币与盐铁官营。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (766, 1, '汉武帝为平抑物价、抑制富商大贾采取的措施是（　）', 0, '', '', '统一调配物资\n设置盐铁官\n实行推恩令\n罢黜百家，尊崇儒术', 0, 0, 'A', '汉武帝统一调配物资、平抑物价，征收车船税，抑制富商大贾。', 0, '[\"统一调配物资\",\"设置盐铁官\",\"实行推恩令\",\"罢黜百家，尊崇儒术\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (767, 1, '汉武帝为平抑物价采取的措施是（　）', 0, '', '', '在全国范围内统一调配物资\n放任商人囤积居奇\n降低商人赋税\n取消对市场的管理', 0, 0, 'A', '汉武帝在全国范围内统一调配物资，平抑物价。', 0, '[\"在全国范围内统一调配物资\",\"放任商人囤积居奇\",\"降低商人赋税\",\"取消对市场的管理\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (768, 7, '汉武帝为什么要统一调配物资、平抑物价？', 0, '', '', '', 0, 0, '为抑制商人囤积居奇，稳定市场物价，增加国家的财政收入，加强朝廷对经济的控制。', '考查平抑物价的目的。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (769, 1, '向汉武帝提出“罢黜百家，尊崇儒术”的是（　）', 0, '', '', '董仲舒\n主父偃\n桑弘羊\n卫青', 0, 0, 'A', '董仲舒提出“罢黜百家，尊崇儒术”；主父偃提出推恩令；桑弘羊主持经济改革；卫青是北击匈奴的将领。', 0, '[\"董仲舒\",\"主父偃\",\"桑弘羊\",\"卫青\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (770, 1, '提出“罢黜百家，尊崇儒术”的是（　）', 0, '', '', '董仲舒\n主父偃\n张骞\n司马迁', 0, 0, 'A', '汉武帝接受董仲舒的建议，把儒家学说立为正统思想。', 0, '[\"董仲舒\",\"主父偃\",\"张骞\",\"司马迁\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (771, 7, '汉武帝是怎样把儒家学说立为正统思想的？', 0, '', '', '', 0, 0, '接受董仲舒“罢黜百家，尊崇儒术”的建议，排斥其他学派；在长安兴办太学，以《诗经》《尚书》《礼记》《易经》《春秋》等儒家经典为教材，培养儒学人才。', '考查尊崇儒术的措施。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (772, 7, '“罢黜百家，尊崇儒术”产生了什么影响？', 0, '', '', '', 0, 0, '儒学成为国家的统治思想，居于主导地位，为历代王朝所推崇，影响深远。', '本题考查尊崇儒术的影响，还可联系汉代在长安兴办太学、以儒家经典为教材。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (773, 1, '儒学成为正统思想后，士人做官的主要途径是（　）', 0, '', '', '学习儒家经典，通过太学等途径入仕\n依靠世袭爵位\n依靠军功授爵\n依靠经商致富', 0, 0, 'A', '儒学成为正统后，士人主要通过学习儒家经典、由太学培养而入仕。', 0, '[\"学习儒家经典，通过太学等途径入仕\",\"依靠世袭爵位\",\"依靠军功授爵\",\"依靠经商致富\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (774, 7, '儒学成为正统思想有什么影响？', 0, '', '', '', 0, 0, '儒学从此居于主导地位，为历代王朝所推崇；儒家忠君守礼的思想成为大一统政权的精神支柱，对中国社会影响十分深远。', '考查儒学正统地位的影响。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (775, 1, '公元前119年率军在漠北战役中大败匈奴的将领是（　）', 0, '', '', '卫青、霍去病\n蒙恬、王翦\n班超、甘英\n李广、周亚夫', 0, 0, 'A', '公元前119年，卫青、霍去病率军在漠北战役中大败匈奴，匈奴再无力与西汉对抗。', 0, '[\"卫青、霍去病\",\"蒙恬、王翦\",\"班超、甘英\",\"李广、周亚夫\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (776, 1, '漠北战役的结果是（　）', 0, '', '', '卫青、霍去病大败匈奴\n汉军全军覆没\n匈奴攻入长安\n双方议和', 0, 0, 'A', '汉武帝派卫青、霍去病出击匈奴，漠北战役中匈奴大败。', 0, '[\"卫青、霍去病大败匈奴\",\"汉军全军覆没\",\"匈奴攻入长安\",\"双方议和\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (777, 7, '汉武帝北击匈奴采取了哪些行动？结果如何？', 0, '', '', '', 0, 0, '派卫青、霍去病率精骑多次出击匈奴，夺取河套和河西走廊地区；漠北战役中大败匈奴，使匈奴再也无力与西汉对抗。', '考查北击匈奴。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (778, 7, '汉武帝设置河西四郡有什么作用？', 0, '', '', '', 0, 0, '促进了河西走廊地区的开发，加强了中央对西域的控制，保障了丝绸之路的畅通与安全，维护了国家统一，推动了当地经济的繁荣和中外文化的交流融合。', '本题考查河西四郡，可联系丝绸之路的畅通作答。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (779, 1, '汉武帝夺取河西走廊后设置的河西四郡是（　）', 0, '', '', '武威、张掖、酒泉、敦煌\n敦煌、玉门、阳关、楼兰\n长安、洛阳、邯郸、临淄\n龟兹、疏勒、于阗、莎车', 0, 0, 'A', '汉武帝在河西走廊设置武威、张掖、酒泉、敦煌四郡。', 0, '[\"武威、张掖、酒泉、敦煌\",\"敦煌、玉门、阳关、楼兰\",\"长安、洛阳、邯郸、临淄\",\"龟兹、疏勒、于阗、莎车\"]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (780, 7, '河西四郡的设置对丝绸之路有什么意义？', 0, '', '', '', 0, 0, '加强了对河西走廊地区的控制，保障了丝绸之路的畅通，促进了中原与西域的经济文化交流。', '考查河西四郡的作用。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (781, 7, '如何评价汉武帝？', 0, '', '', '', 0, 0, '汉武帝在位时，通过颁布推恩令、盐铁官营、统一铸币、平抑物价、罢黜百家尊崇儒术、北击匈奴等措施，巩固了大一统局面，使西汉王朝进入鼎盛时期；但他连年用兵，赋役繁重，也给社会带来沉重负担。总体来看，他是一位雄才大略、功大于过的封建帝王。', '本题考查对汉武帝的评价，须一分为二、史论结合。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (782, 1, '下列不属于汉武帝巩固大一统措施的是（　）', 0, '', '', '实行分封制\n颁布推恩令\n尊崇儒术\n盐铁官营', 0, 0, 'A', '汉武帝实行推恩令而非分封制，其他三项均为巩固大一统的措施。', 0, '[\"实行分封制\",\"颁布推恩令\",\"尊崇儒术\",\"盐铁官营\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (783, 7, '我们应该怎样评价汉武帝？', 0, '', '', '', 0, 0, '汉武帝是一位雄才大略的皇帝，他从政治、思想、经济和军事等方面巩固了大一统，使西汉王朝开始进入鼎盛时期；但他连年用兵、徭役繁重，也给人民带来沉重负担。', '考查评价汉武帝。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (784, 1, '东汉建立于公元25年，其建立者和都城分别是（　）', 0, '', '', '刘秀、洛阳\n刘邦、长安\n王莽、长安\n刘备、成都', 0, 0, 'A', '公元25年刘秀（光武帝）建立东汉，定都洛阳。', 0, '[\"刘秀、洛阳\",\"刘邦、长安\",\"王莽、长安\",\"刘备、成都\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (785, 1, '东汉建立于（　）', 0, '', '', '公元25年\n公元前202年\n公元前221年\n公元220年', 0, 0, 'A', '公元25年刘秀称帝，定都洛阳，史称东汉。', 0, '[\"公元25年\",\"公元前202年\",\"公元前221年\",\"公元220年\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (786, 7, '东汉是怎样建立的？', 0, '', '', '', 0, 0, '西汉后期朝政腐败，王莽夺权建立新朝，其统治被农民起义推翻。刘邦九世孙刘秀于公元25年称帝，定都洛阳，史称东汉，刘秀就是光武帝。', '考查东汉建立。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (787, 1, '光武帝为缓和阶级矛盾采取的措施是（　）', 0, '', '', '释放奴婢、减轻赋税、减轻刑罚\n罢黜百家、尊崇儒术\n统一铸币、盐铁官营\n颁布推恩令', 0, 0, 'A', '光武帝多次下令释放奴婢，减轻赋税和刑罚，增加了劳动力，缓和了阶级矛盾。', 0, '[\"释放奴婢、减轻赋税、减轻刑罚\",\"罢黜百家、尊崇儒术\",\"统一铸币、盐铁官营\",\"颁布推恩令\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (788, 1, '光武帝为巩固统治采取的主要政策是（　）', 0, '', '', '休养生息\n盐铁官营\n颁布推恩令\n焚书坑儒', 0, 0, 'A', '光武帝多次下诏释放奴婢、减轻刑法，注重农业生产，实行休养生息政策。', 0, '[\"休养生息\",\"盐铁官营\",\"颁布推恩令\",\"焚书坑儒\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (789, 7, '光武帝采取了哪些措施巩固统治？', 0, '', '', '', 0, 0, '①多次下令释放奴婢、减轻刑法；②合并郡县，裁减官员，加强对官吏的监督，惩处贪官污吏；③允许北方各族内迁，缓和民族矛盾；④注重农业生产，实行休养生息政策。', '考查光武帝的措施。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (790, 1, '东汉农业发展的突出表现是（　）', 0, '', '', '使用二牛一人一犁的耕作方法\n出现曲辕犁\n推广代田法\n使用筒车灌溉', 0, 0, 'A', '东汉使用二牛一人一犁的耕作方法，提高了农业生产效率；王景受命治理黄河，被淹没的土地变成了良田。', 0, '[\"使用二牛一人一犁的耕作方法\",\"出现曲辕犁\",\"推广代田法\",\"使用筒车灌溉\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (791, 1, '东汉社会发展的重要表现是（　）', 0, '', '', '社会安定，经济恢复发展，人口增长\n出现纸币交子\n实行行省制\n开凿大运河', 0, 0, 'A', '光武中兴使社会安定、经济恢复发展、人口增长，出现比较安定的局面。', 0, '[\"社会安定，经济恢复发展，人口增长\",\"出现纸币交子\",\"实行行省制\",\"开凿大运河\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (792, 7, '“光武中兴”时期东汉社会发展的表现有哪些？', 0, '', '', '', 0, 0, '社会比较安定，经济恢复发展，人口不断增长，出现了比较安定的局面，史称“光武中兴”。', '考查东汉社会发展。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (793, 7, '东汉外戚宦官交替专权的实质和影响是什么？', 0, '', '', '', 0, 0, '实质：封建君主专制制度和皇位世袭制的产物。影响：导致政治腐朽不堪，民生困苦，社会混乱，动摇了东汉的统治。', '本题考查外戚宦官交替专权，注意实质与影响的区分。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (794, 1, '东汉中期以后政治的特点是（　）', 0, '', '', '外戚与宦官交替专权\n君主专制空前强化\n诸侯割据混战\n士族门阀专权', 0, 0, 'A', '东汉中期以后皇帝大多年幼，形成外戚与宦官交替专权的局面。', 0, '[\"外戚与宦官交替专权\",\"君主专制空前强化\",\"诸侯割据混战\",\"士族门阀专权\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (795, 7, '外戚与宦官交替专权的局面是怎样形成的？', 0, '', '', '', 0, 0, '东汉中期以后皇帝大多年幼，太后临朝，依靠外戚掌权；皇帝长大后依靠宦官除掉外戚，宦官又掌握大权，如此反复，形成外戚与宦官交替专权的局面，使政治腐朽不堪。', '考查外戚宦官交替专权。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (796, 1, '东汉豪强大族势力膨胀的政治影响是（　）', 0, '', '', '影响地方政权，成为东汉晚期出现割据局面的重要因素\n加强了中央集权\n促进了商品经济的发展\n使国家长期保持统一稳定', 0, 0, 'A', '豪强大族在政治上影响地方政权，是东汉晚期出现割据局面的重要因素。', 0, '[\"影响地方政权，成为东汉晚期出现割据局面的重要因素\",\"加强了中央集权\",\"促进了商品经济的发展\",\"使国家长期保持统一稳定\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (797, 1, '东汉豪强大族势力膨胀的表现是（　）', 0, '', '', '占有大量土地、宾客和部曲，控制地方\n势力不断削弱\n完全依赖中央\n被朝廷彻底消灭', 0, 0, 'A', '豪强大族占有大量土地、宾客和部曲，控制地方，势力不断膨胀。', 0, '[\"占有大量土地、宾客和部曲，控制地方\",\"势力不断削弱\",\"完全依赖中央\",\"被朝廷彻底消灭\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (798, 7, '豪强大族势力膨胀对东汉统治有什么影响？', 0, '', '', '', 0, 0, '造成地方势力坐大、土地兼并严重，削弱中央对地方的控制，加剧社会矛盾，成为东汉末年割据混战的基础。', '考查豪强大族膨胀的影响。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (799, 1, '东汉末年黄巾起义爆发的根本原因是（　）', 0, '', '', '东汉后期阶级矛盾和统治集团内部矛盾尖锐\n遇雨误期，按律当斩\n外敌入侵\n匈奴南下', 0, 0, 'A', '黄巾起义的根本原因是东汉后期阶级矛盾和统治集团内部矛盾非常尖锐；“遇雨误期”是大泽乡起义的直接原因。', 0, '[\"东汉后期阶级矛盾和统治集团内部矛盾尖锐\",\"遇雨误期，按律当斩\",\"外敌入侵\",\"匈奴南下\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (800, 1, '黄巾起义爆发的根本原因是（　）', 0, '', '', '东汉后期政治腐败、民不聊生\n张角创立太平道\n遇雨误期当斩\n匈奴大举入侵', 0, 0, 'A', '根本原因是东汉后期朝政腐败、统治黑暗、民不聊生；宗教组织只是发动方式。', 0, '[\"东汉后期政治腐败、民不聊生\",\"张角创立太平道\",\"遇雨误期当斩\",\"匈奴大举入侵\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (801, 7, '黄巾起义爆发的原因是什么？', 0, '', '', '', 0, 0, '东汉后期朝政腐败，外戚与宦官交替专权，豪强地主兼并土地，加之自然灾害频繁，人民生活困苦，社会矛盾尖锐，最终激起了黄巾起义。', '考查黄巾起义原因。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (802, 1, '黄巾起义的时间、领导者和口号分别是（　）', 0, '', '', '184年、张角、“苍天已死，黄天当立，岁在甲子，天下大吉”\n前209年、陈胜、“王侯将相宁有种乎”\n前207年、项羽、“尊王攘夷”\n25年、刘秀、“得民心者得天下”', 0, 0, 'A', '184年张角创立太平道，领导黄巾起义，口号是“苍天已死，黄天当立，岁在甲子，天下大吉”。', 0, '[\"184年、张角、“苍天已死，黄天当立，岁在甲子，天下大吉”\",\"前209年、陈胜、“王侯将相宁有种乎”\",\"前207年、项羽、“尊王攘夷”\",\"25年、刘秀、“得民心者得天下”\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (803, 1, '黄巾起义爆发于（　）', 0, '', '', '184年\n209年\n200年\n220年', 0, 0, 'A', '184年张角领导黄巾起义。', 0, '[\"184年\",\"209年\",\"200年\",\"220年\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (804, 7, '黄巾起义的领导人、组织准备和特点是什么？', 0, '', '', '', 0, 0, '领导人是张角；他创立太平道，经过十多年准备，利用宗教组织发动群众；184年起义爆发，起义军头裹黄巾，是一场有组织、有准备的农民大起义。', '考查黄巾起义。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (805, 7, '黄巾起义有什么特点和影响？', 0, '', '', '', 0, 0, '特点：是一场有组织的大规模农民大起义，历时9个月最后被镇压下去。影响：沉重打击了东汉的统治，使其名存实亡，瓦解了东汉政权，但未推翻东汉统治。', '本题考查黄巾起义，特点与影响分开作答。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (806, 1, '黄巾起义的影响是（　）', 0, '', '', '沉重打击了东汉统治，使其一蹶不振\n直接推翻了东汉王朝\n建立了农民政权\n加强了中央集权', 0, 0, 'A', '黄巾起义虽被镇压，但沉重打击了东汉统治，使东汉政权一蹶不振。', 0, '[\"沉重打击了东汉统治，使其一蹶不振\",\"直接推翻了东汉王朝\",\"建立了农民政权\",\"加强了中央集权\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (807, 7, '黄巾起义的结果和影响是什么？', 0, '', '', '', 0, 0, '起义历时9个月被镇压而失败，但沉重打击了东汉的统治，使东汉政权一蹶不振。', '考查黄巾起义结果与影响。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (808, 7, '比较陈胜、吴广起义与黄巾起义的异同。', 0, '', '', '', 0, 0, '相同：都是中国历史上著名的农民大起义，都是有组织、有准备的农民大起义，都沉重打击了当时的统治，都以失败告终。不同：大泽乡起义是中国历史上第一次农民大起义，爆发于秦末，领导者是陈胜、吴广，口号是“王侯将相宁有种乎”；黄巾起义爆发于东汉末年，领导者是张角，口号是“苍天已死，黄天当立，岁在甲子，天下大吉”，历时9个月被镇压。', '本题考查两次农民起义的比较，按“同—异”结构作答。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (809, 1, '与大泽乡起义相比，黄巾起义的不同点是（　）', 0, '', '', '经过长期准备，利用宗教组织发动群众\n提出了“王侯将相宁有种乎”的口号\n建立了张楚政权\n直接导致王朝灭亡', 0, 0, 'A', '黄巾起义经长期准备、利用宗教组织发动；大泽乡起义则是仓促发动。', 0, '[\"经过长期准备，利用宗教组织发动群众\",\"提出了“王侯将相宁有种乎”的口号\",\"建立了张楚政权\",\"直接导致王朝灭亡\"]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (810, 7, '比较大泽乡起义与黄巾起义的相同点和不同点。', 0, '', '', '', 0, 0, '相同点：都是反抗暴政的农民起义，都被镇压而失败，都沉重打击了当时的统治。不同点：大泽乡起义是中国历史上第一次农民大起义，仓促发动；黄巾起义经过长期准备、利用宗教组织发动群众，规模更大、有组织有准备。', '考查两次农民起义比较。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (811, 1, '汉代把今天新疆和更远的广大地区称为西域，其东界是（　）', 0, '', '', '阳关、玉门关\n嘉峪关\n山海关\n函谷关', 0, 0, 'A', '汉代把阳关、玉门关以西，今天新疆和更远的广大地区称作西域。', 0, '[\"阳关、玉门关\",\"嘉峪关\",\"山海关\",\"函谷关\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (812, 1, '汉代所说的“西域”指的是（　）', 0, '', '', '玉门关、阳关以西，葱岭以东的广大地区\n中原地区\n河西走廊以东地区\n长江以南地区', 0, 0, 'A', '汉代西域指玉门关、阳关以西，葱岭以东，今新疆天山南北等地区。', 0, '[\"玉门关、阳关以西，葱岭以东的广大地区\",\"中原地区\",\"河西走廊以东地区\",\"长江以南地区\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (813, 7, '汉代西域的地理范围是怎样的？', 0, '', '', '', 0, 0, '汉代西域指玉门关、阳关以西，葱岭以东，今新疆天山南北等地区。', '考查西域的地理范围。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (814, 1, '张骞第一次出使西域的目的是（　）', 0, '', '', '联络大月氏夹击匈奴\n促进中外贸易\n开通丝绸之路\n传播佛教', 0, 0, 'A', '张骞第一次出使西域的目的是联络大月氏夹击匈奴，虽未达成，但了解了西域的具体情况。', 0, '[\"联络大月氏夹击匈奴\",\"促进中外贸易\",\"开通丝绸之路\",\"传播佛教\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (815, 1, '公元前138年张骞出使西域，其使命是（　）', 0, '', '', '联络大月氏夹击匈奴\n开辟丝绸之路\n发展对外贸易\n传播佛教', 0, 0, 'A', '张骞第一次出使西域是为联络大月氏夹击匈奴。', 0, '[\"联络大月氏夹击匈奴\",\"开辟丝绸之路\",\"发展对外贸易\",\"传播佛教\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (816, 7, '张骞第一次出使西域的时间和结果是什么？', 0, '', '', '', 0, 0, '公元前138年出使，途中被匈奴扣留十余年，历尽艰险到达大月氏，但大月氏不愿再与匈奴作战，未能达成联络目的；不过张骞了解了西域各国的地理和物产情况。', '考查张骞第一次出使。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (817, 1, '张骞第二次出使西域的主要成果是（　）', 0, '', '', '促进了汉朝与西域的相互了解与往来，为丝绸之路的开通奠定了基础\n联合大月氏夹击匈奴取得成功\n设置西域都护府\n开通了海上丝绸之路', 0, 0, 'A', '张骞第二次出使西域建立了汉朝与西域的友好关系，促进了相互了解与往来，为丝绸之路的开通奠定基础。', 0, '[\"促进了汉朝与西域的相互了解与往来，为丝绸之路的开通奠定了基础\",\"联合大月氏夹击匈奴取得成功\",\"设置西域都护府\",\"开通了海上丝绸之路\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (818, 1, '张骞第二次出使西域的时间是（　）', 0, '', '', '公元前119年\n公元前138年\n公元前60年\n公元前202年', 0, 0, 'A', '公元前119年张骞再次出使西域。', 0, '[\"公元前119年\",\"公元前138年\",\"公元前60年\",\"公元前202年\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (819, 7, '张骞第二次出使西域的成果是什么？', 0, '', '', '', 0, 0, '公元前119年出使，走访乌孙等国，西域各国纷纷派使节随同回访长安，汉朝与西域的交往日趋频繁。', '考查张骞第二次出使。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (820, 1, '张骞出使西域体现的精神品质是（　）', 0, '', '', '不畏艰险、不屈不挠、持之以恒、报效祖国\n因循守旧、墨守成规\n贪图享乐、安于现状\n争权夺利、明哲保身', 0, 0, 'A', '张骞在出使途中历经艰险仍不改初衷，体现了不畏艰险、不屈不挠、持之以恒、报效祖国的精神。', 0, '[\"不畏艰险、不屈不挠、持之以恒、报效祖国\",\"因循守旧、墨守成规\",\"贪图享乐、安于现状\",\"争权夺利、明哲保身\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (821, 1, '张骞身上体现的精神品质是（　）', 0, '', '', '不畏艰险、勇于开拓、坚韧不拔、忠于使命\n贪图富贵、见风使舵\n畏首畏尾、得过且过\n投机取巧、趋利避害', 0, 0, 'A', '张骞两次出使西域体现出不畏艰险、勇于开拓、坚韧不拔、忠于使命的精神。', 0, '[\"不畏艰险、勇于开拓、坚韧不拔、忠于使命\",\"贪图富贵、见风使舵\",\"畏首畏尾、得过且过\",\"投机取巧、趋利避害\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (822, 7, '张骞出使西域有什么历史意义？', 0, '', '', '', 0, 0, '沟通了中原与西域的联系，使汉朝了解到西域的具体情况，为丝绸之路的开通奠定了基础，促进了汉朝与西域的经济文化交流。', '考查张骞通西域的意义。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (823, 1, '陆上丝绸之路的起点是（　）', 0, '', '', '长安\n洛阳\n成都\n敦煌', 0, 0, 'A', '丝绸之路从长安出发，穿过河西走廊，经西域运往中亚、西亚，再转运到更远的欧洲和北非。', 0, '[\"长安\",\"洛阳\",\"成都\",\"敦煌\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (824, 1, '陆上丝绸之路出发的城市是（　）', 0, '', '', '长安\n洛阳\n成都\n敦煌', 0, 0, 'A', '丝绸之路从长安出发，经河西走廊、今新疆地区，通往中亚、西亚，直达欧洲。', 0, '[\"长安\",\"洛阳\",\"成都\",\"敦煌\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (825, 7, '陆上丝绸之路的路线是怎样的？', 0, '', '', '', 0, 0, '从长安出发，经河西走廊、今新疆地区，通往中亚、西亚，直到欧洲。', '考查丝绸之路路线。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (826, 1, '通过丝绸之路传到西域的中原物产和技术是（　）', 0, '', '', '丝绸、漆器等物品，以及开渠、凿井、铸铁等技术\n葡萄、石榴、核桃\n香料、玻璃\n良种马、苜蓿', 0, 0, 'A', '汉朝传到西域的是丝绸、漆器等物品及开渠、凿井、铸铁等技术；西域传到中原的是核桃、葡萄、石榴、苜蓿、良种马、香料、玻璃等。', 0, '[\"丝绸、漆器等物品，以及开渠、凿井、铸铁等技术\",\"葡萄、石榴、核桃\",\"香料、玻璃\",\"良种马、苜蓿\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (827, 1, '通过丝绸之路传往西方的中国物品是（　）', 0, '', '', '丝绸、漆器、铁器\n葡萄、石榴、香料\n佛教经典\n玻璃、宝石', 0, 0, 'A', '中原的丝绸、漆器、铁器等传往西方；葡萄、石榴、香料、玻璃等由西域传入。', 0, '[\"丝绸、漆器、铁器\",\"葡萄、石榴、香料\",\"佛教经典\",\"玻璃、宝石\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (828, 7, '丝绸之路上的交流内容有哪些？', 0, '', '', '', 0, 0, '中原的丝绸、漆器、铁器等物产以及凿井、铸铁等技术传往西方；西域的良种马、香料、玻璃、宝石、核桃、葡萄、石榴等传入中国，佛教等也传入中国。', '考查丝绸之路交流内容。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (829, 7, '丝绸之路开通有什么意义？', 0, '', '', '', 0, 0, '丝绸之路是古代东西方往来的大动脉，促进了中国同其他国家和地区的贸易与文化交流。', '本题考查丝绸之路的意义，关键词是“大动脉”“贸易与文化交流”。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (830, 1, '丝绸之路被称作（　）', 0, '', '', '古代东西方往来的大动脉\n一条军事通道\n内河航线\n宗教专线', 0, 0, 'A', '丝绸之路是古代东西方往来的大动脉。', 0, '[\"古代东西方往来的大动脉\",\"一条军事通道\",\"内河航线\",\"宗教专线\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (831, 7, '丝绸之路的开通有什么意义？', 0, '', '', '', 0, 0, '它是古代东西方往来的大动脉，对于中国同其他国家和地区的贸易与文化交流起到了极大的促进作用。', '考查丝绸之路的意义。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (832, 1, '海上丝绸之路从中国东南沿海出发，经过的重要海峡是（　）', 0, '', '', '马六甲海峡\n直布罗陀海峡\n白令海峡\n霍尔木兹海峡', 0, 0, 'A', '海上丝绸之路经中南半岛南下，穿过马六甲海峡，通过孟加拉湾沿岸，最远抵达印度半岛南端和斯里兰卡。', 0, '[\"马六甲海峡\",\"直布罗陀海峡\",\"白令海峡\",\"霍尔木兹海峡\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (833, 1, '海上丝绸之路从山东沿岸出发可到达（　）', 0, '', '', '朝鲜、日本\n印度\n埃及\n罗马', 0, 0, 'A', '从山东沿岸出发的海上航线穿过黄海可到达朝鲜、日本。', 0, '[\"朝鲜、日本\",\"印度\",\"埃及\",\"罗马\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (834, 7, '海上丝绸之路的路线是怎样的？', 0, '', '', '', 0, 0, '从山东沿岸出发，穿过黄海到达朝鲜、日本；从东南沿海港口出发，经中南半岛南下，绕过马来半岛，穿过马六甲海峡，通往孟加拉湾沿岸，最远抵达印度半岛南端和锡兰。', '考查海上丝绸之路。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (835, 1, '公元前60年，西汉设置的管理西域的最高长官是（　）', 0, '', '', '西域都护\n郡守\n刺史\n西域长史', 0, 0, 'A', '公元前60年西汉设置西域都护，作为管理西域的最高长官，标志着西域正式归属中央政权。', 0, '[\"西域都护\",\"郡守\",\"刺史\",\"西域长史\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (836, 1, '西汉设置西域都护的时间是（　）', 0, '', '', '公元前60年\n公元前138年\n公元前119年\n公元25年', 0, 0, 'A', '公元前60年，西汉设置西域都护，管理西域事务。', 0, '[\"公元前60年\",\"公元前138年\",\"公元前119年\",\"公元25年\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (837, 7, '西域都护府的设置有什么意义？', 0, '', '', '', 0, 0, '公元前60年西汉设置西域都护，标志着西域正式归属中央政权，今新疆地区成为我国不可分割的一部分。', '考查西域都护府的意义。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (838, 1, '东汉时期经营西域、派甘英出使大秦的是（　）', 0, '', '', '班超\n张骞\n卫青\n霍去病', 0, 0, 'A', '73年东汉出击匈奴，派班超出使西域；班超派甘英出使大秦，开辟了通往西亚的路线。', 0, '[\"班超\",\"张骞\",\"卫青\",\"霍去病\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (839, 1, '东汉时经营西域的著名人物是（　）', 0, '', '', '班超\n张骞\n甘英\n卫青', 0, 0, 'A', '东汉时班超经营西域；甘英是班超派往大秦的使者。', 0, '[\"班超\",\"张骞\",\"甘英\",\"卫青\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (840, 7, '班超经营西域有什么贡献？', 0, '', '', '', 0, 0, '东汉时班超经营西域，使西域各国重新与汉朝建立联系；他还派甘英出使大秦，加强了汉朝与西域乃至更远地区的联系。', '考查班超经营西域。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (841, 1, '改进造纸术、用树皮麻头等原料造纸的是（　）', 0, '', '', '蔡伦\n张衡\n华佗\n张仲景', 0, 0, 'A', '东汉蔡伦总结前人经验，改进造纸工艺，用树皮、麻头等原料造纸，被称为“蔡侯纸”。', 0, '[\"蔡伦\",\"张衡\",\"华佗\",\"张仲景\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (842, 1, '改进造纸术的是（　）', 0, '', '', '蔡伦\n张衡\n华佗\n张仲景', 0, 0, 'A', '东汉蔡伦改进造纸术，用树皮、麻头、破布、旧渔网等原料造纸。', 0, '[\"蔡伦\",\"张衡\",\"华佗\",\"张仲景\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (843, 7, '蔡伦改进造纸术有什么意义？', 0, '', '', '', 0, 0, '他以树皮、麻头、破布、旧渔网等为原料改进造纸术，造出的纸质量提高、成本降低，便于推广使用，促进了文化的传播，是中国对世界文明的伟大贡献之一。', '考查造纸术改进的意义。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (844, 1, '写成《伤寒杂病论》、被后世称为“医圣”的是（　）', 0, '', '', '张仲景\n华佗\n扁鹊\n李时珍', 0, 0, 'A', '东汉末年张仲景写成《伤寒杂病论》，发展了中医理论和治疗方法，提出“治未病”思想，被后世称为“医圣”。', 0, '[\"张仲景\",\"华佗\",\"扁鹊\",\"李时珍\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (845, 1, '被后世尊称为“医圣”的是（　）', 0, '', '', '张仲景\n华佗\n扁鹊\n李时珍', 0, 0, 'A', '东汉张仲景写成《伤寒杂病论》，被后世尊称为“医圣”。', 0, '[\"张仲景\",\"华佗\",\"扁鹊\",\"李时珍\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (846, 7, '张仲景的医学成就和贡献是什么？', 0, '', '', '', 0, 0, '写成《伤寒杂病论》，发展了中医理论和治疗方法，提出要辨证分析病情、对症治疗，还提出“治未病”理论，提倡预防疾病，被后世尊称为“医圣”。', '考查张仲景。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (847, 1, '发明“麻沸散”、创编“五禽戏”的名医是（　）', 0, '', '', '华佗\n张仲景\n扁鹊\n孙思邈', 0, 0, 'A', '华佗擅长用针灸、汤药为人治病，能实施外科手术，发明“麻沸散”，创编“五禽戏”。', 0, '[\"华佗\",\"张仲景\",\"扁鹊\",\"孙思邈\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (848, 1, '华佗制成的麻醉药剂是（　）', 0, '', '', '麻沸散\n五禽戏\n《伤寒杂病论》\n《千金方》', 0, 0, 'A', '华佗制成“麻沸散”，用于麻醉以减轻手术痛苦。', 0, '[\"麻沸散\",\"五禽戏\",\"《伤寒杂病论》\",\"《千金方》\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (849, 7, '华佗在医学上有哪些成就？', 0, '', '', '', 0, 0, '擅长外科手术，制成“麻沸散”用于麻醉、减轻病人痛苦；还模仿虎、鹿、熊、猿、鸟五种动物的活动姿态创编“五禽戏”，帮助人们强身健体。', '考查华佗的成就。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (850, 1, '《九章算术》成书于（　）', 0, '', '', '东汉时期\n西汉时期\n战国时期\n三国时期', 0, 0, 'A', '东汉时期的《九章算术》总结了东汉以前的数学知识，注重实际应用，是当时世界上最先进的数学著作。', 0, '[\"东汉时期\",\"西汉时期\",\"战国时期\",\"三国时期\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (851, 1, '总结了周秦到汉代数学成就的著作是（　）', 0, '', '', '《九章算术》\n《氾胜之书》\n《齐民要术》\n《水经注》', 0, 0, 'A', '东汉成书的《九章算术》总结了周秦到汉代的数学成就。', 0, '[\"《九章算术》\",\"《氾胜之书》\",\"《齐民要术》\",\"《水经注》\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (852, 7, '《九章算术》的内容和地位是什么？', 0, '', '', '', 0, 0, '成书于东汉，总结了周秦到汉代的数学成就，涉及现代初等数学中的算术、代数和几何的大部分内容，其中有些内容在当时世界上具有先进水平。', '考查《九章算术》。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (853, 1, '西汉时期总结农业生产经验的农学著作是（　）', 0, '', '', '《氾胜之书》\n《齐民要术》\n《九章算术》\n《水经注》', 0, 0, 'A', '《氾胜之书》是西汉时期代表性农学著作，总结了农业生产经验和方法。', 0, '[\"《氾胜之书》\",\"《齐民要术》\",\"《九章算术》\",\"《水经注》\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (854, 1, '《氾胜之书》是一部（　）', 0, '', '', '农书\n医书\n数学著作\n史书', 0, 0, 'A', '西汉氾胜之编写的《氾胜之书》是一部农书。', 0, '[\"农书\",\"医书\",\"数学著作\",\"史书\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (855, 7, '《氾胜之书》的内容是什么？', 0, '', '', '', 0, 0, '西汉时氾胜之编写的农书，总结了关中地区的农业生产经验，提出了适时播种、施肥、灌溉等农业生产技术，对农业生产有指导意义。', '考查《氾胜之书》。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (856, 1, '我国古代第一部纪传体通史是（　）', 0, '', '', '《史记》\n《汉书》\n《春秋》\n《资治通鉴》', 0, 0, 'A', '《史记》是我国古代第一部纪传体通史，记述了从传说中的黄帝到汉武帝时的史事。', 0, '[\"《史记》\",\"《汉书》\",\"《春秋》\",\"《资治通鉴》\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (857, 1, '《史记》的作者是（　）', 0, '', '', '司马迁\n班固\n司马光\n屈原', 0, 0, 'A', '《史记》由西汉司马迁编写。', 0, '[\"司马迁\",\"班固\",\"司马光\",\"屈原\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (858, 7, '《史记》的地位是什么？', 0, '', '', '', 0, 0, '记述了从黄帝到汉武帝时期约3000年的史事，是我国第一部纪传体通史，同时也是一部文学名著，被鲁迅誉为“史家之绝唱，无韵之《离骚》”。', '考查《史记》的地位。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (859, 1, '东汉末年张角创立的早期道教派别是（　）', 0, '', '', '太平道\n五斗米道\n全真道\n正一道', 0, 0, 'A', '东汉末年张角创立太平道，张陵创立五斗米道，它们是早期道教的派别，为下层民众所信奉。', 0, '[\"太平道\",\"五斗米道\",\"全真道\",\"正一道\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (860, 1, '我国土生土长的宗教是（　）', 0, '', '', '道教\n佛教\n基督教\n伊斯兰教', 0, 0, 'A', '道教是我国本土宗教，东汉末年兴起。', 0, '[\"道教\",\"佛教\",\"基督教\",\"伊斯兰教\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (861, 7, '道教是怎样兴起的？', 0, '', '', '', 0, 0, '东汉末年道教兴起，它是我国本土宗教，主张修身养性、炼制丹药以求长生不老；道教也是下层民众反抗压迫的一种方式，对我国后世影响深远。', '考查道教兴起。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (862, 1, '佛教传入中国的时间和途径是（　）', 0, '', '', '西汉之际经丝绸之路传入\n东汉明帝时由海路传入\n秦朝时经西域传入\n唐朝时由日本传入', 0, 0, 'A', '佛教约公元前6世纪产生于古代印度，西汉之际经丝绸之路传入中国；东汉明帝时佛教得到上层统治阶级的扶持。', 0, '[\"西汉之际经丝绸之路传入\",\"东汉明帝时由海路传入\",\"秦朝时经西域传入\",\"唐朝时由日本传入\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (863, 1, '佛教传入我国中原地区的时间是（　）', 0, '', '', '西汉末年\n东汉初年\n商朝\n唐朝', 0, 0, 'A', '佛教起源于古印度，西汉末年经丝绸之路传入中国。', 0, '[\"西汉末年\",\"东汉初年\",\"商朝\",\"唐朝\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (864, 7, '佛教传入中国的时间和途径是什么？产生了什么影响？', 0, '', '', '', 0, 0, '佛教起源于古印度，西汉末年经丝绸之路传入我国中原地区。其传入丰富了中国文化，在社会、思想、文学以及建筑、雕刻、绘画等方面产生了深远影响。', '考查佛教传入。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (865, 1, '公元200年，曹操以少胜多打败袁绍的战役是（　）', 0, '', '', '官渡之战\n赤壁之战\n巨鹿之战\n淝水之战', 0, 0, 'A', '官渡之战中曹操以少胜多打败袁绍，为曹操日后统一北方打下基础。', 0, '[\"官渡之战\",\"赤壁之战\",\"巨鹿之战\",\"淝水之战\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (866, 1, '官渡之战发生于（　）', 0, '', '', '200年\n208年\n220年\n229年', 0, 0, 'A', '200年曹操与袁绍在官渡决战。', 0, '[\"200年\",\"208年\",\"220年\",\"229年\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (867, 7, '官渡之战中曹操为什么能以少胜多？', 0, '', '', '', 0, 0, '曹操善于用人，采纳许攸的建议偷袭乌巢，烧毁袁绍的粮草；袁绍则骄傲轻敌、指挥失误，最终曹操以少胜多打败袁绍，为统一北方打下基础。', '考查官渡之战曹胜原因。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (868, 1, '公元208年赤壁之战的结果是（　）', 0, '', '', '孙刘联军获胜，为三国鼎立局面的形成奠定基础\n曹操获胜，统一全国\n袁绍获胜，占据荆州\n双方议和，划江而治', 0, 0, 'A', '赤壁之战中孙刘联军以少胜多，曹操失败，为三国鼎立局面的形成奠定基础。', 0, '[\"孙刘联军获胜，为三国鼎立局面的形成奠定基础\",\"曹操获胜，统一全国\",\"袁绍获胜，占据荆州\",\"双方议和，划江而治\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (869, 1, '赤壁之战发生于（　）', 0, '', '', '208年\n200年\n220年\n229年', 0, 0, 'A', '208年曹操南下，与孙刘联军在赤壁交战。', 0, '[\"208年\",\"200年\",\"220年\",\"229年\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (870, 7, '赤壁之战的结果和影响是什么？', 0, '', '', '', 0, 0, '孙刘联军以少胜多，大败曹军。赤壁之战为三国鼎立局面的形成奠定了基础。', '考查赤壁之战结果与影响。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (871, 7, '曹操能够统一北方的原因有哪些？', 0, '', '', '', 0, 0, '政治上“挟天子以令诸侯”，取得政治优势；用人上招揽各种人才；经济上实行屯田，重视农业生产，解决了军粮问题。', '本题考查曹操统一北方的原因，按政治、用人、经济三方面作答。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (872, 1, '曹操能够统一北方的重要原因是（　）', 0, '', '', '政治上“挟天子以令诸侯”，招贤纳士；经济上实行屯田\n袁绍主动让出地盘\n得到孙权大力支援\n汉献帝亲自率军作战', 0, 0, 'A', '曹操政治经济军事举措得当，故能统一北方。', 0, '[\"政治上“挟天子以令诸侯”，招贤纳士；经济上实行屯田\",\"袁绍主动让出地盘\",\"得到孙权大力支援\",\"汉献帝亲自率军作战\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (873, 7, '曹操为什么能够统一北方？', 0, '', '', '', 0, 0, '①政治上“挟天子以令诸侯”，取得政治优势，招揽人才；②经济上采用屯田，重视农业生产，解决了军粮问题；③军事上善用战术，官渡之战以少胜多打败袁绍。', '考查曹操统一北方的原因。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (874, 1, '三国鼎立局面中，220年称帝、定都洛阳的是（　）', 0, '', '', '曹丕（魏）\n刘备（蜀）\n孙权（吴）\n曹操', 0, 0, 'A', '220年曹丕称帝，定都洛阳，国号魏；221年刘备称帝，定都成都；229年孙权称帝，定都建业。', 0, '[\"曹丕（魏）\",\"刘备（蜀）\",\"孙权（吴）\",\"曹操\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (875, 1, '孙权称帝、建立吴的时间是（　）', 0, '', '', '229年\n220年\n221年\n208年', 0, 0, 'A', '220年曹丕建魏，221年刘备建蜀汉，229年孙权建吴，三国鼎立形成。', 0, '[\"229年\",\"220年\",\"221年\",\"208年\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (876, 7, '三国鼎立的局面是怎样形成的？', 0, '', '', '', 0, 0, '220年曹丕称帝，建立魏，定都洛阳；221年刘备称帝，建立蜀汉，定都成都；229年孙权称帝，建立吴，定都建业。三国鼎立的局面形成。', '考查三国鼎立形成。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (877, 7, '三国鼎立局面的形成有什么历史影响？', 0, '', '', '', 0, 0, '三国鼎立的形成，改变了天下分崩的局面，实现了局部统一。分裂中孕育着统一，三国鼎立是局部统一，是历史的进步，为西晋统一全国奠定基础。', '本题考查三国鼎立的影响，注意“局部统一”“孕育统一”的表述。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (878, 1, '三国鼎立局面形成的重要影响是（　）', 0, '', '', '使分裂的中国走向局部的统一，有利于社会经济的恢复和发展\n导致南北长期混战\n使社会经济严重衰退\n实现了全国统一', 0, 0, 'A', '三国鼎立实现了局部统一，有利于社会经济恢复和发展。', 0, '[\"使分裂的中国走向局部的统一，有利于社会经济的恢复和发展\",\"导致南北长期混战\",\"使社会经济严重衰退\",\"实现了全国统一\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (879, 7, '怎样评价三国鼎立的历史影响？', 0, '', '', '', 0, 0, '从东汉末年的割据混战到三国鼎立，实现了局部的统一；三个政权都注重发展经济，有利于社会经济的恢复和发展，为后来的统一奠定了基础。', '考查三国鼎立的影响。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (880, 1, '三国时期孙吴经济发展的突出表现是（　）', 0, '', '', '造船业发达，发展海外贸易，曾派卫温率船队到达夷洲\n推广翻车灌溉\n开辟通往欧洲的丝绸之路\n实行盐铁官营', 0, 0, 'A', '孙吴造船业发达，发展了海外贸易，孙权派卫温率船队到达夷洲（今台湾），加强了大陆与台湾的联系。', 0, '[\"造船业发达，发展海外贸易，曾派卫温率船队到达夷洲\",\"推广翻车灌溉\",\"开辟通往欧洲的丝绸之路\",\"实行盐铁官营\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (881, 1, '三国时期魏国发展经济的重要措施是（　）', 0, '', '', '大力屯田，兴修水利\n推广种植棉花\n大规模开展海外贸易\n废除农业生产', 0, 0, 'A', '魏国大力屯田、兴修水利；蜀国发展丝织业；吴国造船业发达。', 0, '[\"大力屯田，兴修水利\",\"推广种植棉花\",\"大规模开展海外贸易\",\"废除农业生产\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (882, 7, '三国时期经济发展的表现有哪些？', 0, '', '', '', 0, 0, '魏国大力屯田、兴修水利，北方生产得到恢复；蜀国发展农业和丝织业，蜀锦行销各地；吴国造船业发达，发展海外贸易，促进了江南地区的开发。', '考查三国经济。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (883, 1, '西晋建立于266年，其建立者和都城分别是（　）', 0, '', '', '司马炎、洛阳\n司马懿、建康\n刘裕、建康\n曹丕、洛阳', 0, 0, 'A', '266年司马炎称帝（晋武帝），建立西晋，定都洛阳。', 0, '[\"司马炎、洛阳\",\"司马懿、建康\",\"刘裕、建康\",\"曹丕、洛阳\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (884, 1, '西晋的建立者是（　）', 0, '', '', '司马炎\n司马懿\n司马睿\n曹丕', 0, 0, 'A', '266年司马炎自立为帝，改国号为晋，史称西晋。', 0, '[\"司马炎\",\"司马懿\",\"司马睿\",\"曹丕\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (885, 7, '西晋是怎样建立的？', 0, '', '', '', 0, 0, '266年司马炎自立为帝，改国号为晋，以洛阳为都，史称西晋，司马炎就是晋武帝。', '考查西晋建立。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (886, 1, '西晋灭吴、统一全国的时间是（　）', 0, '', '', '280年\n263年\n316年\n266年', 0, 0, 'A', '263年魏国灭蜀；280年西晋灭吴，统一全国；316年西晋灭亡。', 0, '[\"280年\",\"263年\",\"316年\",\"266年\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (887, 1, '西晋统一全国的时间是（　）', 0, '', '', '280年\n266年\n316年\n317年', 0, 0, 'A', '280年西晋灭掉吴国，统一全国。', 0, '[\"280年\",\"266年\",\"316年\",\"317年\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (888, 7, '西晋统一全国的时间和结果如何？', 0, '', '', '', 0, 0, '280年西晋灭掉吴国，统一全国，结束了分裂局面；但统一时间很短暂，不久即因内乱而衰落。', '考查西晋统一。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (889, 7, '八王之乱的原因和影响是什么？', 0, '', '', '', 0, 0, '原因：世家大族追求享乐；晋武帝大封诸侯，诸侯王势力日益强大；晋惠帝昏庸无能。影响：给北方社会造成巨大灾难；出现我国古代历史上第一次大规模的人口迁徙；成为西晋由盛而衰的转折点。', '本题考查八王之乱，原因与影响分点作答。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (890, 1, '“八王之乱”爆发的根本原因是（　）', 0, '', '', '大封同姓王，诸侯王势力过大\n少数民族大举内迁\n皇帝昏庸不理朝政\n严重自然灾害', 0, 0, 'A', '晋武帝大封同姓王，诸侯王势力过大，成为八王之乱的根源。', 0, '[\"大封同姓王，诸侯王势力过大\",\"少数民族大举内迁\",\"皇帝昏庸不理朝政\",\"严重自然灾害\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (891, 7, '“八王之乱”的原因和影响是什么？', 0, '', '', '', 0, 0, '晋武帝大封同姓王，诸侯王势力强大；晋惠帝时，诸侯王为争夺中央政权相互混战，历时十几年，史称“八王之乱”。影响：社会经济遭到严重破坏，西晋从此衰落。', '考查八王之乱。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (892, 1, '西晋灭亡于316年，其灭亡的直接原因是（　）', 0, '', '', '八王之乱和内迁各族武力进攻的双重打击，匈奴人攻陷西晋都城\n黄巾起义的打击\n淝水之战失败\n侯景之乱', 0, 0, 'A', '八王之乱和内迁各族武力进攻的双重打击下，316年匈奴人攻陷西晋都城，西晋灭亡。', 0, '[\"八王之乱和内迁各族武力进攻的双重打击，匈奴人攻陷西晋都城\",\"黄巾起义的打击\",\"淝水之战失败\",\"侯景之乱\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (893, 1, '西晋灭亡的时间是（　）', 0, '', '', '316年\n280年\n317年\n383年', 0, 0, 'A', '316年西晋被内迁的匈奴人灭亡。', 0, '[\"316年\",\"280年\",\"317年\",\"383年\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (894, 7, '西晋是怎样灭亡的？', 0, '', '', '', 0, 0, '八王之乱使西晋国力衰弱，内迁的匈奴等少数民族乘机起兵反晋，316年西晋被内迁的匈奴人灭亡。', '考查西晋灭亡。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (895, 1, '东汉、魏、晋时期内迁的北方少数民族被称为“五胡”，它们是（　）', 0, '', '', '匈奴、鲜卑、羯、氐、羌\n匈奴、突厥、契丹、女真、党项\n鲜卑、吐蕃、回纥、靺鞨、契丹\n羯、氐、羌、越、俚', 0, 0, 'A', '东汉、魏、晋时期内迁的北方民族主要有匈奴、鲜卑、羯、氐、羌，合称“五胡”。', 0, '[\"匈奴、鲜卑、羯、氐、羌\",\"匈奴、突厥、契丹、女真、党项\",\"鲜卑、吐蕃、回纥、靺鞨、契丹\",\"羯、氐、羌、越、俚\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (896, 1, '东汉、魏、晋时期内迁的少数民族主要有（　）', 0, '', '', '匈奴、鲜卑、羯、氐、羌\n突厥、回鹘、吐蕃\n契丹、女真、党项\n蒙古、满族、回族', 0, 0, 'A', '内迁民族主要是匈奴、鲜卑、羯、氐、羌等。', 0, '[\"匈奴、鲜卑、羯、氐、羌\",\"突厥、回鹘、吐蕃\",\"契丹、女真、党项\",\"蒙古、满族、回族\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (897, 7, '北方各族内迁的方向和主要民族是什么？', 0, '', '', '', 0, 0, '东汉、魏、晋时期，北方的匈奴、鲜卑、羯、氐、羌等族不断内迁，主要迁往黄河流域，与汉族杂居。', '考查北方各族内迁。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (898, 1, '北方各族内迁的特点（迁徙方向）是（　）', 0, '', '', '北方民族迁往中原，中原汉族迁往江南\n中原汉族迁往西域\n南方民族大规模迁往北方\n各族人民集中迁往沿海地区', 0, 0, 'A', '内迁的特点是北方民族迁往中原，中原汉族迁往江南；内迁促进了北方的民族交融和江南地区的开发。', 0, '[\"北方民族迁往中原，中原汉族迁往江南\",\"中原汉族迁往西域\",\"南方民族大规模迁往北方\",\"各族人民集中迁往沿海地区\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (899, 1, '北方各族内迁的特点之一是（　）', 0, '', '', '内迁民族分布广泛，与汉族杂居，民族交融加强\n内迁民族全部迁往江南\n内迁民族与汉族完全隔绝\n内迁只发生在北方草原', 0, 0, 'A', '内迁各族遍布黄河流域，与汉族杂居，民族交融加强。', 0, '[\"内迁民族分布广泛，与汉族杂居，民族交融加强\",\"内迁民族全部迁往江南\",\"内迁民族与汉族完全隔绝\",\"内迁只发生在北方草原\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (900, 7, '北方各族内迁有什么影响？', 0, '', '', '', 0, 0, '促进了民族交融：内迁各族与汉族杂居，学习汉族先进的农业生产技术，逐渐改变原来生活习俗；汉族也吸收了少数民族的文化，为后来的民族大交融奠定了基础。', '考查内迁的影响。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (901, 1, '东晋建立于317年，其建立者和都城分别是（　）', 0, '', '', '司马睿、建康\n司马炎、洛阳\n刘裕、建康\n孙权、建业', 0, 0, 'A', '317年司马睿定都建康（今南京），史称东晋；420年东晋灭亡。', 0, '[\"司马睿、建康\",\"司马炎、洛阳\",\"刘裕、建康\",\"孙权、建业\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (902, 1, '东晋的建立者是（　）', 0, '', '', '司马睿\n司马炎\n司马懿\n刘裕', 0, 0, 'A', '317年司马睿在建康称帝，重建晋朝，史称东晋。', 0, '[\"司马睿\",\"司马炎\",\"司马懿\",\"刘裕\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (903, 7, '东晋是怎样建立的？', 0, '', '', '', 0, 0, '316年西晋灭亡后，317年司马睿在建康称帝，重建晋朝，史称东晋。', '考查东晋建立。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (904, 1, '东晋政治上“王与马，共天下”反映的是（　）', 0, '', '', '门阀政治\n外戚宦官专权\n藩镇割据\n君主专制强化', 0, 0, 'A', '“王与马，共天下”反映东晋门阀政治的特点，士族与皇权共治。', 0, '[\"门阀政治\",\"外戚宦官专权\",\"藩镇割据\",\"君主专制强化\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (905, 1, '东晋政治的重要特点是（　）', 0, '', '', '门阀政治，士族专权\n君主专制空前强化\n藩镇割据\n中央集权高度发展', 0, 0, 'A', '东晋形成门阀政治，士族轮流执掌朝政。', 0, '[\"门阀政治，士族专权\",\"君主专制空前强化\",\"藩镇割据\",\"中央集权高度发展\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (906, 7, '东晋门阀政治的表现是什么？', 0, '', '', '', 0, 0, '东晋政权依靠王导等大士族的支持，形成“王与马，共天下”的局面，士族轮流执掌朝政，门阀政治成为东晋政治的重要特点。', '考查门阀政治。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (907, 1, '东晋初期北伐、收复黄河以南部分地区的著名将领是（　）', 0, '', '', '祖逖\n桓温\n谢安\n刘裕', 0, 0, 'A', '东晋多次北伐，在祖逖（闻鸡起舞、中流击楫）等人的努力下，曾收复黄河以南的部分地区。', 0, '[\"祖逖\",\"桓温\",\"谢安\",\"刘裕\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (908, 1, '“闻鸡起舞”的典故与谁有关（　）', 0, '', '', '祖逖\n岳飞\n班超\n司马睿', 0, 0, 'A', '“闻鸡起舞”讲的是祖逖立志北伐、勤奋自励的故事。', 0, '[\"祖逖\",\"岳飞\",\"班超\",\"司马睿\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (909, 7, '祖逖北伐的情况如何？', 0, '', '', '', 0, 0, '东晋初年，祖逖立志北伐，率军渡江北进，收复了黄河以南的部分地区；但遭到朝廷猜忌，最终未能完成北伐大业。', '考查祖逖北伐。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (910, 1, '南朝四个朝代按先后顺序是（　）', 0, '', '', '宋、齐、梁、陈\n齐、宋、梁、陈\n梁、陈、宋、齐\n宋、梁、齐、陈', 0, 0, 'A', '420—589年，南方政权相继出现宋、齐、梁、陈四个朝代，都定都建康，统称“南朝”。', 0, '[\"宋、齐、梁、陈\",\"齐、宋、梁、陈\",\"梁、陈、宋、齐\",\"宋、梁、齐、陈\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (911, 1, '南朝四个政权依次是（　）', 0, '', '', '宋、齐、梁、陈\n齐、宋、梁、陈\n梁、陈、宋、齐\n陈、宋、齐、梁', 0, 0, 'A', '东晋后南方相继出现宋、齐、梁、陈四个王朝。', 0, '[\"宋、齐、梁、陈\",\"齐、宋、梁、陈\",\"梁、陈、宋、齐\",\"陈、宋、齐、梁\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (912, 7, '南朝包括哪几个政权？都城在哪里？', 0, '', '', '', 0, 0, '东晋灭亡后，南方相继出现宋、齐、梁、陈四个王朝，都城都在建康，统称“南朝”。', '考查南朝更替。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (913, 7, '东晋南朝时期江南地区得到开发的原因有哪些？', 0, '', '', '', 0, 0, '①经济因素：北方人口南迁，给江南地区带来大量劳动力、生产工具和生产技术（根本原因）；②自然因素：江南地区自然条件优越；③政治因素：南方战乱较少，社会比较安定；④南方统治者重视农业发展；⑤南下移民和当地民众的共同努力。', '本题考查江南开发的原因，注意“北人南迁”是根本原因。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (914, 1, '江南地区得以开发的最主要条件是（　）', 0, '', '', '江南地区自然条件优越\n统治者大力提倡\n社会动荡不安\n北方人口大量南迁', 0, 0, 'A', '最主要条件是江南自然条件优越，重要原因是北方人口南迁。', 0, '[\"江南地区自然条件优越\",\"统治者大力提倡\",\"社会动荡不安\",\"北方人口大量南迁\"]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (915, 7, '江南地区开发的原因有哪些？', 0, '', '', '', 0, 0, '①江南自然条件优越（雨量充沛、气候适宜、土地肥沃）；②北方人口大量南迁，带来劳动力和中原先进的生产工具与技术；③江南地区战乱较少，社会秩序比较安定；④南方统治者重视发展经济。', '考查江南开发原因。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (916, 1, '下列不属于南朝时期江南地区农业发展表现的是（　）', 0, '', '', '出现曲辕犁和筒车\n推广和改进犁耕，实行精耕细作\n推广选种、育种、田间管理和施用粪肥等技术\n实行麦稻兼作，种植双季稻', 0, 0, 'A', '曲辕犁和筒车出现于唐朝；南朝农业表现为精耕细作、推广先进生产技术、麦稻兼作与双季稻等。', 0, '[\"出现曲辕犁和筒车\",\"推广和改进犁耕，实行精耕细作\",\"推广选种、育种、田间管理和施用粪肥等技术\",\"实行麦稻兼作，种植双季稻\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (917, 1, '下列不属于江南地区开发表现的是（　）', 0, '', '', '大规模使用机器耕作\n大量荒地被开垦\n兴修水利工程\n推广犁耕和施肥技术', 0, 0, 'A', '江南开发表现为开垦荒地、兴修水利、推广犁耕和施肥技术、实行多种经营，不具有机器耕作。', 0, '[\"大规模使用机器耕作\",\"大量荒地被开垦\",\"兴修水利工程\",\"推广犁耕和施肥技术\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (918, 7, '江南地区开发的表现有哪些？', 0, '', '', '', 0, 0, '农业：大量荒地被开垦，兴修水利工程，推广犁耕和施肥技术，实行农业多种经营。手工业：缫丝、织布、制瓷、冶铸、造船、造纸、制盐等都有显著发展。商业：建康成为商业最为活跃的大都市。', '考查江南开发表现。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (919, 7, '江南地区的开发有什么意义？对今天的经济建设有何启示？', 0, '', '', '', 0, 0, '意义：南方经济迅速发展，使南北方经济趋于平衡，为经济重心南移奠定基础。启示：重视科技发展，重视人才引进；团结协作；维护社会安定；制定合理的政策；保护环境。', '本题考查江南开发的意义与启示，意义要落到“经济重心南移”。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (920, 1, '江南地区开发的重要意义是（　）', 0, '', '', '为经济重心南移奠定了基础\n结束了南北分裂\n实现了全国统一\n造成北强南弱的局面', 0, 0, 'A', '江南开发促进了南方经济发展，为经济重心南移奠定基础。', 0, '[\"为经济重心南移奠定了基础\",\"结束了南北分裂\",\"实现了全国统一\",\"造成北强南弱的局面\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (921, 7, '江南地区的开发有什么历史意义？', 0, '', '', '', 0, 0, '促进了南方社会经济的发展，缩小了南北经济差距，为经济重心南移奠定了基础，对后世我国经济格局产生了深远影响。', '考查江南开发意义。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (922, 1, '383年前秦与东晋之间进行的战役是（　）', 0, '', '', '淝水之战\n赤壁之战\n官渡之战\n巨鹿之战', 0, 0, 'A', '383年淝水之战，东晋以少胜多，前秦大败，前秦很快瓦解灭亡，北方再度陷入分裂和混战。', 0, '[\"淝水之战\",\"赤壁之战\",\"官渡之战\",\"巨鹿之战\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (923, 1, '淝水之战的交战双方是（　）', 0, '', '', '前秦与东晋\n曹操与袁绍\n北魏与南朝\n西晋与吴国', 0, 0, 'A', '383年前秦进攻东晋，双方在淝水交战。', 0, '[\"前秦与东晋\",\"曹操与袁绍\",\"北魏与南朝\",\"西晋与吴国\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (924, 7, '淝水之战中前秦失败的原因是什么？', 0, '', '', '', 0, 0, '前秦内部民族矛盾尖锐、军心不稳；苻坚骄傲轻敌、指挥失误；东晋军民团结一致、战术得当，以少胜多。战后前秦瓦解，北方再次陷入混战分裂。', '考查淝水之战前秦失败原因。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (925, 1, '439年统一北方、结束十六国分裂割据局面的是（　）', 0, '', '', '北魏\n前秦\n东晋\n西晋', 0, 0, 'A', '4世纪后期鲜卑拓跋部建立北魏，439年北魏统一北方，结束了十六国分裂割据的局面。', 0, '[\"北魏\",\"前秦\",\"东晋\",\"西晋\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (926, 1, '建立北魏的民族是（　）', 0, '', '', '鲜卑族\n匈奴族\n羯族\n氐族', 0, 0, 'A', '北魏是鲜卑族拓跋部建立的政权。', 0, '[\"鲜卑族\",\"匈奴族\",\"羯族\",\"氐族\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (927, 7, '北魏统一北方有什么意义？', 0, '', '', '', 0, 0, '439年北魏统一黄河流域，结束了十六国以来分裂割据的局面，为北方民族的交融和经济的恢复发展创造了条件。', '考查北魏统一北方。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (928, 7, '北魏孝文帝改革的主要措施有哪些？', 0, '', '', '', 0, 0, '494年迁都洛阳；推行汉化措施：说汉语、穿汉服、改汉姓、与汉人通婚。改革的目的是巩固在北方的统治、学习汉族先进文化。', '本题考查孝文帝改革的措施，注意迁都与汉化两类。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (929, 1, '孝文帝改革中“易服装”的内容是（　）', 0, '', '', '规定官员和百姓一律穿戴汉族服饰\n规定一律改穿鲜卑服饰\n强制剃发易服\n禁止穿汉族服饰', 0, 0, 'A', '孝文帝规定官员和百姓一律穿戴汉族服饰。', 0, '[\"规定官员和百姓一律穿戴汉族服饰\",\"规定一律改穿鲜卑服饰\",\"强制剃发易服\",\"禁止穿汉族服饰\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (930, 7, '孝文帝改革在语言、姓氏和婚姻方面作了哪些规定？', 0, '', '', '', 0, 0, '①说汉语：规定官员在朝廷上必须使用汉语；②改汉姓：把鲜卑族姓氏改为汉族姓氏；③通婚姻：鼓励鲜卑贵族与汉族贵族联姻。此外还迁都洛阳、易服装、用汉制学汉礼。', '考查孝文帝改革的语言姓氏婚姻措施。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (931, 1, '北魏孝文帝改革的作用是（　）', 0, '', '', '促进了民族交融，增强了北魏实力，推动了北魏封建化进程\n实现了全国统一\n结束了南北朝对峙局面\n使北魏统一了江南地区', 0, 0, 'A', '孝文帝改革促进了民族交融，增强了北魏实力，推动北魏封建化进程；改革要顺应历史发展潮流，改革不是一帆风顺的。', 0, '[\"促进了民族交融，增强了北魏实力，推动了北魏封建化进程\",\"实现了全国统一\",\"结束了南北朝对峙局面\",\"使北魏统一了江南地区\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (932, 1, '孝文帝改革带来的结果是（　）', 0, '', '', '促进了民族交融，也增强了北魏的实力\n导致北魏迅速灭亡\n恢复了鲜卑旧俗\n阻碍了民族交往', 0, 0, 'A', '孝文帝改革促进了民族交融，也增强了北魏的实力。', 0, '[\"促进了民族交融，也增强了北魏的实力\",\"导致北魏迅速灭亡\",\"恢复了鲜卑旧俗\",\"阻碍了民族交往\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (933, 7, '北魏孝文帝改革有什么作用？', 0, '', '', '', 0, 0, '促进了民族交融，也增强了北魏的实力；使北魏的汉化程度大大加深，加速了北方民族交融的进程。', '考查孝文帝改革作用。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (934, 7, '比较商鞅变法与北魏孝文帝改革的异同。', 0, '', '', '', 0, 0, '相同：过程都遇到了守旧势力的反对和阻碍，结果都取得了成功。不同：商鞅变法侧重于富国强兵，目的是国富兵强、在兼并战争中取得优势地位；孝文帝改革侧重于制度的更新、迁都和移风易俗，目的是缓和矛盾、改变鲜卑族的落后状态、加强对中原的统治。', '本题考查两次改革比较，按“同—异”结构作答。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (935, 1, '商鞅变法与孝文帝改革的共同作用是（　）', 0, '', '', '都推动了社会进步\n都推行汉化政策\n都实行分封制\n都以失败告终', 0, 0, 'A', '两次改革都顺应时代潮流，推动了社会进步。', 0, '[\"都推动了社会进步\",\"都推行汉化政策\",\"都实行分封制\",\"都以失败告终\"]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (936, 7, '商鞅变法和孝文帝改革在改革重点上有什么不同？', 0, '', '', '', 0, 0, '商鞅变法侧重政治经济制度的变革，以富国强兵为目标，使秦国强盛、为统一奠定基础；孝文帝改革侧重学习汉族文化、推行汉化，以促进民族交融、巩固统治为目标。两者都顺应了历史潮流，推动了社会进步。', '考查两次改革重点的差异。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (937, 1, '北朝时期民族交融在生活习俗方面的表现是（　）', 0, '', '', '汉族学习少数民族的饮食、服装、用具，少数民族学习汉族的农业技艺\n少数民族全部迁回草原从事游牧\n汉族改穿胡服后不再从事农业生产\n各民族之间禁止通婚', 0, 0, 'A', '民族交融表现为生产生活上互相学习、政治上少数民族统治者沿袭中原统治方式、文化习俗上汉语成为北方主要通用语言、民族心理上胡汉观念渐趋淡薄。', 0, '[\"汉族学习少数民族的饮食、服装、用具，少数民族学习汉族的农业技艺\",\"少数民族全部迁回草原从事游牧\",\"汉族改穿胡服后不再从事农业生产\",\"各民族之间禁止通婚\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (938, 1, '北方民族交融的重要表现是（　）', 0, '', '', '各族相互学习生产技术和生活习俗，汉语成为通用语言\n各民族彼此隔绝\n少数民族完全消失\n汉族放弃农耕改营游牧', 0, 0, 'A', '民族交融表现为生产生活相互学习、汉语成为通用语言、习俗相互影响、民族隔阂减少。', 0, '[\"各族相互学习生产技术和生活习俗，汉语成为通用语言\",\"各民族彼此隔绝\",\"少数民族完全消失\",\"汉族放弃农耕改营游牧\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (939, 7, '北方民族交融有哪些表现？', 0, '', '', '', 0, 0, '①生产生活上相互学习：汉族学习少数民族的畜牧业经验，少数民族学习汉族的农业生产技术；②语言上汉语成为北方通用语言；③服饰、饮食、习俗上相互影响；④民族之间的隔阂与偏见逐渐减少。', '考查民族交融表现。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (940, 7, '北方民族交融有什么影响？', 0, '', '', '', 0, 0, '①为中华民族的发展注入了新的动力；②进一步丰富了中华民族的物质文明和精神文明；③为隋唐时期统一多民族国家的发展奠定了基础。', '本题考查民族交融的影响，注意与隋唐统一多民族国家的联系。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (941, 1, '北方民族交融的历史影响是（　）', 0, '', '', '为隋唐时期的统一和繁荣奠定了基础\n导致北方长期分裂\n使社会经济严重衰退\n中断了中华文明', 0, 0, 'A', '民族交融为隋唐时期统一多民族国家的繁荣与发展奠定基础。', 0, '[\"为隋唐时期的统一和繁荣奠定了基础\",\"导致北方长期分裂\",\"使社会经济严重衰退\",\"中断了中华文明\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (942, 7, '北方民族交融产生了什么影响？', 0, '', '', '', 0, 0, '促进了北方经济文化的发展，丰富了中华民族的物质文化生活，为隋唐时期统一多民族国家的繁荣与发展奠定了基础。', '考查民族交融影响。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (943, 1, '下列政权更替顺序正确的是（　）', 0, '', '', '夏—商—西周—春秋战国—秦—西汉—东汉—三国—西晋\n夏—商—西周—秦—春秋战国—西汉—东汉\n夏—西周—商—春秋战国—秦—东汉—三国\n夏—商—东周—秦—三国—西晋—南朝', 0, 0, 'A', '按教材线索：夏—商—西周—东周（春秋、战国）—秦—西汉—东汉—三国（魏蜀吴）—西晋—东晋—南朝。', 0, '[\"夏—商—西周—春秋战国—秦—西汉—东汉—三国—西晋\",\"夏—商—西周—秦—春秋战国—西汉—东汉\",\"夏—西周—商—春秋战国—秦—东汉—三国\",\"夏—商—东周—秦—三国—西晋—南朝\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (944, 1, '三国两晋南北朝时期的总体特征是（　）', 0, '', '', '政权分立与民族交融\n统一多民族国家的巩固\n经济重心完成南移\n君主专制空前强化', 0, 0, 'A', '该时期的总体特征是政权分立与民族交融。', 0, '[\"政权分立与民族交融\",\"统一多民族国家的巩固\",\"经济重心完成南移\",\"君主专制空前强化\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (945, 7, '请按时间顺序梳理三国两晋南北朝的政权更替线索。', 0, '', '', '', 0, 0, '三国（魏、蜀、吴）→西晋短暂统一→东晋与十六国并立→南朝（宋、齐、梁、陈）与北朝（北魏→东魏、西魏→北齐、北周）并立→589年隋灭陈，统一全国。', '考查政权更替线索。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (946, 1, '我国现存最早的一部完整的农书是（　）', 0, '', '', '《齐民要术》\n《氾胜之书》\n《水经注》\n《九章算术》', 0, 0, 'A', '北朝贾思勰撰写的《齐民要术》是我国现存最早的一部完整的农书，强调遵道自然规律、因地制宜。', 0, '[\"《齐民要术》\",\"《氾胜之书》\",\"《水经注》\",\"《九章算术》\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (947, 1, '《齐民要术》的作者是（　）', 0, '', '', '贾思勰\n郦道元\n祖冲之\n顾恺之', 0, 0, 'A', '北朝贾思勰著《齐民要术》，是我国现存最早的一部完整的农书。', 0, '[\"贾思勰\",\"郦道元\",\"祖冲之\",\"顾恺之\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (948, 7, '《齐民要术》的内容和价值是什么？', 0, '', '', '', 0, 0, '北朝贾思勰所著，总结了农、林、牧、副、渔等方面的生产技术，强调农业生产要因地制宜、不误农时。它是我国现存最早的一部完整的农书，在世界农学史上占有重要地位。', '考查《齐民要术》。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (949, 1, '把圆周率精确到小数点以后第七位的南朝科学家是（　）', 0, '', '', '祖冲之\n贾思勰\n郦道元\n张衡', 0, 0, 'A', '祖冲之把圆周率精确到小数点以后的第七位数字，领先世界近千年，还著有《缀术》，创制《大明历》。', 0, '[\"祖冲之\",\"贾思勰\",\"郦道元\",\"张衡\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (950, 1, '祖冲之把圆周率精确到（　）', 0, '', '', '小数点以后第七位\n小数点以后第三位\n小数点以后第五位\n小数点以后第九位', 0, 0, 'A', '祖冲之把圆周率精确到小数点以后第七位，领先世界近千年。', 0, '[\"小数点以后第七位\",\"小数点以后第三位\",\"小数点以后第五位\",\"小数点以后第九位\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (951, 7, '祖冲之的科学成就有哪些？', 0, '', '', '', 0, 0, '把圆周率精确到小数点以后第七位数字，领先世界近千年；创制《大明历》；还制造了指南车、水碓磨、千里船等。', '考查祖冲之成就。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (952, 1, '被后人誉为“书圣”的东晋书法家是（　）', 0, '', '', '王羲之\n钟繇\n胡昭\n顾恺之', 0, 0, 'A', '东晋王羲之被后人誉为“书圣”，代表作《兰亭集序》被称为“天下第一行书”。', 0, '[\"王羲之\",\"钟繇\",\"胡昭\",\"顾恺之\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (953, 1, '被誉为“书圣”的是（　）', 0, '', '', '王羲之\n钟繇\n顾恺之\n颜真卿', 0, 0, 'A', '东晋王羲之被誉为“书圣”，代表作《兰亭集序》。', 0, '[\"王羲之\",\"钟繇\",\"顾恺之\",\"颜真卿\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (954, 7, '三国两晋南北朝时期有哪些书法成就？', 0, '', '', '', 0, 0, '曹魏钟繇独创楷书书法；东晋王羲之被誉为“书圣”，其代表作《兰亭集序》被誉为“天下第一行书”；北魏的碑刻书体苍劲厚重，独具特色。', '考查书法成就。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (955, 1, '东晋画家顾恺之的代表作是（　）', 0, '', '', '《女史箴图》和《洛神赋图》\n《兰亭集序》\n《水经注》\n《齐民要术》', 0, 0, 'A', '顾恺之代表作有《女史箴图》和《洛神赋图》，这一时期以人物画为主，山水画开始兴起。', 0, '[\"《女史箴图》和《洛神赋图》\",\"《兰亭集序》\",\"《水经注》\",\"《齐民要术》\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (956, 1, '《洛神赋图》的作者是（　）', 0, '', '', '顾恺之\n王羲之\n吴道子\n张择端', 0, 0, 'A', '东晋顾恺之的代表作有《女史箴图》《洛神赋图》。', 0, '[\"顾恺之\",\"王羲之\",\"吴道子\",\"张择端\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (957, 7, '三国两晋南北朝时期有哪些绘画成就？', 0, '', '', '', 0, 0, '东晋顾恺之擅长人物画，代表作有《女史箴图》《洛神赋图》，其画线条优美活泼、人物传神，很有个性。', '考查绘画成就。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (958, 1, '下列石窟艺术代表中位于山西大同的是（　）', 0, '', '', '云冈石窟\n龙门石窟\n莫高窟\n麦积山石窟', 0, 0, 'A', '山西大同云冈石窟、河南洛阳龙门石窟均开凿于北朝时期，继承了秦汉时期雕塑特点，又吸收了外来佛教艺术。', 0, '[\"云冈石窟\",\"龙门石窟\",\"莫高窟\",\"麦积山石窟\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (959, 1, '山西大同的著名石窟是（　）', 0, '', '', '云冈石窟\n龙门石窟\n莫高窟\n麦积山石窟', 0, 0, 'A', '山西大同有云冈石窟，河南洛阳有龙门石窟。', 0, '[\"云冈石窟\",\"龙门石窟\",\"莫高窟\",\"麦积山石窟\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (960, 7, '三国两晋南北朝时期的石窟艺术有哪些代表？有什么特点？', 0, '', '', '', 0, 0, '代表有山西大同的云冈石窟、河南洛阳的龙门石窟。这些石窟继承了传统雕塑艺术，又吸收了外来艺术特点，形成了独具特色的石窟艺术。', '考查石窟艺术。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (961, 1, '南朝民歌与北朝民歌的风格特点分别是（　）', 0, '', '', '清婉缠绵、慷慨豪迈\n慷慨豪迈、清婉缠绵\n质朴无华、华丽雕琢\n雄健浑厚、清新自然', 0, 0, 'A', '南朝民歌清婉缠绵，北朝民歌慷慨豪迈，体现出南北方不同的特点；建安文学则以曹氏父子的诗健劲雄浑为代表。', 0, '[\"清婉缠绵、慷慨豪迈\",\"慷慨豪迈、清婉缠绵\",\"质朴无华、华丽雕琢\",\"雄健浑厚、清新自然\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (962, 1, '下列属于三国两晋南北朝时期文学成就的是（　）', 0, '', '', '陶渊明的田园诗\n《诗经》\n《离骚》\n唐诗的繁荣', 0, 0, 'A', '《诗经》《离骚》是先秦作品，唐诗属唐代，陶渊明的田园诗属该时期。', 0, '[\"陶渊明的田园诗\",\"《诗经》\",\"《离骚》\",\"唐诗的繁荣\"]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (963, 7, '三国两晋南北朝时期有哪些文学成就？', 0, '', '', '', 0, 0, '有以曹操父子为代表的“建安文学”，陶渊明的田园诗，南北朝民歌（如《木兰诗》《敕勒歌》），以及《文心雕龙》等文学批评著作。', '考查文学成就。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (964, 1, '北魏地理学家郦道元的著作是（　）', 0, '', '', '《水经注》\n《齐民要术》\n《大明历》\n《洛神赋图》', 0, 0, 'A', '北魏郦道元撰《水经注》，是一部综合性的地理著作。', 0, '[\"《水经注》\",\"《齐民要术》\",\"《大明历》\",\"《洛神赋图》\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (965, 1, '《水经注》的作者是（　）', 0, '', '', '郦道元\n贾思勰\n祖冲之\n顾恺之', 0, 0, 'A', '北魏郦道元著《水经注》，是一部综合性的地理著作。', 0, '[\"郦道元\",\"贾思勰\",\"祖冲之\",\"顾恺之\"]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (966, 7, '《水经注》的内容和价值是什么？', 0, '', '', '', 0, 0, '北魏郦道元以《水经》为纲，写成综合性地理著作，记载了河道水系以及沿岸的山川、城镇、物产、风俗、历史古迹等，兼具地理学与文学价值。', '考查《水经注》。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (967, 7, '材料一：在北京人遗址中，考古工作者发现了大量打制石器、成堆的灰烬层、烧骨和烧石，有的灰烬层厚达6米。材料二：北京人遗址出土的动物化石种类繁多，既有鹿、马等食草动物，也有虎、豹等猛兽。请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (968, 7, '材料一中的灰烬层和烧骨说明了什么？用火对北京人的生存有什么意义？', 0, '', '', '', 0, 0, '说明北京人已经会使用火，并且会长时间保存火种。用火可以烧烤食物、照明、取暖、驱赶野兽，改善了生存条件，增强了人类适应自然的能力，是人类进化过程中的重要标志。', '考查北京人用火的证据与意义。', 0, '', 967, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (969, 1, '北京人生活的年代距今约（　）', 0, '', '', '70万—20万年\n170万年\n3万年\n1万年', 0, 0, 'A', '北京人生活在距今约70万—20万年。', 0, '[\"70万—20万年\",\"170万年\",\"3万年\",\"1万年\"]', 967, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (970, 7, '材料：河姆渡遗址发现了大量干栏式建筑的木构件遗迹，还出土了成堆的稻谷、稻壳和骨耜；半坡遗址则发现了半地穴式房屋、窖穴和粟的遗存，以及磨制石器和骨制箭头。请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (971, 7, '河姆渡人与半坡人的房屋样式有何不同？造成这种差异的主要原因是什么？', 0, '', '', '', 0, 0, '河姆渡人住干栏式房屋，半坡人住半地穴式房屋。原因：两地自然环境不同。河姆渡地处长江流域，气候湿热、雨水多、地面潮湿，干栏式房屋可防潮通风、抵御虫蛇；半坡地处黄河流域，气候干燥寒冷、风沙大，半地穴式房屋可保暖避风。这说明先民能够因地制宜。', '考查房屋样式差异的原因。', 0, '', 970, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (972, 1, '半坡人种植的主要农作物是（　）', 0, '', '', '粟\n水稻\n小麦\n玉米', 0, 0, 'A', '半坡人主要种植粟，河姆渡人主要种植水稻。', 0, '[\"粟\",\"水稻\",\"小麦\",\"玉米\"]', 970, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (973, 7, '材料：距今约5300—4300年的良渚古城，由宫殿区、内城和外城组成，城外有由11条水坝组成的大型水利系统；城内外的贵族墓地里随葬有精美的玉器。距今约4300—4000年的陶寺都城，城内有宫殿区、仓储区，还发现有观象台遗迹。请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (974, 7, '上述考古发现说明了什么？', 0, '', '', '', 0, 0, '说明当时长江下游和黄河中游地区已经出现了早期国家，社会分化明显、阶级已经产生，有大规模的工程组织能力和权力中心；也说明中华文明的起源具有多元一体的特征，各区域文明相互交流、相互影响，最终汇聚为以中原为核心的中华文明。', '考查良渚、陶寺发现的意义。', 0, '', 973, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (975, 1, '良渚古城的考古发现证明，长江下游地区出现早期国家的时间是（　）', 0, '', '', '距今约5000年左右\n距今约7000年左右\n距今约1万年左右\n距今约3000年左右', 0, 0, 'A', '良渚古城的发现证明距今约5000年左右长江下游地区已经出现早期国家。', 0, '[\"距今约5000年左右\",\"距今约7000年左右\",\"距今约1万年左右\",\"距今约3000年左右\"]', 973, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (976, 7, '材料：《左传》记载：“昔武王克商，光有天下，其兄弟之国者十有五人，姬姓之国者四十人，皆举亲也。”又载：“封建亲戚，以藩屏周。”请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (977, 7, '材料反映的是西周的哪一制度？实行这一制度的目的是什么？', 0, '', '', '', 0, 0, '反映的是分封制。目的是稳定周初的政治形势，巩固疆土（巩固周王朝的统治），通过“封建亲戚，以藩屏周”，用同姓宗亲和功臣建立诸侯国，拱卫周王室。', '考查分封制及目的。', 0, '', 976, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (978, 7, '结合所学知识，说明这一制度的作用和弊端。', 0, '', '', '', 0, 0, '作用：保证了周王朝对地方的控制，稳定了政局，扩大了统治范围，确立了周王朝的社会等级制度。弊端：诸侯在封地内拥有较大权力，随着实力增强逐渐脱离周王控制，导致春秋时期王室衰微、诸侯争霸，分封制逐步瓦解。', '考查分封制的作用与弊端。', 0, '', 976, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (979, 7, '材料：齐桓公任用管仲为相，改革内政、发展生产、改革军制，并以“尊王攘夷”为号召，召集诸侯会盟，成为春秋时期第一个霸主。孔子评价说：“管仲相桓公，霸诸侯，一匡天下，民到于今受其赐。”请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (980, 7, '齐桓公为什么能够成为春秋时期的第一个霸主？', 0, '', '', '', 0, 0, '①任用管仲改革，改革内政、发展生产、改革军制，使齐国实力增强；②以“尊王攘夷”为号召，取得政治上的主动；③通过会盟诸侯，树立威信；④齐国地理位置优越，有渔盐之利。', '考查齐桓公首霸的原因。', 0, '', 979, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (981, 7, '我们应该怎样评价春秋时期的诸侯争霸？', 0, '', '', '', 0, 0, '消极方面：争霸战争给社会和人民带来巨大灾难，社会动荡不安。积极方面：在争霸过程中，一些强大的诸侯国兼并弱小诸侯国，有利于实现局部统一；促进了各民族之间的交往与交融，产生了华夏认同观念。', '考查评价诸侯争霸。', 0, '', 979, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (982, 7, '材料：《史记·商君列传》记载：“僇力本业，耕织致粟帛多者复其身。事末利及怠而贫者，举以为收孥。”又载：“有军功者，各以率受上爵。”请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (983, 7, '材料反映了商鞅变法的哪些措施？这些措施有什么作用？', 0, '', '', '', 0, 0, '“耕织致粟帛多者复其身”是鼓励耕织，生产粮食、布帛多的人可免除徭役；“有军功者，各以率受上爵”是奖励军功，按军功大小授予爵位并赏赐土地。作用：提高了人民的生产积极性和军队的战斗力，使秦国实现国富兵强。', '考查商鞅变法经济军事措施。', 0, '', 982, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (984, 7, '商鞅变法对秦国历史发展产生了什么影响？', 0, '', '', '', 0, 0, '使秦国的综合国力大为增强，提高了军队战斗力，一跃成为最强盛的诸侯国，为以后秦统一中国奠定了基础。', '考查商鞅变法影响。', 0, '', 982, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (985, 7, '材料一：“为政以德，譬如北辰，居其所而众星共之。”材料二：“兼相爱，交相利。”材料三：“不别亲疏，不殊贵贱，一断于法。”请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (986, 7, '三则材料分别反映了哪一学派的主张？其代表人物分别是谁？', 0, '', '', '', 0, 0, '材料一反映儒家主张“为政以德”，代表人物是孔子（战国时期为孟子、荀子）；材料二反映墨家主张“兼爱”“非攻”，代表人物是墨子；材料三反映法家主张以法治国，代表人物是韩非。', '考查诸子学派与主张。', 0, '', 985, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (987, 7, '这些学派纷纷提出主张的社会背景是什么？', 0, '', '', '', 0, 0, '春秋战国时期经济大发展、政治大动荡、社会大变革：铁犁牛耕推广、生产力提高，井田制瓦解；周王室衰微分封制崩溃，诸侯争霸；士阶层活跃，私学兴起。各阶级各阶层从自身利益出发提出治理社会的主张，形成百家争鸣的局面。', '考查百家争鸣背景。', 0, '', 985, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (988, 7, '材料：甲骨文中常见“卜雨”“卜年”“卜狩”等记载，如“癸卯卜，今日雨”。甲骨上还刻有干支纪日、日食月食记录以及征伐、祭祀等内容。请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (989, 7, '甲骨文的发现和研究有什么重要价值？', 0, '', '', '', 0, 0, '甲骨文是我国已发现的古代文字中年代最早、体系较为完整的成熟文字，我国有文字可考的历史从商朝开始；甲骨文为研究商朝的政治、经济、军事、天文历法等提供了珍贵的第一手资料，也反映了汉字的造字方法和演变过程。', '考查甲骨文的价值。', 0, '', 988, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (990, 1, '“日”“月”“人”等字采用的造字方法是（　）', 0, '', '', '象形\n指事\n会意\n形声', 0, 0, 'A', '“日”“月”“人”用线条描摹实物形状，属于象形。', 0, '[\"象形\",\"指事\",\"会意\",\"形声\"]', 988, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (991, 7, '材料：《史记·秦始皇本纪》记载：“分天下以为三十六郡，郡置守、尉、监。”又载：“一法度衡石丈尺，车同轨，书同文字。”请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (992, 7, '材料反映了秦朝在地方推行的什么制度？这一制度有什么作用？', 0, '', '', '', 0, 0, '反映的是郡县制。郡的长官由朝廷直接任免，不能世袭。作用：加强了中央对地方的控制，有利于维护国家统一；郡县制的普遍推行，开创了此后我国历代王朝地方行政的基本模式。', '考查郡县制。', 0, '', 991, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (993, 7, '除郡县制外，秦始皇还采取了哪些巩固统一的措施？', 0, '', '', '', 0, 0, '统一文字（以小篆为标准）、统一货币（圆形方孔半两钱）、统一度量衡、统一车轨和道路宽窄，修驰道、开凿灵渠，北击匈奴并修筑长城，南征越族等。', '考查巩固统一的措施。', 0, '', 991, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (994, 7, '材料：《史记·陈涉世家》记载：“且壮士不死即已，死即举大名耳，王侯将相宁有种乎！”起义军“斩木为兵，揭竿为旗”，攻占陈县后建立政权。请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (995, 7, '这次起义爆发的原因是什么？', 0, '', '', '', 0, 0, '根本原因是秦的暴政：赋税沉重、徭役兵役繁重、刑罚严苛、焚书坑儒，使人民生活困苦、社会矛盾激化。直接原因是陈胜、吴广等戍卒遇雨误期，按秦律当斩，被迫揭竿而起。', '考查起义原因。', 0, '', 994, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (996, 7, '这次起义在中国历史上的地位如何？', 0, '', '', '', 0, 0, '陈胜、吴广起义是中国历史上第一次农民大起义，虽然失败，但沉重打击了秦朝的统治，鼓舞了后世千百万劳动人民反抗压迫的斗争。', '考查起义地位。', 0, '', 994, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (997, 7, '材料：汉文帝下诏说：“夫农，天下之本也，其开籍田，朕亲率耕，以给宗庙粢盛。”他还下令减轻田租，把田租由十五税一减为三十税一，并多次减免徭役。请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (998, 7, '材料反映了汉初统治者实行什么政策？其具体措施有哪些？', 0, '', '', '', 0, 0, '反映了休养生息政策。措施：以农为本，重视农业生产；轻徭薄赋，减轻农民负担；提倡勤俭治国；减轻刑罚。', '考查休养生息措施。', 0, '', 997, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (999, 7, '这一政策产生了什么结果？', 0, '', '', '', 0, 0, '使西汉社会经济得到恢复和发展，社会秩序安定，人口增长，出现了“文景之治”的盛世局面，为汉武帝时期巩固大一统奠定了物质基础。', '考查休养生息的结果。', 0, '', 997, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1000, 7, '材料：《汉书·董仲舒传》记载：“诸不在六艺之科、孔子之术者，皆绝其道，勿使并进。”汉武帝采纳这一建议，并在长安兴办太学。请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1001, 7, '材料反映的是汉武帝采取的什么措施？其目的是什么？', 0, '', '', '', 0, 0, '反映的是“罢黜百家，尊崇儒术”。目的是加强思想控制、巩固大一统的局面，把儒家学说立为正统思想，使儒家忠君守礼的思想成为大一统政权的精神支柱。', '考查尊崇儒术。', 0, '', 1000, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1002, 7, '汉武帝为巩固大一统还在政治、经济、军事方面采取了哪些措施？', 0, '', '', '', 0, 0, '政治：颁布“推恩令”削弱诸侯王势力，建立刺史制度监视地方。经济：把铸币权收归中央统一铸造五铢钱，实行盐铁官营、专卖，统一调配物资、平抑物价。军事：派卫青、霍去病北击匈奴。', '考查汉武帝巩固大一统措施。', 0, '', 1000, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1003, 7, '材料：东汉末年流传着“苍天已死，黄天当立，岁在甲子，天下大吉”的口号，起义军头裹黄巾，旬日之间天下响应，京师震动。请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1004, 7, '材料反映的是哪次起义？这次起义有什么特点？', 0, '', '', '', 0, 0, '反映的是184年张角领导的黄巾起义。特点：利用宗教（太平道）组织发动群众，经过十多年长期准备，是一场有组织、有准备的农民大起义，规模大、波及范围广。', '考查黄巾起义及特点。', 0, '', 1003, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1005, 7, '这次起义对东汉的统治产生了什么影响？', 0, '', '', '', 0, 0, '起义历时9个月被镇压而失败，但沉重打击了东汉的统治，使东汉政权一蹶不振，此后地方军阀势力坐大，东汉名存实亡。', '考查黄巾起义影响。', 0, '', 1003, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1006, 7, '材料：《汉书·西域传》记载：“自玉门、阳关出西域有两道：从鄯善傍南山北，波河西行至莎车，为南道……自车师前王廷随北山，波河西行至疏勒，为北道。”请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1007, 7, '材料中的“两道”与哪一商路有关？请写出这条商路的主要路线。', 0, '', '', '', 0, 0, '与丝绸之路有关。路线：从长安出发，经河西走廊、今新疆地区，通往中亚、西亚，直到欧洲。', '考查丝绸之路路线。', 0, '', 1006, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1008, 7, '这条商路的开通有什么历史意义？', 0, '', '', '', 0, 0, '它是古代东西方往来的大动脉，对于中国同其他国家和地区的贸易与文化交流起到了极大的促进作用；也促进了汉朝对西域的经营和统一多民族国家的发展。', '考查丝绸之路意义。', 0, '', 1006, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1009, 7, '材料：《后汉书·蔡伦传》记载：“自古书契多编以竹简，其用缣帛者谓之为纸。缣贵而简重，并不便于人。伦乃造意，用树肤、麻头及敝布、鱼网以为纸。”请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1010, 7, '材料反映了哪一技术成就？它有什么重要意义？', 0, '', '', '', 0, 0, '反映的是蔡伦改进造纸术。他用树皮、麻头、破布、旧渔网等廉价原料造纸，使纸的质量提高、成本降低、便于推广，促进了文化的传播，是中国对世界文明的伟大贡献之一。', '考查造纸术改进及意义。', 0, '', 1009, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1011, 7, '同一时期（秦汉）还有哪些重要的科技文化成就？', 0, '', '', '', 0, 0, '张仲景著《伤寒杂病论》并提出“治未病”，被尊为“医圣”；华佗制成“麻沸散”、创编“五禽戏”；《九章算术》总结周秦到汉代的数学成就；《氾胜之书》总结农业生产经验；司马迁著《史记》；道教兴起、佛教传入。', '考查秦汉科技文化成就。', 0, '', 1009, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1012, 7, '材料：208年，曹操率大军南下，与孙刘联军在赤壁对峙。曹军战船首尾相连，周瑜采纳黄盖的建议，用火攻大败曹军。曹操率残部退回北方。请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1013, 7, '曹操在赤壁之战中失败的原因有哪些？', 0, '', '', '', 0, 0, '曹军多为北方人，不习水战，且水土不服、疾病流行；曹操骄傲轻敌，把战船首尾相连，给对手以可乘之机；孙刘联军联合抗敌，采用火攻战术，以己之长攻敌之短。', '考查赤壁之战曹败原因。', 0, '', 1012, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1014, 7, '赤壁之战对当时的政治格局产生了什么影响？', 0, '', '', '', 0, 0, '赤壁之战后，曹操退回北方，不敢轻易南下，孙权在江东的地位更加巩固，刘备占据荆州部分地区并向西发展，为三国鼎立局面的形成奠定了基础。', '考查赤壁之战影响。', 0, '', 1012, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1015, 7, '材料：西晋晋武帝大封同姓王，允许诸侯王拥有军队。晋惠帝时，诸侯王为争夺中央政权相互混战，历时十几年，史称“八王之乱”。与此同时，北方的匈奴、鲜卑、羯、氐、羌等族大量内迁。请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1016, 7, '“八王之乱”是怎样发生的？对西晋造成了什么后果？', 0, '', '', '', 0, 0, '原因：晋武帝大封同姓王，诸侯王势力强大，晋惠帝昏庸无能。影响：社会经济遭到严重破坏，人民生活困苦，西晋国力衰弱、从此衰落，也为少数民族起兵反晋提供了机会。', '考查八王之乱。', 0, '', 1015, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1017, 7, '北方各族内迁这一现象有什么影响？', 0, '', '', '', 0, 0, '内迁各族与汉族杂居，学习汉族的农业生产技术，逐渐改变原来的生活习俗；汉族也吸收了少数民族的文化，促进了民族交融，为后来的民族大交融奠定了基础。', '考查内迁影响。', 0, '', 1015, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1018, 7, '材料：《宋书》记载：“江南之为国盛矣……地广野丰，民勤本业，一岁或稔，则数郡忘饥。”又载：“兖、豫、徐、青、冀诸州之人，并侨立于江南。”请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1019, 7, '材料反映了什么历史现象？出现这一现象的原因有哪些？', 0, '', '', '', 0, 0, '反映了东晋南朝时期江南地区得到开发。原因：①江南自然条件优越；②北方人口大量南迁，带来劳动力和中原先进的生产工具与技术；③江南战乱相对较少，社会秩序比较安定；④南方统治者重视发展经济。', '考查江南开发。', 0, '', 1018, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1020, 7, '江南地区的开发对南方经济地位的变化产生了什么影响？', 0, '', '', '', 0, 0, '促进了南方社会经济的发展，缩小了南北经济差距，为经济重心南移奠定了基础，对后世我国经济格局产生了深远影响。', '考查江南开发意义。', 0, '', 1018, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1021, 7, '材料：北魏孝文帝下诏：“今欲断诸北语，一从正音。其年三十以上，习性已久，容不可猝革；三十以下，见在朝廷之人，语音不听仍旧。”他还下令改鲜卑姓为汉姓，鼓励鲜卑贵族与汉族贵族联姻。请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1022, 7, '材料反映了孝文帝改革的哪些措施？这些措施产生了什么作用？', 0, '', '', '', 0, 0, '反映的措施有：说汉语（官员在朝廷上必须使用汉语）、改汉姓、通婚姻（鲜卑贵族与汉族贵族联姻），此外还迁都洛阳、易服装、用汉制学汉礼。作用：促进了民族交融，也增强了北魏的实力，加速了北方民族交融的进程。', '考查孝文帝改革措施与作用。', 0, '', 1021, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1023, 7, '结合所学知识，说明北方地区民族交融主要表现在哪些方面。', 0, '', '', '', 0, 0, '①生产生活上相互学习：汉族学习少数民族的畜牧业经验，少数民族学习汉族的农业生产技术；②语言上汉语成为北方通用语言；③服饰、饮食、习俗上相互影响；④民族之间的隔阂与偏见逐渐减少。', '考查民族交融表现。', 0, '', 1021, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1024, 7, '材料：祖冲之“更开密法”，算出圆周率在3.1415926和3.1415927之间，并提出约率22/7和密率355/113。他还编制了《大明历》，制造了指南车、水碓磨、千里船等。请结合材料回答：', 0, '', '', '', 0, 0, '', '', 0, '[]', 0, 1, 2, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1025, 7, '祖冲之的主要成就有哪些？他的圆周率成果有什么意义？', 0, '', '', '', 0, 0, '成就：把圆周率精确到小数点以后第七位数字，编制《大明历》，制造指南车、水碓磨、千里船等。圆周率成果领先世界近千年，是我国古代数学的重大成就，为后世天文、历法和数学研究提供了重要基础。', '考查祖冲之成就。', 0, '', 1024, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1026, 7, '三国两晋南北朝时期还有哪些重要的科技文化成就？', 0, '', '', '', 0, 0, '农学有贾思勰的《齐民要术》（我国现存最早的一部完整的农书）；地理学有郦道元的《水经注》；书法有王羲之被誉为“书圣”，其《兰亭集序》被誉为“天下第一行书”；绘画有顾恺之的《女史箴图》《洛神赋图》；石窟艺术有云冈石窟、龙门石窟；文学有建安文学、陶渊明的田园诗、南北朝民歌等。', '考查该时期科技文化成就。', 0, '', 1024, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1027, 7, '蓝田人与北京人在体质特征上有什么共同点？', 0, '', '', '', 0, 0, '都保留了猿的某些特征，但已经能够直立行走，会制作和使用打制石器；其中北京人的上肢与现代人基本相同，能够用手进行劳动。', '考查蓝田人与北京人的比较。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1028, 7, '与北京人相比，山顶洞人有哪些进步？', 0, '', '', '', 0, 0, '山顶洞人掌握磨光和钻孔技术，会制作骨针，能用兽皮缝制衣服；会人工取火；已经有了审美观念和爱美意识，会用装饰品装扮自己。', '考查山顶洞人的进步。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1029, 7, '研究人类起源和古环境变迁的主要证据是什么？为什么？', 0, '', '', '', 0, 0, '主要证据是化石。因为化石是保存在地层中的古生物遗体、遗物或遗迹，能够反映古人类的体质特征、生存年代和当时的环境状况，是研究人类起源和古环境变迁最直接、最可靠的实物依据。', '考查化石的价值。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1030, 7, '原始社会生产力发展的主要标志有哪些？', 0, '', '', '', 0, 0, '磨制石器的使用、农业和畜牧业的产生、陶器的制作、聚落与定居生活的出现，以及后来铁制农具和牛耕的出现。', '考查原始社会生产力标志。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1031, 7, '我国原始农业的作物分布有什么特点？', 0, '', '', '', 0, 0, '呈现出“南稻北粟”的特点：长江流域以种植水稻为主，黄河流域以种植粟为主，反映出我国先民因地制宜发展农业的智慧。', '考查原始农业作物分布。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1032, 7, '良渚古城的大型水利系统说明了什么？', 0, '', '', '', 0, 0, '说明当时已经具备了较强的社会组织能力和动员能力，出现了公共权力和管理机构，社会已经分化、阶级已经产生，是早期国家出现的重要证据。', '考查良渚水利系统的意义。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1033, 7, '为什么海内外华人常以“炎黄子孙”自称？', 0, '', '', '', 0, 0, '黄帝和炎帝被尊为中华民族的人文初祖。炎帝、黄帝部落联盟以后逐渐形成为华夏族，华夏族是汉族的前身，后来各民族不断交融，因此海内外华人常以“炎黄子孙”自称。', '考查炎黄子孙的由来。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1034, 7, '商朝的统治区域和影响如何？', 0, '', '', '', 0, 0, '商朝势力范围东至大海，西到渭水上游，南抵长江流域，北达辽河一带；商朝创造了灿烂的青铜文明，甲骨文是我国已发现的最早的成熟文字，对后世产生深远影响。', '考查商朝的疆域与影响。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1035, 7, '西周能够长期维持统治的原因有哪些？', 0, '', '', '', 0, 0, '实行分封制，通过层层分封拱卫周王室，加强了周王对地方的控制；制定礼乐制度，用礼乐规范等级秩序，维护统治；西周前期政治较为清明，社会经济得到发展。', '考查西周统治得以维持的原因。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1036, 7, '春秋时期周王室衰微的原因有哪些？', 0, '', '', '', 0, 0, '①西周灭亡后平王东迁，周王室直接管辖的土地和人口大大减少，实力衰弱；②分封制下诸侯势力不断壮大，不再听从周王命令；③周王失去天下共主的威望，诸侯争霸、各自为政。', '考查王室衰微原因。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1037, 7, '战国时期的兼并战争与春秋时期的争霸战争有什么不同？', 0, '', '', '', 0, 0, '目的不同：争霸战争以争夺霸主地位、号令诸侯为目的；兼并战争以兼并对方、统一天下为目的。规模不同：战国战争规模更大、参战人数更多、持续时间更长。结果不同：战国战争使诸侯国数量不断减少，为秦的统一创造了条件。', '考查两类战争比较。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1038, 7, '战国时期社会经济取得重大发展的根本原因是什么？', 0, '', '', '', 0, 0, '根本原因是铁制农具和牛耕的推广使用，使社会生产力显著提高；同时各国的变法改革确立了新的政治经济秩序，也促进了社会经济的发展。', '考查战国经济发展根本原因。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1039, 7, '孔子的核心思想是什么？应该怎样评价孔子的思想？', 0, '', '', '', 0, 0, '孔子的核心思想是“仁”，主张“仁者爱人”“为政以德”。评价：孔子的思想在当时并未被统治者采纳，但后来成为中国封建社会的正统思想，对中国的思想文化、伦理道德影响深远；我们应取其精华、去其糟粕，继承其重视道德修养、主张以德治国的合理成分。', '考查孔子的核心思想与评价。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1040, 7, '二十四节气的制定说明了什么？', 0, '', '', '', 0, 0, '说明当时人们已经能够根据太阳的运动规律测定节气、掌握农时，反映出天文学与农业生产关系密切，天文观测对农业生产有巨大影响。', '考查二十四节气的意义。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1041, 7, '青铜器为什么被视为身份地位乃至国家权力的象征？', 0, '', '', '', 0, 0, '因为青铜器铸造工艺复杂、需要大量人力物力，只有王公贵族才能拥有；青铜器主要用于祭祀和军事等国家大事，礼器的数量和规格体现等级身份；有的青铜器上铸有铭文，记录国家大事，因此成为身份地位乃至国家权力的象征。', '考查青铜器的象征意义。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1042, 7, '《诗经》为什么具有很高的史料价值？', 0, '', '', '', 0, 0, '《诗经》是我国现存第一部诗歌总集，其中的作品多反映现实生活，内容涉及西周到春秋时期的社会生产、阶级关系、军事、婚姻、风俗等，保存了丰富的先秦史料，因此具有很高的史料价值。', '考查《诗经》的史料价值。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1043, 7, '秦的统一对中国历史发展有什么深远影响？', 0, '', '', '', 0, 0, '结束了春秋战国以来长期分裂割据的局面，建立起我国历史上第一个统一多民族的封建国家；有利于社会稳定和经济文化的交流发展；开创的中央集权制度、统一文字货币度量衡等措施，对后世影响深远。', '考查秦统一的深远影响。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1044, 7, '秦的暴政与秦末农民起义之间是什么关系？', 0, '', '', '', 0, 0, '因果关系。秦的暴政（赋税沉重、徭役兵役繁重、刑罚严苛、焚书坑儒）使社会矛盾空前激化，是农民起义爆发的根本原因；遇雨误期只是导火线。', '考查暴政与起义的关系。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1045, 7, '秦朝灭亡的根本原因是什么？', 0, '', '', '', 0, 0, '秦朝的暴政激化了社会矛盾，失去民心。农民起义推翻秦朝统治，说明暴政必然导致灭亡，得民心者得天下。', '考查秦亡根本原因。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1046, 7, '汉高祖的治国措施对西汉社会产生了什么影响？', 0, '', '', '', 0, 0, '使大量劳动力回到农业生产上，农民负担减轻，社会秩序逐步稳定，经济得到恢复和发展，为“文景之治”和西汉的强盛奠定了基础。', '考查汉初措施的影响。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1047, 7, '汉武帝把铸币权收归中央有什么意义？', 0, '', '', '', 0, 0, '改变了汉初币制混乱、诸侯王和富商大贾私自铸币的局面，加强了中央对经济的控制，增加了国家财政收入，有利于巩固政治上的大一统。', '考查统一铸币的意义。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1048, 7, '光武帝的治国措施体现了什么思想？', 0, '', '', '', 0, 0, '体现了以民为本、休养生息的思想。他释放奴婢、减轻刑罚、裁减官员、惩处贪官、缓和民族矛盾，都是为恢复生产、稳定社会、巩固统治服务。', '考查光武中兴体现的思想。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1049, 7, '我们应该学习张骞的哪些优秀品质？', 0, '', '', '', 0, 0, '学习他不畏艰险、勇于开拓、坚韧不拔、忠于使命、矢志报国的品质；学习他面对困难不退缩、勇于探索未知世界的精神。', '考查张骞精神。', 0, '[]', 0, 0, 1, '', 0, 1);
+INSERT INTO `x2_exam_question` VALUES (1050, 7, '西域都护府的设置说明了什么？', 0, '', '', '', 0, 0, '说明西汉对西域实行了有效的管理，西域正式归属中央政权，今新疆地区成为我国不可分割的一部分；也说明统一多民族国家得到巩固和发展。', '考查西域都护府的意义。', 0, '[]', 0, 0, 1, '', 0, 2);
+INSERT INTO `x2_exam_question` VALUES (1051, 7, '《史记》为什么被鲁迅誉为“史家之绝唱，无韵之《离骚》”？', 0, '', '', '', 0, 0, '从史学看，《史记》是我国第一部纪传体通史，记述从黄帝到汉武帝约3000年的史事，体例完备、史料丰富，是史书的典范；从文学看，其语言生动、人物形象鲜明，具有很高的文学价值，故有此誉。', '考查《史记》的评价。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1052, 7, '三国时期经济发展的共同特点是什么？', 0, '', '', '', 0, 0, '三个政权都重视发展生产、恢复经济：魏国屯田兴修水利，蜀国发展农业和丝织业，吴国发展造船和海外贸易；同时都注意开发本地区，尤其是吴国对江南的开发，为南方经济发展作出了贡献。', '考查三国经济共同点。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1053, 7, '西晋短命而亡的原因有哪些？', 0, '', '', '', 0, 0, '①统治集团腐朽，晋惠帝昏庸无能；②大封同姓王导致八王之乱，国力衰弱；③对内迁少数民族压迫剥削，民族矛盾激化；④统治基础不稳，统一后未能恢复发展生产。', '考查西晋速亡原因。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1054, 7, '南朝政权更替频繁说明了什么？', 0, '', '', '', 0, 0, '说明南朝统治者大多政治腐败、统治残暴，社会矛盾尖锐；也说明门阀士族势力强大、皇权不稳。但频繁更替并未改变南北对峙的格局，北方相对稳定发展，为后来隋朝统一奠定了基础。', '考查南朝更替的启示。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1055, 7, '民族交融对中华民族的发展有什么意义？', 0, '', '', '', 0, 0, '民族交融促进了北方经济文化的发展，丰富了中华民族的物质文化生活，增强了各民族之间的联系与认同，为隋唐时期统一多民族国家的繁荣与发展奠定了基础，也为中华民族共同体的形成作出了重要贡献。', '考查民族交融意义。', 0, '[]', 0, 0, 1, '', 0, 3);
+INSERT INTO `x2_exam_question` VALUES (1056, 7, '三国两晋南北朝时期文化成就取得的原因有哪些？', 0, '', '', '', 0, 0, '①北方民族交融和南方经济的发展，为文化发展提供了物质基础和交流条件；②各民族各地区文化交流频繁，佛教传入带来外来文化的影响；③科学家、艺术家个人的勤奋钻研和创新精神；④继承了秦汉以来的文化成果。', '考查该时期文化繁荣原因。', 0, '[]', 0, 0, 1, '', 0, 3);
 
 -- ----------------------------
 -- Table structure for x2_exam_question_relation
@@ -1032,269 +2151,580 @@ CREATE TABLE `x2_exam_question_relation`  (
   PRIMARY KEY (`qkid`) USING BTREE,
   INDEX `qkpointid`(`qkpointid` ASC) USING BTREE,
   INDEX `qkquestionid`(`qkquestionid` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 270 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 1013 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_exam_question_relation
 -- ----------------------------
-INSERT INTO `x2_exam_question_relation` VALUES (1, 1, 1, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (2, 2, 1, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (3, 3, 1, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (5, 7, 3, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (6, 8, 3, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (7, 9, 3, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (8, 10, 4, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (9, 11, 4, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (10, 12, 4, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (11, 13, 5, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (12, 14, 5, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (13, 15, 6, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (14, 16, 6, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (15, 19, 7, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (16, 20, 7, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (17, 21, 8, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (18, 22, 8, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (19, 23, 8, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (20, 24, 9, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (21, 25, 9, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (22, 26, 9, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (23, 27, 10, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (24, 28, 10, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (25, 31, 11, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (26, 32, 11, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (27, 33, 11, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (28, 34, 12, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (29, 35, 12, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (30, 36, 12, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (31, 39, 13, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (32, 40, 13, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (33, 41, 14, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (34, 42, 14, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (35, 43, 14, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (36, 44, 15, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (37, 45, 15, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (38, 46, 16, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (39, 47, 16, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (40, 48, 17, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (41, 49, 17, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (42, 50, 18, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (43, 51, 18, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (44, 52, 19, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (45, 53, 19, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (46, 54, 20, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (47, 55, 20, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (48, 56, 21, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (49, 60, 22, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (50, 61, 22, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (51, 62, 23, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (52, 63, 23, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (53, 64, 24, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (54, 65, 24, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (55, 66, 25, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (56, 67, 25, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (57, 68, 26, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (58, 69, 26, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (59, 70, 27, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (60, 71, 27, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (61, 72, 27, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (62, 73, 28, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (63, 74, 28, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (64, 75, 29, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (65, 76, 29, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (66, 77, 30, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (67, 78, 30, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (68, 79, 31, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (69, 80, 31, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (70, 81, 32, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (71, 82, 32, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (72, 83, 33, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (73, 84, 33, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (74, 85, 34, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (75, 86, 34, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (76, 87, 35, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (77, 88, 35, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (78, 89, 36, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (79, 90, 36, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (80, 91, 37, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (81, 92, 37, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (82, 93, 38, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (83, 97, 39, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (84, 98, 39, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (85, 99, 1, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (86, 100, 2, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (87, 101, 3, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (88, 102, 4, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (89, 103, 5, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (90, 104, 6, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (91, 105, 7, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (92, 106, 8, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (93, 107, 9, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (94, 108, 10, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (95, 109, 11, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (96, 110, 12, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (97, 111, 13, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (98, 112, 14, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (99, 113, 16, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (100, 114, 17, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (101, 115, 18, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (102, 116, 19, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (103, 117, 20, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (104, 118, 21, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (105, 119, 22, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (106, 120, 23, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (107, 121, 24, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (108, 122, 25, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (109, 123, 26, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (110, 124, 27, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (111, 125, 30, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (112, 126, 31, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (113, 127, 32, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (114, 128, 33, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (115, 129, 34, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (116, 130, 39, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (117, 131, 2, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (118, 132, 1, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (119, 133, 2, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (120, 134, 3, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (121, 135, 4, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (122, 136, 5, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (123, 137, 6, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (124, 138, 7, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (125, 139, 8, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (126, 140, 9, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (127, 141, 10, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (128, 142, 11, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (129, 143, 12, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (130, 144, 13, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (131, 145, 14, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (132, 146, 15, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (133, 147, 16, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (134, 148, 17, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (135, 149, 18, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (136, 150, 19, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (137, 151, 20, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (138, 152, 21, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (139, 153, 22, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (140, 154, 23, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (141, 155, 24, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (142, 156, 25, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (143, 157, 26, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (144, 158, 27, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (145, 159, 28, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (146, 160, 29, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (147, 161, 30, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (148, 162, 31, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (149, 163, 32, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (150, 164, 33, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (151, 165, 36, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (152, 166, 37, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (153, 167, 39, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (154, 168, 1, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (155, 169, 1, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (156, 170, 2, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (157, 171, 2, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (158, 172, 3, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (159, 173, 3, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (160, 174, 4, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (161, 175, 4, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (162, 176, 5, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (163, 177, 5, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (164, 178, 6, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (165, 179, 6, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (166, 180, 7, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (167, 181, 7, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (168, 182, 8, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (169, 183, 8, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (170, 184, 9, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (171, 185, 9, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (172, 186, 10, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (173, 187, 10, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (174, 188, 11, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (175, 189, 11, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (176, 190, 12, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (177, 191, 12, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (178, 192, 13, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (179, 193, 14, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (180, 194, 14, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (181, 195, 15, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (182, 196, 16, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (183, 197, 16, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (184, 198, 17, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (185, 199, 17, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (186, 200, 18, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (187, 201, 18, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (188, 202, 19, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (189, 203, 19, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (190, 204, 20, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (191, 205, 20, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (192, 206, 21, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (193, 207, 21, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (194, 208, 21, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (195, 209, 22, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (196, 210, 22, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (197, 211, 23, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (198, 212, 23, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (199, 213, 24, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (200, 214, 24, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (201, 215, 25, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (202, 216, 25, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (203, 217, 26, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (204, 218, 27, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (205, 219, 27, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (206, 220, 28, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (207, 221, 28, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (208, 222, 29, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (209, 223, 30, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (210, 224, 31, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (211, 225, 31, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (212, 226, 32, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (213, 227, 32, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (214, 228, 33, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (215, 229, 35, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (216, 230, 36, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (217, 231, 37, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (218, 232, 37, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (219, 233, 38, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (220, 234, 38, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (221, 235, 39, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (222, 236, 39, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (223, 237, 1, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (224, 238, 2, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (225, 239, 3, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (226, 240, 4, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (227, 241, 5, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (228, 242, 6, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (229, 243, 7, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (230, 244, 8, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (231, 245, 9, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (232, 246, 10, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (233, 247, 11, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (234, 248, 12, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (235, 249, 13, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (236, 250, 14, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (237, 251, 16, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (238, 252, 16, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (239, 253, 17, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (240, 254, 19, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (241, 255, 19, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (242, 256, 21, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (243, 257, 21, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (244, 258, 23, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (245, 259, 24, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (246, 260, 24, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (247, 261, 25, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (248, 262, 26, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (249, 263, 27, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (250, 264, 29, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (251, 265, 31, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (252, 266, 31, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (253, 267, 34, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (254, 268, 34, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (255, 269, 35, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (256, 270, 36, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (257, 271, 37, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (268, 93, 9, 1);
-INSERT INTO `x2_exam_question_relation` VALUES (269, 93, 10, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (444, 448, 89, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (445, 449, 89, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (446, 450, 89, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (447, 451, 90, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (448, 452, 90, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (449, 453, 90, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (450, 454, 91, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (451, 455, 91, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (452, 456, 91, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (453, 457, 92, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (454, 458, 92, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (455, 459, 92, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (456, 460, 93, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (457, 461, 93, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (458, 462, 93, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (459, 463, 94, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (460, 464, 94, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (461, 465, 94, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (462, 466, 95, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (463, 467, 95, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (464, 468, 95, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (465, 469, 96, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (466, 470, 96, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (467, 471, 96, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (468, 472, 97, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (469, 473, 97, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (470, 474, 97, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (471, 475, 98, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (472, 476, 98, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (473, 477, 98, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (474, 478, 99, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (475, 479, 99, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (476, 480, 99, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (477, 481, 100, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (478, 482, 100, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (479, 483, 100, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (480, 484, 101, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (481, 485, 101, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (482, 486, 101, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (483, 487, 102, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (484, 488, 102, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (485, 489, 102, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (486, 490, 103, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (487, 491, 103, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (488, 492, 103, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (489, 493, 104, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (490, 494, 104, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (491, 495, 104, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (492, 496, 105, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (493, 497, 105, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (494, 498, 105, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (495, 499, 106, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (496, 500, 106, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (497, 501, 106, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (498, 502, 107, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (499, 503, 107, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (500, 504, 107, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (501, 505, 108, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (502, 506, 108, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (503, 507, 108, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (504, 508, 109, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (505, 509, 109, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (506, 510, 109, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (507, 511, 110, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (508, 512, 110, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (509, 513, 110, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (510, 514, 111, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (511, 515, 111, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (512, 516, 111, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (513, 517, 112, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (514, 518, 112, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (515, 519, 112, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (516, 520, 113, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (517, 521, 113, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (518, 522, 113, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (519, 523, 114, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (520, 524, 114, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (521, 525, 114, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (522, 526, 115, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (523, 527, 115, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (524, 528, 115, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (525, 529, 116, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (526, 530, 116, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (527, 531, 116, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (528, 532, 117, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (529, 533, 117, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (530, 534, 117, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (531, 535, 118, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (532, 536, 118, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (533, 537, 118, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (534, 538, 119, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (535, 539, 119, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (536, 540, 119, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (537, 541, 120, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (538, 542, 120, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (539, 543, 120, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (540, 544, 121, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (541, 545, 121, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (542, 546, 121, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (543, 547, 122, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (544, 548, 122, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (545, 549, 122, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (546, 550, 123, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (547, 551, 123, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (548, 552, 123, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (549, 553, 124, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (550, 554, 124, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (551, 555, 124, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (552, 556, 125, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (553, 557, 125, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (554, 558, 125, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (555, 559, 126, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (556, 560, 126, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (557, 561, 126, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (558, 562, 127, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (559, 563, 127, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (560, 564, 127, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (561, 565, 128, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (562, 566, 128, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (563, 567, 128, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (564, 568, 129, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (565, 569, 129, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (566, 570, 129, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (567, 571, 130, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (568, 572, 130, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (569, 573, 130, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (570, 574, 131, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (571, 575, 131, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (572, 576, 131, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (573, 577, 132, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (574, 578, 132, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (575, 579, 132, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (576, 580, 133, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (577, 581, 133, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (578, 582, 133, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (579, 583, 134, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (580, 584, 134, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (581, 585, 134, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (582, 586, 135, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (583, 587, 135, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (584, 588, 135, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (585, 589, 136, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (586, 590, 136, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (587, 591, 136, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (588, 592, 137, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (589, 593, 137, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (590, 594, 137, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (591, 595, 138, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (592, 596, 138, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (593, 597, 138, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (594, 598, 139, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (595, 599, 139, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (596, 600, 139, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (597, 601, 140, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (598, 602, 140, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (599, 603, 140, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (600, 604, 141, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (601, 605, 141, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (602, 606, 141, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (603, 607, 142, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (604, 608, 142, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (605, 609, 142, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (606, 610, 143, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (607, 611, 143, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (608, 612, 143, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (609, 613, 144, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (610, 614, 144, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (611, 615, 144, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (612, 616, 145, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (613, 617, 145, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (614, 618, 145, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (615, 619, 146, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (616, 620, 146, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (617, 621, 146, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (618, 622, 147, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (619, 623, 147, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (620, 624, 147, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (621, 625, 148, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (622, 626, 148, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (623, 627, 148, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (624, 628, 149, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (625, 629, 149, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (626, 630, 149, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (627, 631, 150, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (628, 632, 150, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (629, 633, 150, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (630, 634, 151, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (631, 635, 151, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (632, 636, 151, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (633, 637, 152, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (634, 638, 152, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (635, 639, 152, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (636, 640, 153, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (637, 641, 153, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (638, 642, 153, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (639, 643, 154, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (640, 644, 154, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (641, 645, 154, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (642, 646, 155, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (643, 647, 155, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (644, 648, 155, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (645, 649, 156, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (646, 650, 156, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (647, 651, 156, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (648, 652, 157, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (649, 653, 157, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (650, 654, 157, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (651, 655, 158, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (652, 656, 158, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (653, 657, 158, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (654, 658, 159, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (655, 659, 159, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (656, 660, 159, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (657, 661, 160, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (658, 662, 160, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (659, 663, 160, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (660, 664, 161, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (661, 665, 161, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (662, 666, 161, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (663, 667, 162, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (664, 668, 162, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (665, 669, 162, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (666, 670, 163, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (667, 671, 163, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (668, 672, 163, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (669, 673, 164, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (670, 674, 164, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (671, 675, 164, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (672, 676, 165, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (673, 677, 165, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (674, 678, 165, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (675, 679, 166, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (676, 680, 166, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (677, 681, 166, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (678, 682, 167, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (679, 683, 167, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (680, 684, 167, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (681, 685, 168, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (682, 686, 168, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (683, 687, 168, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (684, 688, 169, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (685, 689, 169, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (686, 690, 169, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (687, 691, 170, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (688, 692, 170, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (689, 693, 170, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (690, 694, 171, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (691, 695, 171, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (692, 696, 171, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (693, 697, 172, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (694, 698, 172, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (695, 699, 172, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (696, 700, 173, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (697, 701, 173, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (698, 702, 173, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (699, 703, 174, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (700, 704, 174, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (701, 705, 174, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (702, 706, 175, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (703, 707, 175, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (704, 708, 175, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (705, 709, 176, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (706, 710, 176, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (707, 711, 176, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (708, 712, 177, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (709, 713, 177, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (710, 714, 177, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (711, 715, 178, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (712, 716, 178, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (713, 717, 178, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (714, 718, 179, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (715, 719, 179, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (716, 720, 179, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (717, 721, 180, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (718, 722, 180, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (719, 723, 180, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (720, 724, 181, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (721, 725, 181, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (722, 726, 181, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (723, 727, 182, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (724, 728, 182, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (725, 729, 182, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (726, 730, 183, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (727, 731, 183, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (728, 732, 183, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (729, 733, 184, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (730, 734, 184, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (731, 735, 184, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (732, 736, 185, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (733, 737, 185, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (734, 738, 185, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (735, 739, 186, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (736, 740, 186, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (737, 741, 186, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (738, 742, 187, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (739, 743, 187, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (740, 744, 187, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (741, 745, 188, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (742, 746, 188, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (743, 747, 188, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (744, 748, 189, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (745, 749, 189, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (746, 750, 189, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (747, 751, 190, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (748, 752, 190, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (749, 753, 190, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (750, 754, 191, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (751, 755, 191, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (752, 756, 191, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (753, 757, 192, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (754, 758, 192, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (755, 759, 192, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (756, 760, 193, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (757, 761, 193, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (758, 762, 193, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (759, 763, 194, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (760, 764, 194, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (761, 765, 194, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (762, 766, 195, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (763, 767, 195, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (764, 768, 195, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (765, 769, 196, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (766, 770, 196, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (767, 771, 196, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (768, 772, 197, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (769, 773, 197, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (770, 774, 197, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (771, 775, 198, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (772, 776, 198, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (773, 777, 198, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (774, 778, 199, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (775, 779, 199, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (776, 780, 199, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (777, 781, 200, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (778, 782, 200, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (779, 783, 200, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (780, 784, 201, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (781, 785, 201, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (782, 786, 201, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (783, 787, 202, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (784, 788, 202, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (785, 789, 202, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (786, 790, 203, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (787, 791, 203, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (788, 792, 203, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (789, 793, 204, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (790, 794, 204, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (791, 795, 204, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (792, 796, 205, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (793, 797, 205, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (794, 798, 205, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (795, 799, 206, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (796, 800, 206, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (797, 801, 206, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (798, 802, 207, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (799, 803, 207, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (800, 804, 207, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (801, 805, 208, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (802, 806, 208, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (803, 807, 208, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (804, 808, 209, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (805, 809, 209, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (806, 810, 209, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (807, 811, 210, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (808, 812, 210, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (809, 813, 210, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (810, 814, 211, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (811, 815, 211, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (812, 816, 211, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (813, 817, 212, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (814, 818, 212, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (815, 819, 212, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (816, 820, 213, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (817, 821, 213, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (818, 822, 213, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (819, 823, 214, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (820, 824, 214, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (821, 825, 214, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (822, 826, 215, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (823, 827, 215, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (824, 828, 215, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (825, 829, 216, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (826, 830, 216, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (827, 831, 216, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (828, 832, 217, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (829, 833, 217, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (830, 834, 217, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (831, 835, 218, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (832, 836, 218, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (833, 837, 218, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (834, 838, 219, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (835, 839, 219, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (836, 840, 219, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (837, 841, 220, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (838, 842, 220, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (839, 843, 220, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (840, 844, 221, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (841, 845, 221, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (842, 846, 221, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (843, 847, 222, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (844, 848, 222, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (845, 849, 222, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (846, 850, 223, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (847, 851, 223, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (848, 852, 223, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (849, 853, 224, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (850, 854, 224, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (851, 855, 224, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (852, 856, 225, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (853, 857, 225, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (854, 858, 225, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (855, 859, 226, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (856, 860, 226, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (857, 861, 226, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (858, 862, 227, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (859, 863, 227, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (860, 864, 227, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (861, 865, 228, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (862, 866, 228, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (863, 867, 228, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (864, 868, 229, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (865, 869, 229, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (866, 870, 229, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (867, 871, 230, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (868, 872, 230, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (869, 873, 230, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (870, 874, 231, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (871, 875, 231, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (872, 876, 231, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (873, 877, 232, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (874, 878, 232, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (875, 879, 232, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (876, 880, 233, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (877, 881, 233, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (878, 882, 233, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (879, 883, 234, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (880, 884, 234, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (881, 885, 234, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (882, 886, 235, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (883, 887, 235, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (884, 888, 235, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (885, 889, 236, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (886, 890, 236, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (887, 891, 236, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (888, 892, 237, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (889, 893, 237, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (890, 894, 237, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (891, 895, 238, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (892, 896, 238, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (893, 897, 238, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (894, 898, 239, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (895, 899, 239, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (896, 900, 239, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (897, 901, 240, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (898, 902, 240, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (899, 903, 240, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (900, 904, 241, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (901, 905, 241, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (902, 906, 241, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (903, 907, 242, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (904, 908, 242, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (905, 909, 242, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (906, 910, 243, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (907, 911, 243, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (908, 912, 243, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (909, 913, 244, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (910, 914, 244, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (911, 915, 244, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (912, 916, 245, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (913, 917, 245, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (914, 918, 245, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (915, 919, 246, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (916, 920, 246, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (917, 921, 246, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (918, 922, 247, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (919, 923, 247, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (920, 924, 247, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (921, 925, 248, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (922, 926, 248, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (923, 927, 248, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (924, 928, 249, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (925, 929, 249, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (926, 930, 249, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (927, 931, 250, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (928, 932, 250, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (929, 933, 250, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (930, 934, 251, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (931, 935, 251, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (932, 936, 251, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (933, 937, 252, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (934, 938, 252, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (935, 939, 252, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (936, 940, 253, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (937, 941, 253, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (938, 942, 253, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (939, 943, 254, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (940, 944, 254, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (941, 945, 254, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (942, 946, 255, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (943, 947, 255, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (944, 948, 255, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (945, 949, 256, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (946, 950, 256, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (947, 951, 256, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (948, 952, 257, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (949, 953, 257, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (950, 954, 257, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (951, 955, 258, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (952, 956, 258, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (953, 957, 258, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (954, 958, 259, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (955, 959, 259, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (956, 960, 259, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (957, 961, 260, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (958, 962, 260, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (959, 963, 260, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (960, 964, 261, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (961, 965, 261, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (962, 966, 261, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (963, 967, 91, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (964, 970, 102, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (965, 973, 109, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (966, 976, 122, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (967, 979, 131, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (968, 982, 140, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (969, 985, 149, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (970, 988, 159, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (971, 991, 171, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (972, 994, 180, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (973, 997, 189, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (974, 1000, 196, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (975, 1003, 207, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (976, 1006, 214, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (977, 1009, 220, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (978, 1012, 229, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (979, 1015, 236, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (980, 1018, 244, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (981, 1021, 249, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (982, 1024, 256, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (983, 1027, 90, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (984, 1028, 93, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (985, 1029, 94, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (986, 1030, 97, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (987, 1031, 99, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (988, 1032, 106, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (989, 1033, 111, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (990, 1034, 116, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (991, 1035, 119, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (992, 1036, 127, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (993, 1037, 136, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (994, 1038, 144, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (995, 1039, 150, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (996, 1040, 155, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (997, 1041, 161, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (998, 1042, 164, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (999, 1043, 169, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (1000, 1044, 175, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (1001, 1045, 182, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (1002, 1046, 188, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (1003, 1047, 194, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (1004, 1048, 202, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (1005, 1049, 213, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (1006, 1050, 218, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (1007, 1051, 225, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (1008, 1052, 233, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (1009, 1053, 237, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (1010, 1054, 243, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (1011, 1055, 253, 1);
+INSERT INTO `x2_exam_question_relation` VALUES (1012, 1056, 260, 1);
 
 -- ----------------------------
 -- Table structure for x2_exam_question_type
@@ -1321,6 +2751,61 @@ INSERT INTO `x2_exam_question_type` VALUES (6, '填空题', 1, 101);
 INSERT INTO `x2_exam_question_type` VALUES (7, '问答题', 1, 102);
 
 -- ----------------------------
+-- Table structure for x2_exam_review
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_exam_review`;
+CREATE TABLE `x2_exam_review`  (
+  `reviewid` int UNSIGNED NOT NULL AUTO_INCREMENT,
+  `reviewuserid` int UNSIGNED NOT NULL DEFAULT 0,
+  `reviewbasicid` int UNSIGNED NOT NULL DEFAULT 0,
+  `reviewpointid` int UNSIGNED NOT NULL DEFAULT 0,
+  `reviewquestionid` int UNSIGNED NOT NULL DEFAULT 0,
+  `reviewstage` tinyint UNSIGNED NOT NULL DEFAULT 0,
+  `reviewnexttime` int UNSIGNED NOT NULL DEFAULT 0,
+  `reviewstreak` tinyint UNSIGNED NOT NULL DEFAULT 0,
+  `reviewwrongcount` int UNSIGNED NOT NULL DEFAULT 0,
+  `reviewlastresult` tinyint UNSIGNED NOT NULL DEFAULT 0,
+  `reviewfirsttime` int UNSIGNED NOT NULL DEFAULT 0,
+  `reviewlasttime` int UNSIGNED NOT NULL DEFAULT 0,
+  `reviewcreatetime` int UNSIGNED NOT NULL DEFAULT 0,
+  `reviewupdatetime` int UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`reviewid`) USING BTREE,
+  UNIQUE INDEX `uniq_review_user_question`(`reviewuserid` ASC, `reviewbasicid` ASC, `reviewpointid` ASC, `reviewquestionid` ASC) USING BTREE,
+  INDEX `idx_review_due`(`reviewuserid` ASC, `reviewbasicid` ASC, `reviewnexttime` ASC) USING BTREE,
+  INDEX `idx_review_question`(`reviewquestionid` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '强化训练复习排期' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_exam_review
+-- ----------------------------
+INSERT INTO `x2_exam_review` VALUES (13, 1, 1, 90, 452, 0, 1798289368, 0, 1, 0, 1798202968, 1798202968, 1798202968, 1798202968);
+INSERT INTO `x2_exam_review` VALUES (14, 1, 1, 91, 454, 0, 1798377118, 0, 1, 0, 1798290718, 1798290718, 1798290718, 1798290718);
+
+-- ----------------------------
+-- Table structure for x2_exam_review_log
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_exam_review_log`;
+CREATE TABLE `x2_exam_review_log`  (
+  `reviewlogid` int UNSIGNED NOT NULL AUTO_INCREMENT,
+  `reviewloguserid` int UNSIGNED NOT NULL DEFAULT 0,
+  `reviewlogbasicid` int UNSIGNED NOT NULL DEFAULT 0,
+  `reviewlogpointid` int UNSIGNED NOT NULL DEFAULT 0,
+  `reviewlogquestionid` int UNSIGNED NOT NULL DEFAULT 0,
+  `reviewlogresult` tinyint UNSIGNED NOT NULL DEFAULT 0,
+  `reviewlogstagebefore` tinyint UNSIGNED NOT NULL DEFAULT 0,
+  `reviewlogstageafter` tinyint UNSIGNED NOT NULL DEFAULT 0,
+  `reviewlognexttime` int UNSIGNED NOT NULL DEFAULT 0,
+  `reviewlogtime` int UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`reviewlogid`) USING BTREE,
+  INDEX `idx_reviewlog_user_time`(`reviewloguserid` ASC, `reviewlogbasicid` ASC, `reviewlogtime` ASC) USING BTREE,
+  INDEX `idx_reviewlog_question`(`reviewlogquestionid` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 18 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '强化训练复习记录' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_exam_review_log
+-- ----------------------------
+
+-- ----------------------------
 -- Table structure for x2_exam_section
 -- ----------------------------
 DROP TABLE IF EXISTS `x2_exam_section`;
@@ -1334,17 +2819,31 @@ CREATE TABLE `x2_exam_section`  (
   INDEX `section`(`section` ASC) USING BTREE,
   INDEX `sectionsubjectid`(`sectionsubjectid` ASC) USING BTREE,
   INDEX `sectionsequence`(`sectionsequence` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 41 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_exam_section
 -- ----------------------------
-INSERT INTO `x2_exam_section` VALUES (1, '植物形态解剖学', 1, '', 0);
-INSERT INTO `x2_exam_section` VALUES (2, '植物生理学', 1, '', 0);
-INSERT INTO `x2_exam_section` VALUES (3, '植物分类学', 1, '', 0);
-INSERT INTO `x2_exam_section` VALUES (4, '植物生态学与地理植物学', 1, '', 0);
-INSERT INTO `x2_exam_section` VALUES (5, '植物进化与系统学', 1, '', 0);
-INSERT INTO `x2_exam_section` VALUES (6, '植物遗传学与育种学', 1, '', 0);
+INSERT INTO `x2_exam_section` VALUES (21, '第1课 远古时期的人类活动', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (22, '第2课 原始农业与史前社会', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (23, '第3课 中华文明的起源', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (24, '第4课 夏商西周王朝的更替', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (25, '第5课 动荡变化中的春秋时期', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (26, '第6课 战国时期的社会变革', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (27, '第7课 百家争鸣', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (28, '第8课 夏商周时期的科技与文化', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (29, '第9课 秦统一中国', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (30, '第10课 秦末农民大起义', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (31, '第11课 西汉建立和“文景之治”', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (32, '第12课 大一统王朝的巩固', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (33, '第13课 东汉的兴衰', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (34, '第14课 丝绸之路的开通与经营西域', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (35, '第15课 秦汉时期的科技与文化', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (36, '第16课 三国鼎立', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (37, '第17课 西晋的短暂统一和北方各族的内迁', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (38, '第18课 东晋南朝政治和江南地区开发', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (39, '第19课 北朝政治和北方民族大交融', 4, '', 0);
+INSERT INTO `x2_exam_section` VALUES (40, '第20课 三国两晋南北朝时期的科技与文化', 4, '', 0);
 
 -- ----------------------------
 -- Table structure for x2_exam_session
@@ -1358,12 +2857,12 @@ CREATE TABLE `x2_exam_session`  (
   PRIMARY KEY (`esid`) USING BTREE,
   UNIQUE INDEX `espassport`(`espassport` ASC) USING BTREE,
   INDEX `esbasicid`(`esbasicid` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_exam_session
 -- ----------------------------
-INSERT INTO `x2_exam_session` VALUES (1, '0025896gd42safx0001', 1, 0);
+INSERT INTO `x2_exam_session` VALUES (10, '0025896gd42safx0001', 1, 0);
 
 -- ----------------------------
 -- Table structure for x2_exam_subject
@@ -1374,12 +2873,12 @@ CREATE TABLE `x2_exam_subject`  (
   `subject` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '',
   `subjectsetting` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL,
   PRIMARY KEY (`subjectid`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 5 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_exam_subject
 -- ----------------------------
-INSERT INTO `x2_exam_subject` VALUES (1, '植物学', '[1,2,3,4]');
+INSERT INTO `x2_exam_subject` VALUES (4, '七上历史', '[1,7]');
 
 -- ----------------------------
 -- Table structure for x2_member
@@ -1389,10 +2888,12 @@ CREATE TABLE `x2_member`  (
   `mid` int NOT NULL AUTO_INCREMENT,
   `mname` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL COMMENT '姓名',
   `mphoto` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL COMMENT '照片',
+  `mphotokey` char(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '证件照附件 key（private）',
   `mphone` varchar(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL COMMENT '手机号',
   `maddress` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL COMMENT '地址',
   `mpassport` varchar(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL COMMENT '身份证号',
   `mpassportimg` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL COMMENT '身份证照片A',
+  `mpassportimgkey` char(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '身份证照片附件 key（private）',
   `msex` varchar(6) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL COMMENT '性别',
   `mbirthday` varchar(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL COMMENT '生日',
   `mpolitic` varchar(48) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL COMMENT '政治面貌',
@@ -1409,15 +2910,141 @@ CREATE TABLE `x2_member`  (
   PRIMARY KEY (`mid`) USING BTREE,
   UNIQUE INDEX `mpassport`(`mpassport` ASC) USING BTREE,
   INDEX `mname`(`mname` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 9 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_member
 -- ----------------------------
-INSERT INTO `x2_member` VALUES (1, '火眼', 'storage/attach/public/20260719/ba315c85cf2d9116a1ebe2ad25a84c87.png', '18738317214', 'noaddress', '0025896gd42safx0001', 'storage/attach/public/20260719/d9d9dae671a6e68b3e8b71f61bf4d035.png', '男', '1990-05-07', '团员', '本科', 'noname', 'noname', '2007', '经理', '工程师', '技术部', '', '', 1784461334);
-INSERT INTO `x2_member` VALUES (2, '火眼', '', '', '', '00000d69ad4e72d9e9801269', '', '男', '', '', '', '', '', '', '', '', '', '', '', 0);
-INSERT INTO `x2_member` VALUES (3, '无名', '', '', '', '000ba06a730f38defa429b86', '', '男', '', '', '', '', '', '', '', '', '', '', '', 0);
-INSERT INTO `x2_member` VALUES (7, '张三22222', '', '', '', '0045c699d234336630dd18e4', '', '', '', '', '', '', '', '', '', '', '', '', '', 0);
+INSERT INTO `x2_member` VALUES (1, '火眼', '', 'c0e2a67b329db473f07268d64696d93c', '18738317214', 'noaddress', '0025896gd42safx0001', '', '6347a2f6b2e42af8b36fbe0fe08bf0af', '男', '1990-05-07', '团员', '本科', 'noname', 'noname', '2007', '经理', '工程师', '技术部', '', '', 1784461334);
+INSERT INTO `x2_member` VALUES (2, '火眼', '', '', '', '', '00000d69ad4e72d9e9801269', '', '', '男', '', '', '', '', '', '', '', '', '', '', '', 0);
+INSERT INTO `x2_member` VALUES (3, '无名', '', '', '', '', '000ba06a730f38defa429b86', '', '', '男', '', '', '', '', '', '', '', '', '', '', '', 0);
+INSERT INTO `x2_member` VALUES (7, '张三22222', '', '', '', '', '0045c699d234336630dd18e4', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 0);
+INSERT INTO `x2_member` VALUES (8, '老虎', '', '', '', '', '0020024bd46bef7c597f8475', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 0);
+
+-- ----------------------------
+-- Table structure for x2_scriptcourse_library
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_scriptcourse_library`;
+CREATE TABLE `x2_scriptcourse_library`  (
+  `sclid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '脚本主键',
+  `scltitle` varchar(160) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '脚本标题',
+  `sclsubjectid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '关联科目ID，0为未指定',
+  `sclsummary` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '脚本简介',
+  `sclsourceformat` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT 'json' COMMENT '源格式：json/yaml',
+  `sclsource` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '最近一次保存的脚本源文',
+  `sclast` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '最近一次编译通过的 AST JSON',
+  `sclschemaversion` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT 'course/v1' COMMENT '脚本结构版本',
+  `sclversion` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '当前已发布版本，0为未发布',
+  `sclstatus` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '0草稿 1已发布 9已删除',
+  `sclscenecount` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '场景数量',
+  `sclstepcount` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '步骤数量',
+  `sclblockcount` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '内容块数量',
+  `sclcreatorid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建人ID',
+  `sclupdaterid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '最后更新人ID',
+  `sclcreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  `sclupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  `sclpublishtime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '最后发布时间',
+  `scldeletetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '删除时间',
+  PRIMARY KEY (`sclid`) USING BTREE,
+  INDEX `idx_status_update`(`sclstatus` ASC, `sclupdatetime` ASC) USING BTREE,
+  INDEX `idx_subject_status`(`sclsubjectid` ASC, `sclstatus` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '脚本课程库' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_scriptcourse_library
+-- ----------------------------
+INSERT INTO `x2_scriptcourse_library` VALUES (1, '探针课程', 1, '由 cli 探针写入', 'yaml', 'schema: course/v1\nmeta:\n  title: 脚本课程示例：认识变量\n  summary: 用两个场景演示课程规范：概念讲解、检查理解和动手练习。\n  subjectid: 1\n  cover: /assets/course/variable-cover.png\n  tags:\n    - 示例\n    - 入门\n  locale: zh-CN\n  level: beginner\n  estimatedMinutes: 8\nscenes:\n  - id: scene-intro\n    title: 开场\n    summary: 先建立变量概念，再完成一道检查题。\n    steps:\n      - id: step-welcome\n        title: 欢迎\n        narration: |\n          欢迎学习变量。变量可以理解为一个有名字的盒子，用来保存数据。\n          先记住两个要素：名字和值。\n        blocks:\n          - id: blk-variable-intro\n            type: markdown\n            content: |\n              ## 什么是变量\n\n              变量可以理解为一个**有名字的盒子**，用来保存数据。\n          - type: callout\n            variant: info\n            title: 学习提示\n            content: 先记住“名字 + 值”这两个要素。\n        next: step-check\n      - id: step-check\n        title: 检查理解\n        narration: |\n          现在做一道检查题：下面哪一项最接近变量的含义？\n          选好后提交答案，再查看解析。\n        blocks:\n          - id: q-variable-meaning\n            type: quiz\n            question: 下面哪一项最接近变量的含义？\n            options:\n              - id: fixed-text\n                text: 一段固定文字\n              - id: named-storage\n                text: 一个有名字的存储位置\n              - id: image\n                text: 一张图片\n            answer: named-storage\n            explanation: 变量有名字，并且可以保存和读取数据。\n  - id: scene-practice\n    title: 练习\n    summary: 观察代码，说出变量名和变量值。\n    steps:\n      - id: step-practice\n        title: 动手写一写\n        narration: |\n          请观察下面这段代码。age 是变量名，十八是变量值。\n          运行代码后，程序会输出变量 age 的值。\n        blocks:\n          - type: code\n            language: python\n            content: |\n              age = 18\n              print(age)\n          - type: markdown\n            content: |\n              运行后，程序会输出变量 `age` 的值。\n', '{\"schema\":\"course/v1\",\"meta\":{\"title\":\"脚本课程示例：认识变量\",\"summary\":\"用两个场景演示课程规范：概念讲解、检查理解和动手练习。\",\"subjectid\":1,\"cover\":\"/assets/course/variable-cover.png\",\"tags\":[\"示例\",\"入门\"],\"locale\":\"zh-CN\",\"level\":\"beginner\",\"estimatedMinutes\":8},\"scenes\":[{\"id\":\"scene-intro\",\"no\":1,\"title\":\"开场\",\"summary\":\"先建立变量概念，再完成一道检查题。\",\"steps\":[{\"id\":\"step-welcome\",\"no\":1,\"title\":\"欢迎\",\"summary\":\"\",\"narration\":\"欢迎学习变量。变量可以理解为一个有名字的盒子，用来保存数据。\\n先记住两个要素：名字和值。\",\"blocks\":[{\"id\":\"blk-variable-intro\",\"type\":\"markdown\",\"content\":\"## 什么是变量\\n\\n变量可以理解为一个**有名字的盒子**，用来保存数据。\\n\",\"html\":\"<h2>什么是变量</h2>\\r\\n<p>变量可以理解为一个<strong>有名字的盒子</strong>，用来保存数据。</p>\"},{\"id\":\"s0-t0-b1\",\"type\":\"callout\",\"variant\":\"info\",\"title\":\"学习提示\",\"content\":\"先记住“名字 + 值”这两个要素。\",\"html\":\"<p>先记住“名字 + 值”这两个要素。</p>\"}],\"next\":\"step-check\"},{\"id\":\"step-check\",\"no\":2,\"title\":\"检查理解\",\"summary\":\"\",\"narration\":\"现在做一道检查题：下面哪一项最接近变量的含义？\\n选好后提交答案，再查看解析。\",\"blocks\":[{\"id\":\"q-variable-meaning\",\"type\":\"quiz\",\"question\":\"下面哪一项最接近变量的含义？\",\"options\":[\"一段固定文字\",\"一个有名字的存储位置\",\"一张图片\"],\"optionItems\":[{\"id\":\"fixed-text\",\"no\":1,\"text\":\"一段固定文字\",\"correct\":false},{\"id\":\"named-storage\",\"no\":2,\"text\":\"一个有名字的存储位置\",\"correct\":true},{\"id\":\"image\",\"no\":3,\"text\":\"一张图片\",\"correct\":false}],\"multiple\":false,\"answer\":1,\"answerId\":\"named-storage\",\"answerIds\":[],\"explanation\":\"变量有名字，并且可以保存和读取数据。\"}],\"next\":\"\"}]},{\"id\":\"scene-practice\",\"no\":2,\"title\":\"练习\",\"summary\":\"观察代码，说出变量名和变量值。\",\"steps\":[{\"id\":\"step-practice\",\"no\":1,\"title\":\"动手写一写\",\"summary\":\"\",\"narration\":\"请观察下面这段代码。age 是变量名，十八是变量值。\\n运行代码后，程序会输出变量 age 的值。\",\"blocks\":[{\"id\":\"s1-t0-b0\",\"type\":\"code\",\"language\":\"python\",\"content\":\"age = 18\\nprint(age)\\n\"},{\"id\":\"s1-t0-b1\",\"type\":\"markdown\",\"content\":\"运行后，程序会输出变量 `age` 的值。\\n\",\"html\":\"<p>运行后，程序会输出变量 <code>age</code> 的值。</p>\"}],\"next\":\"\"}]}],\"stats\":{\"sceneCount\":2,\"stepCount\":3,\"blockCount\":5,\"quizCount\":1},\"assets\":[]}', 'course/v1', 1, 1, 2, 3, 5, 1, 1, 1797484569, 1797484569, 1797484569, 0);
+INSERT INTO `x2_scriptcourse_library` VALUES (2, '页面验收脚本', 0, '', 'json', '{\n  \"schema\": \"course/v1\",\n  \"meta\": {\n    \"title\": \"新建脚本课程\",\n    \"summary\": \"\"\n  },\n  \"scenes\": [\n    {\n      \"id\": \"scene-1\",\n      \"title\": \"开场\",\n      \"steps\": [\n        {\n          \"id\": \"step-1\",\n          \"title\": \"第一步\",\n          \"blocks\": [\n            {\n              \"type\": \"markdown\",\n              \"content\": \"在这里写课程内容。\"\n            }\n          ]\n        }\n      ]\n    }\n  ]\n}', '{\"schema\":\"course/v1\",\"meta\":{\"title\":\"新建脚本课程\",\"summary\":\"\",\"subjectid\":0,\"cover\":\"\",\"tags\":[],\"locale\":\"zh-CN\",\"level\":\"\",\"estimatedMinutes\":0},\"scenes\":[{\"id\":\"scene-1\",\"no\":1,\"title\":\"开场\",\"summary\":\"\",\"steps\":[{\"id\":\"step-1\",\"no\":1,\"title\":\"第一步\",\"summary\":\"\",\"narration\":\"\",\"blocks\":[{\"id\":\"s0-t0-b0\",\"type\":\"markdown\",\"content\":\"在这里写课程内容。\",\"html\":\"<p>在这里写课程内容。</p>\"}],\"next\":\"\"}]}],\"stats\":{\"sceneCount\":1,\"stepCount\":1,\"blockCount\":1,\"quizCount\":0},\"assets\":[]}', 'course/v1', 0, 9, 1, 1, 1, 1, 1, 1797484944, 1797485051, 0, 1797485051);
+INSERT INTO `x2_scriptcourse_library` VALUES (5, '全块验收脚本', 0, '播放器 12 种内容块验收用例', 'yaml', 'schema: course/v1\nmeta:\n  title: 内容块完整示例\n  summary: 演示 v1 规范允许的全部十二种内容块类型。\n  cover: /assets/course/blocks-cover.png\n  tags:\n    - 示例\n    - 内容块\n  locale: zh-CN\n  level: intermediate\n  estimatedMinutes: 12\nscenes:\n  - id: scene-blocks\n    title: 内容块演示\n    steps:\n      - id: step-blocks\n        title: 十二种内容块\n        narration: |\n          这一节集中演示标题、图片、视频、音频、提示框、代码、分割线、表格、记忆卡片、填空和附件的组合方式。\n          实际课件中不需要把全部块堆在同一步骤里，应当按讲解节奏拆分。\n        blocks:\n          - id: blk-markdown\n            type: markdown\n            content: |\n              ## Markdown\n\n              这是普通正文，可以包含**强调**、列表和链接。\n\n              - 第一项\n              - 第二项\n          - id: blk-image\n            type: image\n            src: /assets/course/example-diagram.png\n            alt: 一张用于演示的变量关系示意图\n            caption: 图片说明会显示在图片下方\n          - id: blk-video\n            type: video\n            src: /assets/course/example-video.mp4\n            poster: /assets/course/example-video-poster.jpg\n            title: 视频演示\n          - id: blk-audio\n            type: audio\n            src: /assets/course/example-audio.mp3\n            title: 音频演示\n            transcript: |\n              这段音频用于演示 transcript 字段。播放器可以把这段文字用于无障碍阅读。\n          - id: blk-callout\n            type: callout\n            variant: warning\n            title: 注意事项\n            content: 提示框的 variant 只能是 info、warning、success、danger。\n          - id: blk-code\n            type: code\n            language: php\n            content: |\n              <?php\n              $age = 18;\n              echo $age;\n          - id: q-block-demo\n            type: quiz\n            question: 下面哪一项是 quiz 块的必填字段？\n            options:\n              - id: id-field\n                text: id\n              - id: question-field\n                text: question\n              - id: both\n                text: id 和 question 都是必填\n            answer: both\n            explanation: quiz 块必须有稳定 id，同时必须有 question、options 和 answer。\n          - id: blk-table\n            type: table\n            caption: 内容块用途速查\n            headers: [块类型, 主要用途]\n            rows:\n              - [table, 多列静态对照]\n              - [flashcard, 正反面记忆]\n              - [fill, 单词或短语填空]\n              - [attachment, 补充资料下载]\n          - id: blk-flashcard\n            type: flashcard\n            front: 哪一种块适合做正反面记忆？\n            back: flashcard，块 id 必填。\n            hint: 想一想翻卡片的动作。\n          - id: blk-fill\n            type: fill\n            question: 填空块的哪个字段保存可接受答案？\n            answers: [answers, 答案]\n            caseSensitive: false\n            explanation: fill 使用 answers 数组保存 1 到 6 个可接受答案。\n          - id: blk-attachment\n            type: attachment\n            src: https://www.php.net/manual/zh/language.variables.basics.php\n            title: PHP 变量基础\n            description: 附件块也可以指向外部参考资料或站内受控文件。\n          - id: blk-divider\n            type: divider\n', '{\"schema\":\"course/v1\",\"meta\":{\"title\":\"内容块完整示例\",\"summary\":\"演示 v1 规范允许的全部十二种内容块类型。\",\"subjectid\":0,\"cover\":\"/assets/course/blocks-cover.png\",\"tags\":[\"示例\",\"内容块\"],\"locale\":\"zh-CN\",\"level\":\"intermediate\",\"estimatedMinutes\":12},\"scenes\":[{\"id\":\"scene-blocks\",\"no\":1,\"title\":\"内容块演示\",\"summary\":\"\",\"steps\":[{\"id\":\"step-blocks\",\"no\":1,\"title\":\"十二种内容块\",\"summary\":\"\",\"narration\":\"这一节集中演示标题、图片、视频、音频、提示框、代码、分割线、表格、记忆卡片、填空和附件的组合方式。\\n实际课件中不需要把全部块堆在同一步骤里，应当按讲解节奏拆分。\",\"blocks\":[{\"id\":\"blk-markdown\",\"type\":\"markdown\",\"content\":\"## Markdown\\n\\n这是普通正文，可以包含**强调**、列表和链接。\\n\\n- 第一项\\n- 第二项\\n\",\"html\":\"<h2>Markdown</h2>\\r\\n<p>这是普通正文，可以包含<strong>强调</strong>、列表和链接。</p>\\r\\n<ul>\\r\\n<li>第一项</li>\\r\\n<li>第二项</li>\\r\\n</ul>\"},{\"id\":\"blk-image\",\"type\":\"image\",\"src\":\"/assets/course/example-diagram.png\",\"alt\":\"一张用于演示的变量关系示意图\",\"caption\":\"图片说明会显示在图片下方\"},{\"id\":\"blk-video\",\"type\":\"video\",\"src\":\"/assets/course/example-video.mp4\",\"poster\":\"/assets/course/example-video-poster.jpg\",\"title\":\"视频演示\"},{\"id\":\"blk-audio\",\"type\":\"audio\",\"src\":\"/assets/course/example-audio.mp3\",\"title\":\"音频演示\",\"transcript\":\"这段音频用于演示 transcript 字段。播放器可以把这段文字用于无障碍阅读。\"},{\"id\":\"blk-callout\",\"type\":\"callout\",\"variant\":\"warning\",\"title\":\"注意事项\",\"content\":\"提示框的 variant 只能是 info、warning、success、danger。\",\"html\":\"<p>提示框的 variant 只能是 info、warning、success、danger。</p>\"},{\"id\":\"blk-code\",\"type\":\"code\",\"language\":\"php\",\"content\":\"<?php\\n$age = 18;\\necho $age;\\n\"},{\"id\":\"q-block-demo\",\"type\":\"quiz\",\"question\":\"下面哪一项是 quiz 块的必填字段？\",\"options\":[\"id\",\"question\",\"id 和 question 都是必填\"],\"optionItems\":[{\"id\":\"id-field\",\"no\":1,\"text\":\"id\",\"correct\":false},{\"id\":\"question-field\",\"no\":2,\"text\":\"question\",\"correct\":false},{\"id\":\"both\",\"no\":3,\"text\":\"id 和 question 都是必填\",\"correct\":true}],\"multiple\":false,\"answer\":2,\"answerId\":\"both\",\"answerIds\":[],\"explanation\":\"quiz 块必须有稳定 id，同时必须有 question、options 和 answer。\"},{\"id\":\"blk-table\",\"type\":\"table\",\"headers\":[\"块类型\",\"主要用途\"],\"rows\":[[\"table\",\"多列静态对照\"],[\"flashcard\",\"正反面记忆\"],[\"fill\",\"单词或短语填空\"],[\"attachment\",\"补充资料下载\"]],\"caption\":\"内容块用途速查\"},{\"id\":\"blk-flashcard\",\"type\":\"flashcard\",\"front\":\"哪一种块适合做正反面记忆？\",\"back\":\"flashcard，块 id 必填。\",\"hint\":\"想一想翻卡片的动作。\"},{\"id\":\"blk-fill\",\"type\":\"fill\",\"question\":\"填空块的哪个字段保存可接受答案？\",\"answers\":[\"answers\",\"答案\"],\"caseSensitive\":false,\"placeholder\":\"\",\"explanation\":\"fill 使用 answers 数组保存 1 到 6 个可接受答案。\"},{\"id\":\"blk-attachment\",\"type\":\"attachment\",\"src\":\"https://www.php.net/manual/zh/language.variables.basics.php\",\"title\":\"PHP 变量基础\",\"description\":\"附件块也可以指向外部参考资料或站内受控文件。\"},{\"id\":\"blk-divider\",\"type\":\"divider\"}],\"next\":\"\"}]}],\"stats\":{\"sceneCount\":1,\"stepCount\":1,\"blockCount\":12,\"quizCount\":1},\"assets\":[{\"type\":\"image\",\"src\":\"/assets/course/example-diagram.png\"},{\"type\":\"video\",\"src\":\"/assets/course/example-video.mp4\"},{\"type\":\"image\",\"src\":\"/assets/course/example-video-poster.jpg\"},{\"type\":\"audio\",\"src\":\"/assets/course/example-audio.mp3\"},{\"type\":\"attachment\",\"src\":\"https://www.php.net/manual/zh/language.variables.basics.php\"}]}', 'course/v1', 1, 1, 1, 1, 12, 1, 1, 1797485700, 1797485700, 1797485700, 0);
+
+-- ----------------------------
+-- Table structure for x2_scriptcourse_progress
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_scriptcourse_progress`;
+CREATE TABLE `x2_scriptcourse_progress`  (
+  `scpid` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '进度主键',
+  `scppassport` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '学员账号',
+  `scpcontext` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT 'course' COMMENT '学习上下文：course/coach',
+  `scpcourseid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '课时ID',
+  `scpstageid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '辅导阶段ID，课程模块为0',
+  `scpscriptid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '脚本ID',
+  `scpversion` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '脚本版本',
+  `scpstepid` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '当前步骤ID',
+  `scpstepindex` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '当前步骤下标，0起',
+  `scpmaxstepindex` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '最远到达步骤下标，0起',
+  `scpstepcount` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '步骤总数',
+  `scppercent` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '最远进度百分比',
+  `scpstatus` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '0学习中 1已到达末步',
+  `scpcreatedat` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  `scpupdatedat` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '更新时间',
+  PRIMARY KEY (`scpid`) USING BTREE,
+  UNIQUE INDEX `uk_user_scope`(`scppassport` ASC, `scpcontext` ASC, `scpcourseid` ASC, `scpstageid` ASC, `scpscriptid` ASC) USING BTREE,
+  INDEX `idx_course_scope`(`scpcontext` ASC, `scpcourseid` ASC, `scpstageid` ASC, `scpupdatedat` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '脚本课程学员步骤进度' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_scriptcourse_progress
+-- ----------------------------
+INSERT INTO `x2_scriptcourse_progress` VALUES (1, '0025896gd42safx0001', 'course', 6, 0, 1, 1, 'step-practice', 2, 2, 3, 100, 1, 1797771677, 1797771700);
+INSERT INTO `x2_scriptcourse_progress` VALUES (2, '0025896gd42safx0001', 'course', 7, 0, 5, 1, 'step-blocks', 0, 0, 1, 100, 0, 1797771751, 1797771751);
+
+-- ----------------------------
+-- Table structure for x2_scriptcourse_tts
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_scriptcourse_tts`;
+CREATE TABLE `x2_scriptcourse_tts`  (
+  `stlid` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '记录主键',
+  `stlpassport` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '请求账号',
+  `stlcontext` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '学习上下文：course/coach/master',
+  `stlscriptid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '脚本ID',
+  `stlstepid` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '步骤ID',
+  `stlprovider` varchar(32) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT 'aliyun' COMMENT '服务商标识',
+  `stlmodel` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT 'TTS模型',
+  `stlvoice` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '音色',
+  `stlchars` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '本次实际合成字符数，缓存命中为0',
+  `stlcached` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '是否命中缓存：0否 1是',
+  `stlcreatedat` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '创建时间',
+  PRIMARY KEY (`stlid`) USING BTREE,
+  INDEX `idx_user_time`(`stlpassport` ASC, `stlcreatedat` ASC) USING BTREE,
+  INDEX `idx_time`(`stlcreatedat` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '脚本课程云TTS用量记录' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_scriptcourse_tts
+-- ----------------------------
+INSERT INTO `x2_scriptcourse_tts` VALUES (1, '0025896gd42safx0001', 'master', 1, 'step-welcome', 'aliyun', 'qwen3-tts-flash', 'Cherry', 81, 0, 1797769786);
+INSERT INTO `x2_scriptcourse_tts` VALUES (2, '0025896gd42safx0001', 'master', 1, 'step-check', 'aliyun', 'qwen3-tts-flash', 'Cherry', 70, 0, 1797769802);
+INSERT INTO `x2_scriptcourse_tts` VALUES (3, '0025896gd42safx0001', 'master', 1, 'step-practice', 'aliyun', 'qwen3-tts-flash', 'Cherry', 80, 0, 1797769823);
+INSERT INTO `x2_scriptcourse_tts` VALUES (4, '0025896gd42safx0001', 'master', 5, 'step-blocks', 'aliyun', 'qwen3-tts-flash', 'Cherry', 146, 0, 1797769861);
+INSERT INTO `x2_scriptcourse_tts` VALUES (5, '0025896gd42safx0001', 'master', 1, 'step-welcome', 'aliyun', 'qwen3-tts-flash', 'Cherry', 0, 1, 1797769890);
+INSERT INTO `x2_scriptcourse_tts` VALUES (6, '0025896gd42safx0001', 'master', 1, 'step-welcome', 'aliyun', 'qwen3-tts-flash', 'Cherry', 0, 1, 1797770118);
+INSERT INTO `x2_scriptcourse_tts` VALUES (7, '0025896gd42safx0001', 'master', 1, 'step-welcome', 'aliyun', 'qwen3-tts-flash', 'Cherry', 0, 1, 1797770310);
+
+-- ----------------------------
+-- Table structure for x2_scriptcourse_version
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_scriptcourse_version`;
+CREATE TABLE `x2_scriptcourse_version`  (
+  `scvid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '版本主键',
+  `scvscriptid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '脚本ID',
+  `scvversion` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '版本号',
+  `scvsourceformat` varchar(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT 'json' COMMENT '源格式：json/yaml',
+  `scvsource` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '发布时的脚本源文',
+  `scvast` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '发布时的 AST JSON',
+  `scvmanifest` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '编译摘要 JSON',
+  `scvchecksum` char(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '源文 SHA-256',
+  `scvoperatorid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '发布人ID',
+  `scvcreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '发布时间',
+  PRIMARY KEY (`scvid`) USING BTREE,
+  UNIQUE INDEX `uk_script_version`(`scvscriptid` ASC, `scvversion` ASC) USING BTREE,
+  INDEX `idx_script_time`(`scvscriptid` ASC, `scvcreatetime` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '脚本课程发布快照' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_scriptcourse_version
+-- ----------------------------
+INSERT INTO `x2_scriptcourse_version` VALUES (1, 1, 1, 'yaml', 'schema: course/v1\nmeta:\n  title: 脚本课程示例：认识变量\n  summary: 用两个场景演示课程规范：概念讲解、检查理解和动手练习。\n  subjectid: 1\n  cover: /assets/course/variable-cover.png\n  tags:\n    - 示例\n    - 入门\n  locale: zh-CN\n  level: beginner\n  estimatedMinutes: 8\nscenes:\n  - id: scene-intro\n    title: 开场\n    summary: 先建立变量概念，再完成一道检查题。\n    steps:\n      - id: step-welcome\n        title: 欢迎\n        narration: |\n          欢迎学习变量。变量可以理解为一个有名字的盒子，用来保存数据。\n          先记住两个要素：名字和值。\n        blocks:\n          - id: blk-variable-intro\n            type: markdown\n            content: |\n              ## 什么是变量\n\n              变量可以理解为一个**有名字的盒子**，用来保存数据。\n          - type: callout\n            variant: info\n            title: 学习提示\n            content: 先记住“名字 + 值”这两个要素。\n        next: step-check\n      - id: step-check\n        title: 检查理解\n        narration: |\n          现在做一道检查题：下面哪一项最接近变量的含义？\n          选好后提交答案，再查看解析。\n        blocks:\n          - id: q-variable-meaning\n            type: quiz\n            question: 下面哪一项最接近变量的含义？\n            options:\n              - id: fixed-text\n                text: 一段固定文字\n              - id: named-storage\n                text: 一个有名字的存储位置\n              - id: image\n                text: 一张图片\n            answer: named-storage\n            explanation: 变量有名字，并且可以保存和读取数据。\n  - id: scene-practice\n    title: 练习\n    summary: 观察代码，说出变量名和变量值。\n    steps:\n      - id: step-practice\n        title: 动手写一写\n        narration: |\n          请观察下面这段代码。age 是变量名，十八是变量值。\n          运行代码后，程序会输出变量 age 的值。\n        blocks:\n          - type: code\n            language: python\n            content: |\n              age = 18\n              print(age)\n          - type: markdown\n            content: |\n              运行后，程序会输出变量 `age` 的值。\n', '{\"schema\":\"course/v1\",\"meta\":{\"title\":\"脚本课程示例：认识变量\",\"summary\":\"用两个场景演示课程规范：概念讲解、检查理解和动手练习。\",\"subjectid\":1,\"cover\":\"/assets/course/variable-cover.png\",\"tags\":[\"示例\",\"入门\"],\"locale\":\"zh-CN\",\"level\":\"beginner\",\"estimatedMinutes\":8},\"scenes\":[{\"id\":\"scene-intro\",\"no\":1,\"title\":\"开场\",\"summary\":\"先建立变量概念，再完成一道检查题。\",\"steps\":[{\"id\":\"step-welcome\",\"no\":1,\"title\":\"欢迎\",\"summary\":\"\",\"narration\":\"欢迎学习变量。变量可以理解为一个有名字的盒子，用来保存数据。\\n先记住两个要素：名字和值。\",\"blocks\":[{\"id\":\"blk-variable-intro\",\"type\":\"markdown\",\"content\":\"## 什么是变量\\n\\n变量可以理解为一个**有名字的盒子**，用来保存数据。\\n\",\"html\":\"<h2>什么是变量</h2>\\r\\n<p>变量可以理解为一个<strong>有名字的盒子</strong>，用来保存数据。</p>\"},{\"id\":\"s0-t0-b1\",\"type\":\"callout\",\"variant\":\"info\",\"title\":\"学习提示\",\"content\":\"先记住“名字 + 值”这两个要素。\",\"html\":\"<p>先记住“名字 + 值”这两个要素。</p>\"}],\"next\":\"step-check\"},{\"id\":\"step-check\",\"no\":2,\"title\":\"检查理解\",\"summary\":\"\",\"narration\":\"现在做一道检查题：下面哪一项最接近变量的含义？\\n选好后提交答案，再查看解析。\",\"blocks\":[{\"id\":\"q-variable-meaning\",\"type\":\"quiz\",\"question\":\"下面哪一项最接近变量的含义？\",\"options\":[\"一段固定文字\",\"一个有名字的存储位置\",\"一张图片\"],\"optionItems\":[{\"id\":\"fixed-text\",\"no\":1,\"text\":\"一段固定文字\",\"correct\":false},{\"id\":\"named-storage\",\"no\":2,\"text\":\"一个有名字的存储位置\",\"correct\":true},{\"id\":\"image\",\"no\":3,\"text\":\"一张图片\",\"correct\":false}],\"multiple\":false,\"answer\":1,\"answerId\":\"named-storage\",\"answerIds\":[],\"explanation\":\"变量有名字，并且可以保存和读取数据。\"}],\"next\":\"\"}]},{\"id\":\"scene-practice\",\"no\":2,\"title\":\"练习\",\"summary\":\"观察代码，说出变量名和变量值。\",\"steps\":[{\"id\":\"step-practice\",\"no\":1,\"title\":\"动手写一写\",\"summary\":\"\",\"narration\":\"请观察下面这段代码。age 是变量名，十八是变量值。\\n运行代码后，程序会输出变量 age 的值。\",\"blocks\":[{\"id\":\"s1-t0-b0\",\"type\":\"code\",\"language\":\"python\",\"content\":\"age = 18\\nprint(age)\\n\"},{\"id\":\"s1-t0-b1\",\"type\":\"markdown\",\"content\":\"运行后，程序会输出变量 `age` 的值。\\n\",\"html\":\"<p>运行后，程序会输出变量 <code>age</code> 的值。</p>\"}],\"next\":\"\"}]}],\"stats\":{\"sceneCount\":2,\"stepCount\":3,\"blockCount\":5,\"quizCount\":1},\"assets\":[]}', '{\"schema\":\"course/v1\",\"stats\":{\"sceneCount\":2,\"stepCount\":3,\"blockCount\":5,\"quizCount\":1},\"assetCount\":0}', '7b96acda76cbe29bb2b9729d124795203f45ce430eabfdddc00fae3005ee30d2', 1, 1797484569);
+INSERT INTO `x2_scriptcourse_version` VALUES (2, 5, 1, 'yaml', 'schema: course/v1\nmeta:\n  title: 内容块完整示例\n  summary: 演示 v1 规范允许的全部十二种内容块类型。\n  cover: /assets/course/blocks-cover.png\n  tags:\n    - 示例\n    - 内容块\n  locale: zh-CN\n  level: intermediate\n  estimatedMinutes: 12\nscenes:\n  - id: scene-blocks\n    title: 内容块演示\n    steps:\n      - id: step-blocks\n        title: 十二种内容块\n        narration: |\n          这一节集中演示标题、图片、视频、音频、提示框、代码、分割线、表格、记忆卡片、填空和附件的组合方式。\n          实际课件中不需要把全部块堆在同一步骤里，应当按讲解节奏拆分。\n        blocks:\n          - id: blk-markdown\n            type: markdown\n            content: |\n              ## Markdown\n\n              这是普通正文，可以包含**强调**、列表和链接。\n\n              - 第一项\n              - 第二项\n          - id: blk-image\n            type: image\n            src: /assets/course/example-diagram.png\n            alt: 一张用于演示的变量关系示意图\n            caption: 图片说明会显示在图片下方\n          - id: blk-video\n            type: video\n            src: /assets/course/example-video.mp4\n            poster: /assets/course/example-video-poster.jpg\n            title: 视频演示\n          - id: blk-audio\n            type: audio\n            src: /assets/course/example-audio.mp3\n            title: 音频演示\n            transcript: |\n              这段音频用于演示 transcript 字段。播放器可以把这段文字用于无障碍阅读。\n          - id: blk-callout\n            type: callout\n            variant: warning\n            title: 注意事项\n            content: 提示框的 variant 只能是 info、warning、success、danger。\n          - id: blk-code\n            type: code\n            language: php\n            content: |\n              <?php\n              $age = 18;\n              echo $age;\n          - id: q-block-demo\n            type: quiz\n            question: 下面哪一项是 quiz 块的必填字段？\n            options:\n              - id: id-field\n                text: id\n              - id: question-field\n                text: question\n              - id: both\n                text: id 和 question 都是必填\n            answer: both\n            explanation: quiz 块必须有稳定 id，同时必须有 question、options 和 answer。\n          - id: blk-table\n            type: table\n            caption: 内容块用途速查\n            headers: [块类型, 主要用途]\n            rows:\n              - [table, 多列静态对照]\n              - [flashcard, 正反面记忆]\n              - [fill, 单词或短语填空]\n              - [attachment, 补充资料下载]\n          - id: blk-flashcard\n            type: flashcard\n            front: 哪一种块适合做正反面记忆？\n            back: flashcard，块 id 必填。\n            hint: 想一想翻卡片的动作。\n          - id: blk-fill\n            type: fill\n            question: 填空块的哪个字段保存可接受答案？\n            answers: [answers, 答案]\n            caseSensitive: false\n            explanation: fill 使用 answers 数组保存 1 到 6 个可接受答案。\n          - id: blk-attachment\n            type: attachment\n            src: https://www.php.net/manual/zh/language.variables.basics.php\n            title: PHP 变量基础\n            description: 附件块也可以指向外部参考资料或站内受控文件。\n          - id: blk-divider\n            type: divider\n', '{\"schema\":\"course/v1\",\"meta\":{\"title\":\"内容块完整示例\",\"summary\":\"演示 v1 规范允许的全部十二种内容块类型。\",\"subjectid\":0,\"cover\":\"/assets/course/blocks-cover.png\",\"tags\":[\"示例\",\"内容块\"],\"locale\":\"zh-CN\",\"level\":\"intermediate\",\"estimatedMinutes\":12},\"scenes\":[{\"id\":\"scene-blocks\",\"no\":1,\"title\":\"内容块演示\",\"summary\":\"\",\"steps\":[{\"id\":\"step-blocks\",\"no\":1,\"title\":\"十二种内容块\",\"summary\":\"\",\"narration\":\"这一节集中演示标题、图片、视频、音频、提示框、代码、分割线、表格、记忆卡片、填空和附件的组合方式。\\n实际课件中不需要把全部块堆在同一步骤里，应当按讲解节奏拆分。\",\"blocks\":[{\"id\":\"blk-markdown\",\"type\":\"markdown\",\"content\":\"## Markdown\\n\\n这是普通正文，可以包含**强调**、列表和链接。\\n\\n- 第一项\\n- 第二项\\n\",\"html\":\"<h2>Markdown</h2>\\r\\n<p>这是普通正文，可以包含<strong>强调</strong>、列表和链接。</p>\\r\\n<ul>\\r\\n<li>第一项</li>\\r\\n<li>第二项</li>\\r\\n</ul>\"},{\"id\":\"blk-image\",\"type\":\"image\",\"src\":\"/assets/course/example-diagram.png\",\"alt\":\"一张用于演示的变量关系示意图\",\"caption\":\"图片说明会显示在图片下方\"},{\"id\":\"blk-video\",\"type\":\"video\",\"src\":\"/assets/course/example-video.mp4\",\"poster\":\"/assets/course/example-video-poster.jpg\",\"title\":\"视频演示\"},{\"id\":\"blk-audio\",\"type\":\"audio\",\"src\":\"/assets/course/example-audio.mp3\",\"title\":\"音频演示\",\"transcript\":\"这段音频用于演示 transcript 字段。播放器可以把这段文字用于无障碍阅读。\"},{\"id\":\"blk-callout\",\"type\":\"callout\",\"variant\":\"warning\",\"title\":\"注意事项\",\"content\":\"提示框的 variant 只能是 info、warning、success、danger。\",\"html\":\"<p>提示框的 variant 只能是 info、warning、success、danger。</p>\"},{\"id\":\"blk-code\",\"type\":\"code\",\"language\":\"php\",\"content\":\"<?php\\n$age = 18;\\necho $age;\\n\"},{\"id\":\"q-block-demo\",\"type\":\"quiz\",\"question\":\"下面哪一项是 quiz 块的必填字段？\",\"options\":[\"id\",\"question\",\"id 和 question 都是必填\"],\"optionItems\":[{\"id\":\"id-field\",\"no\":1,\"text\":\"id\",\"correct\":false},{\"id\":\"question-field\",\"no\":2,\"text\":\"question\",\"correct\":false},{\"id\":\"both\",\"no\":3,\"text\":\"id 和 question 都是必填\",\"correct\":true}],\"multiple\":false,\"answer\":2,\"answerId\":\"both\",\"answerIds\":[],\"explanation\":\"quiz 块必须有稳定 id，同时必须有 question、options 和 answer。\"},{\"id\":\"blk-table\",\"type\":\"table\",\"headers\":[\"块类型\",\"主要用途\"],\"rows\":[[\"table\",\"多列静态对照\"],[\"flashcard\",\"正反面记忆\"],[\"fill\",\"单词或短语填空\"],[\"attachment\",\"补充资料下载\"]],\"caption\":\"内容块用途速查\"},{\"id\":\"blk-flashcard\",\"type\":\"flashcard\",\"front\":\"哪一种块适合做正反面记忆？\",\"back\":\"flashcard，块 id 必填。\",\"hint\":\"想一想翻卡片的动作。\"},{\"id\":\"blk-fill\",\"type\":\"fill\",\"question\":\"填空块的哪个字段保存可接受答案？\",\"answers\":[\"answers\",\"答案\"],\"caseSensitive\":false,\"placeholder\":\"\",\"explanation\":\"fill 使用 answers 数组保存 1 到 6 个可接受答案。\"},{\"id\":\"blk-attachment\",\"type\":\"attachment\",\"src\":\"https://www.php.net/manual/zh/language.variables.basics.php\",\"title\":\"PHP 变量基础\",\"description\":\"附件块也可以指向外部参考资料或站内受控文件。\"},{\"id\":\"blk-divider\",\"type\":\"divider\"}],\"next\":\"\"}]}],\"stats\":{\"sceneCount\":1,\"stepCount\":1,\"blockCount\":12,\"quizCount\":1},\"assets\":[{\"type\":\"image\",\"src\":\"/assets/course/example-diagram.png\"},{\"type\":\"video\",\"src\":\"/assets/course/example-video.mp4\"},{\"type\":\"image\",\"src\":\"/assets/course/example-video-poster.jpg\"},{\"type\":\"audio\",\"src\":\"/assets/course/example-audio.mp3\"},{\"type\":\"attachment\",\"src\":\"https://www.php.net/manual/zh/language.variables.basics.php\"}]}', '{\"schema\":\"course/v1\",\"stats\":{\"sceneCount\":1,\"stepCount\":1,\"blockCount\":12,\"quizCount\":1},\"assetCount\":5}', 'ceac9df449f70ac9115da425935694c0016c7f857f583200c76f04dcd457a99e', 1, 1797485700);
 
 -- ----------------------------
 -- Table structure for x2_system_app
@@ -1432,13 +3059,96 @@ CREATE TABLE `x2_system_app`  (
   `appsetting` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL,
   PRIMARY KEY (`appid`) USING BTREE,
   INDEX `appstatus`(`appstatus` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_system_app
 -- ----------------------------
-INSERT INTO `x2_system_app` VALUES (1, 'user', '用户', '', 1, '{\"closeregist\":true,\"loginmodel\":0,\"userverify\":0,\"emailverify\":0,\"emailaccount\":\"\",\"emailpassword\":\"\"}');
-INSERT INTO `x2_system_app` VALUES (2, 'exam', '考试', '', 1, '{\"watermark\":0,\"fontsize\":\"18\",\"color\":\"#333333\",\"rotate\":0}');
+INSERT INTO `x2_system_app` VALUES (1, 'user', '用户', '', 1, '{\"closeregist\":false,\"loginmodel\":0,\"userverify\":0,\"emailverify\":0,\"emailaccount\":\"\",\"emailpassword\":\"\"}');
+INSERT INTO `x2_system_app` VALUES (2, 'exam', '考试', '', 1, '{\"watermark\":1,\"fontsize\":\"18\",\"color\":\"#9c9c9c\",\"rotate\":\"15\"}');
+INSERT INTO `x2_system_app` VALUES (3, 'demo', '示例插件', '', 1, '{}');
+INSERT INTO `x2_system_app` VALUES (4, 'scriptcourse', '脚本课程库', '', 1, '{}');
+INSERT INTO `x2_system_app` VALUES (5, 'discuss', '课后练习讨论', '', 1, '{}');
+INSERT INTO `x2_system_app` VALUES (7, 'coach', '辅导项目', '', 1, '{}');
+
+-- ----------------------------
+-- Table structure for x2_system_cache
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_system_cache`;
+CREATE TABLE `x2_system_cache`  (
+  `cachekey` varchar(191) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `cachegroup` varchar(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'default',
+  `cachevalue` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `cacheexpiretime` int UNSIGNED NOT NULL DEFAULT 0,
+  `cachecreatetime` int UNSIGNED NOT NULL DEFAULT 0,
+  `cacheupdatetime` int UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`cachekey`) USING BTREE,
+  INDEX `idx_group_expire`(`cachegroup` ASC, `cacheexpiretime` ASC) USING BTREE,
+  INDEX `idx_expiretime`(`cacheexpiretime` ASC) USING BTREE
+) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_system_cache
+-- ----------------------------
+INSERT INTO `x2_system_cache` VALUES ('plugin.module.discovery.v3', 'plugin', '{\"v\":1,\"createdAt\":1798690067,\"data\":{\"fingerprint\":\"ecb1bfb4852056bdf4e41b40b96069f4bac690cc\",\"modules\":[{\"key\":\"core\",\"name\":\"核心框架\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":0,\"requires\":[],\"hookRegistrar\":null,\"version\":\"12.0.0\",\"dir\":\"Core\",\"adminEntry\":\"core/master\",\"schemaTables\":[]},{\"key\":\"audit\",\"name\":\"安全审计\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":5,\"requires\":[],\"hookRegistrar\":\"PHPEMS\\\\App\\\\Audit\\\\Service\\\\AuditHooks\",\"version\":\"1.0.0\",\"dir\":\"Audit\",\"adminEntry\":\"audit/master/log\",\"schemaTables\":[\"audit_log\",\"audit_chain\"]},{\"key\":\"user\",\"name\":\"用户与权限\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":10,\"requires\":[\"core\"],\"hookRegistrar\":null,\"version\":\"12.0.0\",\"dir\":\"User\",\"adminEntry\":\"user/master\",\"schemaTables\":[]},{\"key\":\"attach\",\"name\":\"附件\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":15,\"requires\":[\"core\"],\"hookRegistrar\":null,\"version\":\"12.0.0\",\"dir\":\"Attach\",\"adminEntry\":\"attach/master\",\"schemaTables\":[]},{\"key\":\"course\",\"name\":\"课程\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":20,\"requires\":[\"core\"],\"hookRegistrar\":null,\"version\":\"12.0.0\",\"dir\":\"Course\",\"adminEntry\":\"course/master\",\"schemaTables\":[]},{\"key\":\"exam\",\"name\":\"考试\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":30,\"requires\":[\"core\",\"user\",\"course\"],\"hookRegistrar\":null,\"version\":\"12.0.0\",\"dir\":\"Exam\",\"adminEntry\":\"exam/master\",\"schemaTables\":[]},{\"key\":\"content\",\"name\":\"内容管理\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":40,\"requires\":[\"core\"],\"hookRegistrar\":null,\"version\":\"12.0.0\",\"dir\":\"Content\",\"adminEntry\":\"content/master\",\"schemaTables\":[]},{\"key\":\"cert\",\"name\":\"证书\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":50,\"requires\":[\"core\",\"user\",\"course\"],\"hookRegistrar\":null,\"version\":\"12.0.0\",\"dir\":\"Cert\",\"adminEntry\":\"cert/master\",\"schemaTables\":[]},{\"key\":\"member\",\"name\":\"档案\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":60,\"requires\":[\"core\",\"user\"],\"hookRegistrar\":null,\"version\":\"12.0.0\",\"dir\":\"Member\",\"adminEntry\":\"member/master\",\"schemaTables\":[]},{\"key\":\"trade\",\"name\":\"交易\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":70,\"requires\":[\"core\",\"user\"],\"hookRegistrar\":null,\"version\":\"12.0.0\",\"dir\":\"Trade\",\"adminEntry\":\"trade/master\",\"schemaTables\":[]},{\"key\":\"task\",\"name\":\"任务调度\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":80,\"requires\":[\"core\"],\"hookRegistrar\":null,\"version\":\"12.0.0\",\"dir\":\"Task\",\"adminEntry\":\"task/master\",\"schemaTables\":[]},{\"key\":\"scriptcourse\",\"name\":\"脚本课程库\",\"type\":\"plugin\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":85,\"requires\":[],\"hookRegistrar\":null,\"version\":\"1.0.0\",\"dir\":\"ScriptCourse\",\"adminEntry\":\"scriptcourse/master/library\",\"schemaTables\":[\"scriptcourse_library\",\"scriptcourse_version\",\"scriptcourse_progress\",\"scriptcourse_tts\"]},{\"key\":\"discuss\",\"name\":\"课后练习讨论\",\"type\":\"plugin\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":90,\"requires\":[],\"hookRegistrar\":null,\"version\":\"1.0.0\",\"dir\":\"Discuss\",\"adminEntry\":\"discuss/master/index\",\"schemaTables\":[\"discuss_post\",\"discuss_audit\"]},{\"key\":\"plugin\",\"name\":\"插件管理\",\"type\":\"system\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":90,\"requires\":[],\"hookRegistrar\":null,\"version\":\"12.0.0\",\"dir\":\"Plugin\",\"adminEntry\":\"plugin/master\",\"schemaTables\":[]},{\"key\":\"coach\",\"name\":\"辅导项目\",\"type\":\"plugin\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":91,\"requires\":[],\"hookRegistrar\":null,\"version\":\"1.0.0\",\"dir\":\"Coach\",\"adminEntry\":\"coach/master/project\",\"schemaTables\":[\"coach_project\",\"coach_stage\",\"coach_stage_lesson\",\"coach_stage_exam\",\"coach_stage_progress\",\"coach_lesson_progress\",\"coach_lesson_point\",\"coach_enrollment\",\"coach_exam_attempt\",\"coach_exam_session\",\"coach_exam_history\",\"coach_exam_history_detail\",\"coach_question_exposure\",\"coach_project_teacher\"]},{\"key\":\"demo\",\"name\":\"示例插件\",\"type\":\"plugin\",\"enabled\":true,\"vendor\":\"phpems\",\"priority\":200,\"requires\":[\"core\"],\"hookRegistrar\":\"PHPEMS\\\\App\\\\Demo\\\\Service\\\\Hooks\",\"version\":\"1.0.0\",\"dir\":\"Demo\",\"adminEntry\":\"demo/master\",\"schemaTables\":[\"demo_note\"]}]}}', 1798690667, 1798690067, 1798690067);
+
+-- ----------------------------
+-- Table structure for x2_system_migration
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_system_migration`;
+CREATE TABLE `x2_system_migration`  (
+  `migrationid` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '记录ID，自增主键',
+  `migrationname` varchar(191) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '' COMMENT '迁移文件名，含扩展名',
+  `migrationscope` varchar(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT 'core' COMMENT '执行范围：core 或 plugin:<插件标识>',
+  `migrationbatch` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '批次号，同一次执行共用',
+  `migrationchecksum` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL DEFAULT '' COMMENT '文件内容 sha256',
+  `migrationstatus` tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT '1执行中 / 2已完成 / 3失败',
+  `migrationerror` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '失败摘要',
+  `migrationlog` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL COMMENT '执行语句摘要、跳过原因与耗时',
+  `migrationstarttime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '开始时间',
+  `migrationendtime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '结束时间',
+  PRIMARY KEY (`migrationid`) USING BTREE,
+  UNIQUE INDEX `uk_scope_name`(`migrationscope` ASC, `migrationname` ASC) USING BTREE,
+  INDEX `idx_scope_status`(`migrationscope` ASC, `migrationstatus` ASC) USING BTREE,
+  INDEX `idx_batch`(`migrationbatch` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 34 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '数据库迁移执行记录' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_system_migration
+-- ----------------------------
+INSERT INTO `x2_system_migration` VALUES (1, '2026_01_01_000000_create_demo_note.sql', 'plugin:demo', 1, 'a665773a7d7750c34e7ba51e1a95e762aaf744c6250e820b558a1851ea1b7cd1', 2, NULL, 'ok 36ms\nCREATE TABLE IF NOT EXISTS x2_demo_note (\n    noteid int(10) unsigned NOT NULL AUTO_INCREMENT COMMENT \'主键\',\n    notetitle varchar(120) NOT NULL DEFAULT \'\' COMMENT \'标题\',\n    notecontent text NULL COMMENT \'内容\',\n    noteplugin varchar(50) NOT NULL DEFAULT \'demo\' COMMENT \'所属插件\',\n    notetime int(10) unsigned NOT NULL DEFAULT 0 COMMENT \'创建时间\',\n    PRIMARY KEY (noteid),\n    KEY idx_plugin_time (noteplugin, notetime)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT=\'示例插件便签表\';', 1797413269, 1797413269);
+INSERT INTO `x2_system_migration` VALUES (2, '2026_12_16_090000_create_audit_log.sql', 'plugin:audit', 2, '4ccfa9730541bc1fb2375be521590a7b2eb04eb7d91ae653667d8f830dcce2a8', 2, NULL, 'ok 160ms\nCREATE TABLE IF NOT EXISTS `x2_audit_log` (\n  `logid` bigint unsigned NOT NULL,\n  `logtraceid` char(32) NOT NULL DEFAULT \'\',\n  `loguserid` int unsigned NOT NULL DEFAULT 0,\n  `logusername` varchar(64) NOT NULL DEFAULT \'\',\n  `logrole` varchar(32) NOT NULL DEFAULT \'\',\n  `logip` varchar(45) NOT NULL DEFAULT \'\',\n  `logua` varchar(255) NOT NULL DEFAULT \'\',\n  `logmodule` varchar(64) NOT NULL DEFAULT \'\',\n  `logaction` varchar(96) NOT NULL DEFAULT \'\',\n  `logtargettype` varchar(64) NOT NULL DEFAULT \'\',\n  `logtargetid` varchar(64) NOT NULL DEFAULT \'\',\n  `logresult` varchar(16) NOT NULL DEFAULT \'success\',\n  `logrisk` varchar(16) NOT NULL DEFAULT \'low\',\n  `logdetail` text NULL,\n  `logprevhash` char(64) NOT NULL DEFAULT \'\',\n  `loghash` char(64) NOT NULL DEFAULT \'\',\n  `loghashalgo` varchar(16) NOT NULL DEFAULT \'sha256\',\n  `logtime` int unsigned NOT NULL DEFAULT 0,\n  PRIMARY KEY (`logid`),\n  KEY `idx_audit_time` (`logtime`),\n  KEY `idx_audit_user` (`loguserid`),\n  KEY `idx_audit_action` (`logmodule`,`logaction`),\n  KEY `idx_audit_target` (`logtargettype`,`logtargetid`),\n  KEY `idx_audit_result_risk` (`logresult`,`logrisk`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT=\'安全审计日志\';', 1797482294, 1797482294);
+INSERT INTO `x2_system_migration` VALUES (3, '2026_12_16_090001_create_audit_chain.sql', 'plugin:audit', 2, '17fd0d0e0f2af9cf02594112640f92533b43ec8081d78f5969590483b83158b4', 2, NULL, 'ok 72ms\nCREATE TABLE IF NOT EXISTS `x2_audit_chain` (\n  `chainid` tinyint unsigned NOT NULL DEFAULT 1,\n  `chainlastid` bigint unsigned NOT NULL DEFAULT 0,\n  `chainhash` char(64) NOT NULL DEFAULT \'\',\n  `chaincount` bigint unsigned NOT NULL DEFAULT 0,\n  `chainanchortime` int unsigned NOT NULL DEFAULT 0,\n  `chainanchorhash` char(64) NOT NULL DEFAULT \'\',\n  `chainanchorsig` text NULL,\n  PRIMARY KEY (`chainid`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT=\'安全审计哈希链头\';', 1797482294, 1797482294);
+INSERT INTO `x2_system_migration` VALUES (4, '2026_12_16_090002_seed_audit_chain.sql', 'plugin:audit', 2, '77bbc4647b053e73cd22ee28cb350952db139f3cbe42aacf5d791b3b14009b9d', 2, NULL, 'ok 8ms\nINSERT INTO `x2_audit_chain` (`chainid`,`chainlastid`,`chainhash`,`chaincount`) VALUES (1,0,REPEAT(\'0\',64),0);', 1797482294, 1797482294);
+INSERT INTO `x2_system_migration` VALUES (5, '2026_12_15_160000_create_scriptcourse_library.sql', 'plugin:scriptcourse', 3, '32f4e1b5f01653fa74a6192c78cff41ccc5b1b26cdb5742c67a489fe606ed74a', 2, NULL, 'ok 43ms\nCREATE TABLE IF NOT EXISTS `x2_scriptcourse_library` (\n  `sclid`             int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT \'脚本主键\',\n  `scltitle`          varchar(160) NOT NULL DEFAULT \'\' COMMENT \'脚本标题\',\n  `sclsubjectid`      int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'关联科目ID，0为未指定\',\n  `sclsummary`        varchar(255) NOT NULL DEFAULT \'\' COMMENT \'脚本简介\',\n  `sclsourceformat`   varchar(10) NOT NULL DEFAULT \'json\' COMMENT \'源格式：json/yaml\',\n  `sclsource`         mediumtext NULL COMMENT \'最近一次保存的脚本源文\',\n  `sclast`            longtext NULL COMMENT \'最近一次编译通过的 AST JSON\',\n  `sclschemaversion`  varchar(32) NOT NULL DEFAULT \'course/v1\' COMMENT \'脚本结构版本\',\n  `sclversion`        int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'当前已发布版本，0为未发布\',\n  `sclstatus`         tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT \'0草稿 1已发布 9已删除\',\n  `sclscenecount`     int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'场景数量\',\n  `sclstepcount`      int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'步骤数量\',\n  `sclblockcount`     int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'内容块数量\',\n  `sclcreatorid`      int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'创建人ID\',\n  `sclupdaterid`      int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'最后更新人ID\',\n  `sclcreatetime`     int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'创建时间\',\n  `sclupdatetime`     int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'更新时间\',\n  `sclpublishtime`    int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'最后发布时间\',\n  `scldeletetime`     int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'删除时间\',\n  PRIMARY KEY (`sclid`),\n  KEY `idx_status_update` (`sclstatus`, `sclupdatetime`),\n  KEY `idx_subject_status` (`sclsubjectid`, `sclstatus`)\n) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = \'脚本课程库\';', 1797482294, 1797482295);
+INSERT INTO `x2_system_migration` VALUES (6, '2026_12_15_160100_create_scriptcourse_version.sql', 'plugin:scriptcourse', 3, 'ace1ef3ab672dfa0df39bbaa05d48626f463cd3588724bff61d8ae96b2609766', 2, NULL, 'ok 36ms\nCREATE TABLE IF NOT EXISTS `x2_scriptcourse_version` (\n  `scvid`           int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT \'版本主键\',\n  `scvscriptid`     int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'脚本ID\',\n  `scvversion`      int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'版本号\',\n  `scvsourceformat` varchar(10) NOT NULL DEFAULT \'json\' COMMENT \'源格式：json/yaml\',\n  `scvsource`       mediumtext NULL COMMENT \'发布时的脚本源文\',\n  `scvast`          longtext NULL COMMENT \'发布时的 AST JSON\',\n  `scvmanifest`     text NULL COMMENT \'编译摘要 JSON\',\n  `scvchecksum`     char(64) NOT NULL DEFAULT \'\' COMMENT \'源文 SHA-256\',\n  `scvoperatorid`   int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'发布人ID\',\n  `scvcreatetime`   int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'发布时间\',\n  PRIMARY KEY (`scvid`),\n  UNIQUE KEY `uk_script_version` (`scvscriptid`, `scvversion`),\n  KEY `idx_script_time` (`scvscriptid`, `scvcreatetime`)\n) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = \'脚本课程发布快照\';', 1797482295, 1797482295);
+INSERT INTO `x2_system_migration` VALUES (7, '2026_12_15_170000_create_scriptcourse_progress.sql', 'plugin:scriptcourse', 3, '1484b46e7c745d6c798a9ebf637dad9605ae82b70288345c0330ea2f6ed026d5', 2, NULL, 'ok 38ms\nCREATE TABLE IF NOT EXISTS `x2_scriptcourse_progress` (\n  `scpid`            bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT \'进度主键\',\n  `scppassport`      varchar(64) NOT NULL DEFAULT \'\' COMMENT \'学员账号\',\n  `scpcontext`       varchar(16) NOT NULL DEFAULT \'course\' COMMENT \'学习上下文：course/coach\',\n  `scpcourseid`      int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'课时ID\',\n  `scpstageid`       int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'辅导阶段ID，课程模块为0\',\n  `scpscriptid`      int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'脚本ID\',\n  `scpversion`       int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'脚本版本\',\n  `scpstepid`        varchar(64) NOT NULL DEFAULT \'\' COMMENT \'当前步骤ID\',\n  `scpstepindex`     int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'当前步骤下标，0起\',\n  `scpmaxstepindex`  int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'最远到达步骤下标，0起\',\n  `scpstepcount`     int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'步骤总数\',\n  `scppercent`       tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT \'最远进度百分比\',\n  `scpstatus`        tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT \'0学习中 1已到达末步\',\n  `scpcreatedat`     int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'创建时间\',\n  `scpupdatedat`     int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'更新时间\',\n  PRIMARY KEY (`scpid`),\n  UNIQUE KEY `uk_user_scope` (`scppassport`, `scpcontext`, `scpcourseid`, `scpstageid`, `scpscriptid`),\n  KEY `idx_course_scope` (`scpcontext`, `scpcourseid`, `scpstageid`, `scpupdatedat`)\n) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = \'脚本课程学员步骤进度\';', 1797482295, 1797482295);
+INSERT INTO `x2_system_migration` VALUES (8, '2026_12_15_180000_create_scriptcourse_tts.sql', 'plugin:scriptcourse', 3, '711d771f4867c4261f0629994a8d5e02790a2fd17768da293319f4c5b2aaae08', 2, NULL, 'ok 36ms\nCREATE TABLE IF NOT EXISTS `x2_scriptcourse_tts` (\n  `stlid`           bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT \'记录主键\',\n  `stlpassport`     varchar(64) NOT NULL DEFAULT \'\' COMMENT \'请求账号\',\n  `stlcontext`      varchar(16) NOT NULL DEFAULT \'\' COMMENT \'学习上下文：course/coach/master\',\n  `stlscriptid`     int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'脚本ID\',\n  `stlstepid`       varchar(64) NOT NULL DEFAULT \'\' COMMENT \'步骤ID\',\n  `stlprovider`     varchar(32) NOT NULL DEFAULT \'aliyun\' COMMENT \'服务商标识\',\n  `stlmodel`        varchar(64) NOT NULL DEFAULT \'\' COMMENT \'TTS模型\',\n  `stlvoice`        varchar(64) NOT NULL DEFAULT \'\' COMMENT \'音色\',\n  `stlchars`        int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'本次实际合成字符数，缓存命中为0\',\n  `stlcached`       tinyint UNSIGNED NOT NULL DEFAULT 0 COMMENT \'是否命中缓存：0否 1是\',\n  `stlcreatedat`    int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'创建时间\',\n  PRIMARY KEY (`stlid`),\n  KEY `idx_user_time` (`stlpassport`, `stlcreatedat`),\n  KEY `idx_time` (`stlcreatedat`)\n) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = \'脚本课程云TTS用量记录\';', 1797482295, 1797482295);
+INSERT INTO `x2_system_migration` VALUES (9, '2026_12_17_120000_create_attach.sql', 'core', 4, '1c5c32b2561b94c4ad4731d0ba4a1ac3360679092f51c9a5d8e2cf445992eba8', 2, NULL, 'ok 55ms\nCREATE TABLE IF NOT EXISTS `x2_attach` (\n  `attachid`        bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT \'附件主键\',\n  `attachkey`       char(32) NOT NULL DEFAULT \'\' COMMENT \'对外唯一标识（32位hex随机）\',\n  `attachscope`     varchar(10) NOT NULL DEFAULT \'public\' COMMENT \'级别：public/private\',\n  `attachpath`      varchar(255) NOT NULL DEFAULT \'\' COMMENT \'相对路径，仅服务端使用\',\n  `attachname`      varchar(255) NOT NULL DEFAULT \'\' COMMENT \'原始文件名\',\n  `attachext`       varchar(16) NOT NULL DEFAULT \'\' COMMENT \'落盘扩展名\',\n  `attachmime`      varchar(100) NOT NULL DEFAULT \'\' COMMENT \'服务端 finfo 结果\',\n  `attachsize`      int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'字节数\',\n  `attachhash`      char(64) NOT NULL DEFAULT \'\' COMMENT \'sha256，用于去重\',\n  `attachowner`     varchar(64) NOT NULL DEFAULT \'\' COMMENT \'归属人 passport，public 可为空\',\n  `attachreftype`   varchar(32) NOT NULL DEFAULT \'\' COMMENT \'业务类型，如 member.photo\',\n  `attachrefid`     varchar(64) NOT NULL DEFAULT \'\' COMMENT \'业务主键\',\n  `attachstatus`    tinyint UNSIGNED NOT NULL DEFAULT 1 COMMENT \'1正常 0已删除\',\n  `attachtime`      int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'创建时间\',\n  `attachupdatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'更新时间\',\n  `attachdeletetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'软删时间\',\n  PRIMARY KEY (`attachid`),\n  UNIQUE KEY `uniq_attachkey` (`attachkey`),\n  KEY `idx_owner_scope` (`attachowner`, `attachscope`),\n  KEY `idx_ref` (`attachreftype`, `attachrefid`),\n  KEY `idx_status_time` (`attachstatus`, `attachtime`)\n) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = \'附件登记\';', 1797513264, 1797513264);
+INSERT INTO `x2_system_migration` VALUES (10, '2026_12_17_120100_create_attach_log.sql', 'core', 5, 'afeac7ad9bf1cf2e2215b85838b59a441fce5cbfa31d296f34cad43df2b14509', 2, NULL, 'ok 41ms\nCREATE TABLE IF NOT EXISTS `x2_attach_log` (\n  `logid`        bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT \'日志主键\',\n  `logattachid`  bigint UNSIGNED NOT NULL DEFAULT 0 COMMENT \'附件ID\',\n  `logkey`       char(32) NOT NULL DEFAULT \'\' COMMENT \'附件key\',\n  `logpassport`  varchar(64) NOT NULL DEFAULT \'\' COMMENT \'访问者 passport\',\n  `logip`        varchar(45) NOT NULL DEFAULT \'\' COMMENT \'访问者IP\',\n  `logaction`    varchar(16) NOT NULL DEFAULT \'open\' COMMENT \'动作：open/download\',\n  `logtime`      int UNSIGNED NOT NULL DEFAULT 0 COMMENT \'访问时间\',\n  PRIMARY KEY (`logid`),\n  KEY `idx_attach` (`logattachid`),\n  KEY `idx_time` (`logtime`)\n) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = \'私有附件访问日志\';', 1797513280, 1797513280);
+INSERT INTO `x2_system_migration` VALUES (11, '2026_12_17_130000_add_member_photo_keys.sql', 'core', 6, '30f19e171f9380737ab109d7bd4446d05fdb1dfd7023ac6c9715d5596ae8aa02', 2, NULL, 'ok 24ms\nALTER TABLE `x2_member`\n  ADD COLUMN `mphotokey` char(32) NOT NULL DEFAULT \'\' COMMENT \'证件照附件 key（private）\' AFTER `mphoto`,\n  ADD COLUMN `mpassportimgkey` char(32) NOT NULL DEFAULT \'\' COMMENT \'身份证照片附件 key（private）\' AFTER `mpassportimg`;', 1797513674, 1797513674);
+INSERT INTO `x2_system_migration` VALUES (12, '2026_12_17_140016_create_exam_answer.sql', 'core', 7, 'd9f2d2340512b8483a52f87a03f63c3b63f0693b928acd0e55bc9adafabfd1ed', 2, NULL, 'ok 49ms\nCREATE TABLE IF NOT EXISTS `x2_exam_answer` (\n  `eanswerid` int NOT NULL AUTO_INCREMENT COMMENT \'主键\',\n  `eansweruserid` int NOT NULL COMMENT \'用户ID\',\n  `eanswerbasicid` int NOT NULL COMMENT \'考场/科目ID\',\n  `eanswerpointid` int NOT NULL COMMENT \'知识点ID\',\n  `eanswerquestionid` int NOT NULL COMMENT \'题目ID\',\n  `eanswermaterialid` int NOT NULL DEFAULT \'0\' COMMENT \'材料题父题ID，0表示无材料\',\n  `eanswerlasttext` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL COMMENT \'最近一次作答内容：选择题存选项字母，主观题存原文或自评值\',\n  `eanswerlastcorrect` tinyint DEFAULT NULL COMMENT \'最近一次判定：1正确、0错误、NULL未判定\',\n  `eanswerfirstcorrect` tinyint DEFAULT NULL COMMENT \'第一次判定：1正确、0错误、NULL未判定\',\n  `eanswertimes` int NOT NULL DEFAULT \'0\' COMMENT \'累计作答次数\',\n  `eanswerrightcount` int NOT NULL DEFAULT \'0\' COMMENT \'累计判定正确次数\',\n  `eanswerwrongcount` int NOT NULL DEFAULT \'0\' COMMENT \'累计判定错误次数\',\n  `eanswerfirsttime` int NOT NULL DEFAULT \'0\' COMMENT \'首次作答时间\',\n  `eanswerlasttime` int NOT NULL DEFAULT \'0\' COMMENT \'最后作答时间\',\n  PRIMARY KEY (`eanswerid`) USING BTREE,\n  UNIQUE KEY `uk_answer_user_basic_point_question` (`eansweruserid`,`eanswerbasicid`,`eanswerpointid`,`eanswerquestionid`) USING BTREE,\n  KEY `idx_answer_user_basic_result` (`eansweruserid`,`eanswerbasicid`,`eanswerlastcorrect`,`eanswerlasttime`) USING BTREE,\n  KEY `idx_answer_basic_point` (`eanswerbasicid`,`eanswerpointid`) USING BTREE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci ROW_FORMAT=DYNAMIC COMMENT=\'练习答题明细\';', 1797520049, 1797520049);
+INSERT INTO `x2_system_migration` VALUES (13, '2026_12_17_140017_create_exam_review.sql', 'core', 7, '01dfa8c4c693d0525739dadbc497efefa3468c2349c42a07fdbab52433f2ae85', 2, NULL, 'ok 49ms\nCREATE TABLE IF NOT EXISTS `x2_exam_review` (\n  `reviewid` int unsigned NOT NULL AUTO_INCREMENT,\n  `reviewuserid` int unsigned NOT NULL DEFAULT \'0\',\n  `reviewbasicid` int unsigned NOT NULL DEFAULT \'0\',\n  `reviewpointid` int unsigned NOT NULL DEFAULT \'0\',\n  `reviewquestionid` int unsigned NOT NULL DEFAULT \'0\',\n  `reviewstage` tinyint unsigned NOT NULL DEFAULT \'0\',\n  `reviewnexttime` int unsigned NOT NULL DEFAULT \'0\',\n  `reviewstreak` tinyint unsigned NOT NULL DEFAULT \'0\',\n  `reviewwrongcount` int unsigned NOT NULL DEFAULT \'0\',\n  `reviewlastresult` tinyint unsigned NOT NULL DEFAULT \'0\',\n  `reviewfirsttime` int unsigned NOT NULL DEFAULT \'0\',\n  `reviewlasttime` int unsigned NOT NULL DEFAULT \'0\',\n  `reviewcreatetime` int unsigned NOT NULL DEFAULT \'0\',\n  `reviewupdatetime` int unsigned NOT NULL DEFAULT \'0\',\n  PRIMARY KEY (`reviewid`),\n  UNIQUE KEY `uniq_review_user_question` (`reviewuserid`,`reviewbasicid`,`reviewpointid`,`reviewquestionid`),\n  KEY `idx_review_due` (`reviewuserid`,`reviewbasicid`,`reviewnexttime`),\n  KEY `idx_review_question` (`reviewquestionid`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT=\'强化训练复习排期\';', 1797520049, 1797520049);
+INSERT INTO `x2_system_migration` VALUES (14, '2026_12_17_140018_create_exam_review_log.sql', 'core', 7, '41a798d2034273b8c2ffd7673f94df1049a766302d11df83cc353c57f3a5edc7', 2, NULL, 'ok 39ms\nCREATE TABLE IF NOT EXISTS `x2_exam_review_log` (\n  `reviewlogid` int unsigned NOT NULL AUTO_INCREMENT,\n  `reviewloguserid` int unsigned NOT NULL DEFAULT \'0\',\n  `reviewlogbasicid` int unsigned NOT NULL DEFAULT \'0\',\n  `reviewlogpointid` int unsigned NOT NULL DEFAULT \'0\',\n  `reviewlogquestionid` int unsigned NOT NULL DEFAULT \'0\',\n  `reviewlogresult` tinyint unsigned NOT NULL DEFAULT \'0\',\n  `reviewlogstagebefore` tinyint unsigned NOT NULL DEFAULT \'0\',\n  `reviewlogstageafter` tinyint unsigned NOT NULL DEFAULT \'0\',\n  `reviewlognexttime` int unsigned NOT NULL DEFAULT \'0\',\n  `reviewlogtime` int unsigned NOT NULL DEFAULT \'0\',\n  PRIMARY KEY (`reviewlogid`),\n  KEY `idx_reviewlog_user_time` (`reviewloguserid`,`reviewlogbasicid`,`reviewlogtime`),\n  KEY `idx_reviewlog_question` (`reviewlogquestionid`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT=\'强化训练复习记录\';', 1797520049, 1797520049);
+INSERT INTO `x2_system_migration` VALUES (15, '2026_12_17_140019_create_user_teacher_scope.sql', 'core', 7, '33ebc33ee649fb01ac694c9cb97be820373d845d2a97a05cf0246cf329b2edce', 2, NULL, 'ok 50ms\nCREATE TABLE IF NOT EXISTS `x2_user_teacher_scope` (\n  `utsid` int unsigned NOT NULL AUTO_INCREMENT,\n  `utsuserid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'教师用户ID\',\n  `utsscope` varchar(24) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'授权域：exam_subject/course_subject\',\n  `utssubjectid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'考试科目ID或课程科目ID\',\n  `utsoperatorid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'授权管理员ID\',\n  `utscreatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'授权时间\',\n  PRIMARY KEY (`utsid`),\n  UNIQUE KEY `uniq_user_teacher_scope` (`utsuserid`,`utsscope`,`utssubjectid`),\n  KEY `idx_user_teacher_scope_subject` (`utsscope`,`utssubjectid`),\n  KEY `idx_user_teacher_scope_user` (`utsuserid`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'教师课程/考试科目授权范围\';', 1797520049, 1797520049);
+INSERT INTO `x2_system_migration` VALUES (16, '2026_12_17_140000_create_coach_enrollment.sql', 'plugin:coach', 7, '48910869926eab6916e8e8adef48775b1f0a8f9a06223ea35e6e69e8400058ef', 2, NULL, 'ok 46ms\nCREATE TABLE IF NOT EXISTS `x2_coach_enrollment` (\n  `ceid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'报名ID\',\n  `ceprojectid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'项目ID\',\n  `cepassport` varchar(100) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'学员账号\',\n  `ceuserid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'学员用户ID\',\n  `ceprojectversion` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'报名时项目版本\',\n  `cestarttime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'报名开始时间\',\n  `ceendtime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'项目完成时间\',\n  `cestatus` tinyint unsigned NOT NULL DEFAULT \'1\' COMMENT \'状态：1进行中 2已完成 3已退出\',\n  `cecreatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'创建时间\',\n  `ceupdatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'更新时间\',\n  PRIMARY KEY (`ceid`),\n  UNIQUE KEY `uk_ceproject_passport` (`ceprojectid`,`cepassport`),\n  KEY `idx_cepassport` (`cepassport`),\n  KEY `idx_cestatus` (`cestatus`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'辅导报名\';', 1797520049, 1797520049);
+INSERT INTO `x2_system_migration` VALUES (17, '2026_12_17_140001_create_coach_exam_attempt.sql', 'plugin:coach', 7, 'f24b705c56649d145ab4928dfcc523763204226f00678c49b7aed6f62b1f11c2', 2, NULL, 'ok 53ms\nCREATE TABLE IF NOT EXISTS `x2_coach_exam_attempt` (\n  `ceaid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'考试尝试ID\',\n  `ceaenrollid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'报名ID\',\n  `ceastageid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'阶段ID\',\n  `ceapapermode` tinyint unsigned NOT NULL DEFAULT \'1\' COMMENT \'组卷方式：1手动 2随机\',\n  `ceapaperid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'试卷ID\',\n  `ceasessionid` varchar(64) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'答题会话ID\',\n  `ceaehid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'成绩记录ID\',\n  `ceascore` decimal(6,2) NOT NULL DEFAULT \'0.00\' COMMENT \'本次得分\',\n  `ceaispass` tinyint unsigned NOT NULL DEFAULT \'0\' COMMENT \'是否通过\',\n  `ceapassseq` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'通过序号\',\n  `ceastartedat` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'开始时间\',\n  `ceafinishedat` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'结束时间\',\n  `ceastatus` varchar(20) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'started\' COMMENT \'状态：started/reviewing/finished/abandoned\',\n  `ceacreatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'创建时间\',\n  `ceaupdatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'更新时间\',\n  PRIMARY KEY (`ceaid`),\n  KEY `idx_ceaenroll_stage` (`ceaenrollid`,`ceastageid`),\n  KEY `idx_ceasessionid` (`ceasessionid`),\n  KEY `idx_ceaehid` (`ceaehid`),\n  KEY `idx_ceastatus` (`ceastatus`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'阶段考试尝试\';', 1797520049, 1797520049);
+INSERT INTO `x2_system_migration` VALUES (18, '2026_12_17_140002_create_coach_exam_history.sql', 'plugin:coach', 7, '537ed182d1f4e372521d7b49c521e0fa7777cdfeb024ed07abe9482bf09719d2', 2, NULL, 'ok 59ms\nCREATE TABLE IF NOT EXISTS `x2_coach_exam_history` (\n  `cehid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'成绩ID\',\n  `cehattemptid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'考试尝试ID\',\n  `cehenrollid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'报名ID\',\n  `cehstageid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'阶段ID\',\n  `cehpaperid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'试卷ID\',\n  `cehpassport` varchar(64) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'通行证\',\n  `cehexam` varchar(255) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'考试名称\',\n  `cehscore` decimal(6,2) NOT NULL DEFAULT \'0.00\' COMMENT \'得分\',\n  `cehispass` tinyint unsigned NOT NULL DEFAULT \'0\' COMMENT \'是否通过\',\n  `cehstatus` tinyint unsigned NOT NULL DEFAULT \'0\' COMMENT \'状态：0待阅卷 1已阅卷\',\n  `cehneedresit` tinyint unsigned NOT NULL DEFAULT \'0\' COMMENT \'是否作废\',\n  `cehteacher` varchar(64) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'阅卷人\',\n  `cehdecidetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'阅卷时间\',\n  `cehstarttime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'开始时间\',\n  `cehendtime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'结束时间\',\n  `cehtime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'用时（秒）\',\n  `cehstats` text COLLATE utf8mb4_unicode_520_ci COMMENT \'统计快照\',\n  `cehstartip` varchar(64) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'开始IP\',\n  `cehendip` varchar(64) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'结束IP\',\n  `cehstartclient` varchar(255) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'开始客户端\',\n  `cehendclient` varchar(255) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'结束客户端\',\n  `cehcreatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'创建时间\',\n  `cehupdatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'更新时间\',\n  PRIMARY KEY (`cehid`),\n  UNIQUE KEY `uk_cehattemptid` (`cehattemptid`),\n  KEY `idx_cehenroll_stage` (`cehenrollid`,`cehstageid`),\n  KEY `idx_cehpassport` (`cehpassport`),\n  KEY `idx_cehstatus` (`cehstatus`),\n  KEY `idx_cehendtime` (`cehendtime`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'辅导阶段考试成绩\';', 1797520049, 1797520049);
+INSERT INTO `x2_system_migration` VALUES (19, '2026_12_17_140003_create_coach_exam_history_detail.sql', 'plugin:coach', 7, '80c463056f1b180fdea06765066610b17c427f039ee7d220f88a4401d8c0e7fa', 2, NULL, 'ok 37ms\nCREATE TABLE IF NOT EXISTS `x2_coach_exam_history_detail` (\n  `cehdid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'明细ID\',\n  `cehdehid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'成绩ID\',\n  `cehdscores` text COLLATE utf8mb4_unicode_520_ci COMMENT \'逐题得分\',\n  `cehdsetting` text COLLATE utf8mb4_unicode_520_ci COMMENT \'试卷设置快照\',\n  `cehdquestion` mediumtext COLLATE utf8mb4_unicode_520_ci COMMENT \'题目快照\',\n  `cehdanswer` mediumtext COLLATE utf8mb4_unicode_520_ci COMMENT \'考生答案\',\n  `cehdtimes` text COLLATE utf8mb4_unicode_520_ci COMMENT \'答题时间轨迹\',\n  `cehdcreatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'创建时间\',\n  `cehdupdatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'更新时间\',\n  PRIMARY KEY (`cehdid`),\n  UNIQUE KEY `uk_cehdehid` (`cehdehid`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'辅导阶段考试成绩明细\';', 1797520049, 1797520049);
+INSERT INTO `x2_system_migration` VALUES (20, '2026_12_17_140004_create_coach_exam_session.sql', 'plugin:coach', 7, '6bcf9a9e319596c891d063f93de84b13f2ed5ba1577cacf4e1fde8d21019f376', 2, NULL, 'ok 52ms\nCREATE TABLE IF NOT EXISTS `x2_coach_exam_session` (\n  `cesid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'会话ID\',\n  `cesattemptid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'考试尝试ID\',\n  `cesenrollid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'报名ID\',\n  `cesstageid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'阶段ID\',\n  `cespaperid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'试卷ID\',\n  `cespassport` varchar(64) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'通行证\',\n  `cessessionid` varchar(64) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'会话标识\',\n  `cesexam` varchar(255) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'考试名称\',\n  `cesquestions` mediumtext COLLATE utf8mb4_unicode_520_ci COMMENT \'题目快照\',\n  `cessetting` text COLLATE utf8mb4_unicode_520_ci COMMENT \'试卷设置快照\',\n  `cesanswers` mediumtext COLLATE utf8mb4_unicode_520_ci COMMENT \'考生答案\',\n  `cessigns` text COLLATE utf8mb4_unicode_520_ci COMMENT \'题目标记\',\n  `cesstarttime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'开始时间\',\n  `cesstatus` varchar(20) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'answering\' COMMENT \'状态：answering/finished/abandoned\',\n  `cestoken` varchar(64) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'会话令牌\',\n  `cesip` varchar(64) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'开始IP\',\n  `cesclient` varchar(255) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'开始客户端\',\n  `cescreatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'创建时间\',\n  `cesupdatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'更新时间\',\n  PRIMARY KEY (`cesid`),\n  UNIQUE KEY `uk_cessessionid` (`cessessionid`),\n  KEY `idx_cesattemptid` (`cesattemptid`),\n  KEY `idx_cesenroll_stage` (`cesenrollid`,`cesstageid`),\n  KEY `idx_cespassport` (`cespassport`),\n  KEY `idx_cesstatus` (`cesstatus`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'辅导阶段考试会话\';', 1797520049, 1797520049);
+INSERT INTO `x2_system_migration` VALUES (21, '2026_12_17_140005_create_coach_lesson_point.sql', 'plugin:coach', 7, '5f8f4a158bd924ad73aafbfdce2f395785c9b249f56d2fdaeadd4d45444209f8', 2, NULL, 'ok 51ms\nCREATE TABLE IF NOT EXISTS `x2_coach_lesson_point` (\n  `clpid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'映射ID\',\n  `clpcourseid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'原课时ID\',\n  `clppointid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'考试知识点ID\',\n  `clpweight` int unsigned NOT NULL DEFAULT \'1\' COMMENT \'权重\',\n  `clprequired` tinyint unsigned NOT NULL DEFAULT \'1\' COMMENT \'是否必修映射\',\n  `clpversion` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'映射版本\',\n  `clpstatus` tinyint unsigned NOT NULL DEFAULT \'1\' COMMENT \'状态：1启用 0停用\',\n  `clpcreatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'创建时间\',\n  `clpupdatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'更新时间\',\n  PRIMARY KEY (`clpid`),\n  UNIQUE KEY `uk_clpcourse_point_version` (`clpcourseid`,`clppointid`,`clpversion`),\n  KEY `idx_clppointid` (`clppointid`),\n  KEY `idx_clpstatus` (`clpstatus`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'课时与考试知识点映射\';', 1797520049, 1797520049);
+INSERT INTO `x2_system_migration` VALUES (22, '2026_12_17_140006_create_coach_lesson_progress.sql', 'plugin:coach', 7, '26044f7d51c617d2cfcfe6d2c38e53e35790f28fd457aaddc9a34e41952ba8e8', 2, NULL, 'ok 41ms\nCREATE TABLE IF NOT EXISTS `x2_coach_lesson_progress` (\n  `clspid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'计划课时进度ID\',\n  `clspenrollid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'报名ID\',\n  `clspstageid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'阶段ID\',\n  `clspcourseid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'原课时ID\',\n  `clspstatus` tinyint unsigned NOT NULL DEFAULT \'0\' COMMENT \'状态：1已完成 0未完成\',\n  `clspprogress` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'视频播放位置（秒）\',\n  `clspfinishtime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'完成时间\',\n  `clspcourselogid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'全局学习记录ID\',\n  `clspcreatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'创建时间\',\n  `clspupdatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'更新时间\',\n  PRIMARY KEY (`clspid`),\n  UNIQUE KEY `uk_clspenroll_stage_course` (`clspenrollid`,`clspstageid`,`clspcourseid`),\n  KEY `idx_clspstatus` (`clspstatus`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'计划内课时完成进度\';', 1797520049, 1797520050);
+INSERT INTO `x2_system_migration` VALUES (23, '2026_12_17_140007_create_coach_project.sql', 'plugin:coach', 7, 'eaa2c0c5f28c31163ff1aeadb9ddc7ea0cd33ed673dec7ce58b94739ebe50c65', 2, NULL, 'ok 66ms\nCREATE TABLE IF NOT EXISTS `x2_coach_project` (\n  `cpid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'项目ID\',\n  `cpname` varchar(120) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'项目名称\',\n  `cpsubjectid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'主考试科目ID\',\n  `cpcover` varchar(255) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'项目封面\',\n  `cpintro` text COLLATE utf8mb4_unicode_520_ci COMMENT \'项目简介\',\n  `cpgoal` text COLLATE utf8mb4_unicode_520_ci COMMENT \'学习目标\',\n  `cpaudience` varchar(255) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'适合人群\',\n  `cpdays` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'总周期天数\',\n  `cpversion` int unsigned NOT NULL DEFAULT \'1\' COMMENT \'项目版本\',\n  `cpstatus` tinyint unsigned NOT NULL DEFAULT \'1\' COMMENT \'状态：1上架 0下架\',\n  `cpcreatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'创建时间\',\n  `cpupdatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'更新时间\',\n  PRIMARY KEY (`cpid`),\n  KEY `idx_cpstatus` (`cpstatus`),\n  KEY `idx_cpsubjectid` (`cpsubjectid`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'辅导项目模板\';', 1797520050, 1797520050);
+INSERT INTO `x2_system_migration` VALUES (24, '2026_12_17_140008_create_coach_project_teacher.sql', 'plugin:coach', 7, 'b8e232961dceef691e174a82ddfb8f5ef1f24e90c473be68af5d12ad658836c1', 2, NULL, 'ok 45ms\nCREATE TABLE IF NOT EXISTS `x2_coach_project_teacher` (\n  `cptid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'授权ID\',\n  `cptprojectid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'辅导项目ID\',\n  `cptuserid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'教师用户ID\',\n  `cptoperatorid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'授权管理员ID\',\n  `cptcreatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'授权时间\',\n  PRIMARY KEY (`cptid`),\n  UNIQUE KEY `uk_coach_project_teacher` (`cptprojectid`,`cptuserid`),\n  KEY `idx_coach_project_teacher_user` (`cptuserid`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'辅导项目管理教师\';', 1797520050, 1797520050);
+INSERT INTO `x2_system_migration` VALUES (25, '2026_12_17_140009_create_coach_question_exposure.sql', 'plugin:coach', 7, 'd5b250e66e670c1bb55fa692368741c8194cfebe288fb881a7f8ea8b8587a053', 2, NULL, 'ok 41ms\nCREATE TABLE IF NOT EXISTS `x2_coach_question_exposure` (\n  `cqeid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'曝光ID\',\n  `cqeenrollid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'报名ID\',\n  `cqequestionid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'题目ID\',\n  `cqelaststageid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'最近阶段ID\',\n  `cqelastattemptid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'最近考试尝试ID\',\n  `cqeseencount` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'累计出现次数\',\n  `cqelastseenat` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'最近出现时间\',\n  PRIMARY KEY (`cqeid`),\n  UNIQUE KEY `uk_cqeenroll_question` (`cqeenrollid`,`cqequestionid`),\n  KEY `idx_cqelastseenat` (`cqelastseenat`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'学员题目曝光\';', 1797520050, 1797520050);
+INSERT INTO `x2_system_migration` VALUES (26, '2026_12_17_140010_create_coach_stage.sql', 'plugin:coach', 7, '151fd0d26ab8d72e8cd4d694e1ce0a4affde7efd839f70db96981fa2cfe38365', 2, NULL, 'ok 57ms\nCREATE TABLE IF NOT EXISTS `x2_coach_stage` (\n  `csid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'阶段ID\',\n  `csprojectid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'所属项目ID\',\n  `csname` varchar(120) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'阶段名称\',\n  `csgoal` text COLLATE utf8mb4_unicode_520_ci COMMENT \'阶段学习目标\',\n  `cssequence` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'阶段顺序\',\n  `csdays` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'阶段时限天数\',\n  `csallowoverdue` tinyint unsigned NOT NULL DEFAULT \'1\' COMMENT \'逾期后是否允许继续学习\',\n  `csstatus` tinyint unsigned NOT NULL DEFAULT \'1\' COMMENT \'状态：1启用 0停用\',\n  `cscreatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'创建时间\',\n  `csupdatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'更新时间\',\n  PRIMARY KEY (`csid`),\n  KEY `idx_csprojectid_sequence` (`csprojectid`,`cssequence`),\n  KEY `idx_csstatus` (`csstatus`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'辅导阶段\';', 1797520050, 1797520050);
+INSERT INTO `x2_system_migration` VALUES (27, '2026_12_17_140011_create_coach_stage_exam.sql', 'plugin:coach', 7, '35e4d3cca32d19b6dd3e2e8355fbfb0b59f93d67c0f17cd8c3883bb7694f0c04', 2, NULL, 'ok 164ms\nCREATE TABLE IF NOT EXISTS `x2_coach_stage_exam` (\n  `cseid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'阶段考试配置ID\',\n  `csestageid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'阶段ID\',\n  `csesubjectid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'考试科目ID\',\n  `csepapermode` tinyint unsigned NOT NULL DEFAULT \'1\' COMMENT \'组卷方式：1手动固定卷 2随机卷\',\n  `csepaperid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'固定卷试卷ID\',\n  `csepointset` text COLLATE utf8mb4_unicode_520_ci COMMENT \'阶段知识点快照\',\n  `csepointversion` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'知识点快照版本\',\n  `cseblueprint` text COLLATE utf8mb4_unicode_520_ci COMMENT \'随机卷蓝图（题型/难度/section配额）\',\n  `cserequiredpass` int unsigned NOT NULL DEFAULT \'2\' COMMENT \'要求通过次数\',\n  `csemaxattempts` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'最多考试次数，0不限\',\n  `csecooldown` int unsigned NOT NULL DEFAULT \'10\' COMMENT \'两次考试冷却分钟\',\n  `csepassmark` decimal(6,2) NOT NULL DEFAULT \'0.00\' COMMENT \'阶段及格线，0取试卷默认\',\n  `cseduration` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'阶段考试时长分钟，0取试卷默认\',\n  `csestatus` tinyint unsigned NOT NULL DEFAULT \'1\' COMMENT \'状态：1启用 0停用\',\n  `csecreatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'创建时间\',\n  `cseupdatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'更新时间\',\n  PRIMARY KEY (`cseid`),\n  UNIQUE KEY `uk_csestageid` (`csestageid`),\n  KEY `idx_csepaperid` (`csepaperid`),\n  KEY `idx_csestatus` (`csestatus`),\n  KEY `idx_csesubjectid` (`csesubjectid`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'阶段考试配置\';', 1797520050, 1797520050);
+INSERT INTO `x2_system_migration` VALUES (28, '2026_12_17_140012_create_coach_stage_lesson.sql', 'plugin:coach', 7, '0e135921992a2ade8157a5d26d0a1537fcd31067c6e47cbb247cf5d10c572419', 2, NULL, 'ok 46ms\nCREATE TABLE IF NOT EXISTS `x2_coach_stage_lesson` (\n  `cslid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'阶段课时ID\',\n  `cslstageid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'阶段ID\',\n  `cslcourseid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'原课时ID\',\n  `cslsourcesubjectid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'原课程科目ID\',\n  `cslsequence` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'阶段内顺序\',\n  `cslrequired` tinyint unsigned NOT NULL DEFAULT \'1\' COMMENT \'是否必修：1是 0否\',\n  `csltitle` varchar(255) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'课时标题快照\',\n  `cslmodule` varchar(30) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'课时类型快照\',\n  `csltime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'预计学习分钟\',\n  `cslstatus` tinyint unsigned NOT NULL DEFAULT \'1\' COMMENT \'状态：1启用 0停用\',\n  `cslcreatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'创建时间\',\n  `cslupdatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'更新时间\',\n  PRIMARY KEY (`cslid`),\n  UNIQUE KEY `uk_cslstage_course` (`cslstageid`,`cslcourseid`),\n  KEY `idx_cslstage_sequence` (`cslstageid`,`cslsequence`),\n  KEY `idx_cslcourseid` (`cslcourseid`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'阶段课时编排\';', 1797520050, 1797520050);
+INSERT INTO `x2_system_migration` VALUES (29, '2026_12_17_140013_create_coach_stage_progress.sql', 'plugin:coach', 7, 'af49e2f53a33931c1c69391bf8c6da0ff20ab1d0bffa04569702cebce5ba68cb', 2, NULL, 'ok 48ms\nCREATE TABLE IF NOT EXISTS `x2_coach_stage_progress` (\n  `cspid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'阶段进度ID\',\n  `cspenrollid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'报名ID\',\n  `cspstageid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'阶段ID\',\n  `csplessoncompleted` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'已完成必修课时数\',\n  `csplessontotal` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'必修课时总数\',\n  `csppasscount` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'已通过次数\',\n  `cspattemptcount` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'已考试次数\',\n  `cspstatus` varchar(20) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'locked\' COMMENT \'状态：locked/learning/exam_ready/passed/overdue\',\n  `cspstartedat` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'解锁时间\',\n  `cspdeadline` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'截止时间\',\n  `csppassedat` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'通过时间\',\n  `cspupdatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'更新时间\',\n  PRIMARY KEY (`cspid`),\n  UNIQUE KEY `uk_cspenroll_stage` (`cspenrollid`,`cspstageid`),\n  KEY `idx_cspstatus` (`cspstatus`),\n  KEY `idx_cspdeadline` (`cspdeadline`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'学员阶段进度\';', 1797520050, 1797520050);
+INSERT INTO `x2_system_migration` VALUES (30, '2026_12_17_140014_create_discuss_audit.sql', 'plugin:discuss', 7, 'e7a135a712b7fa071c0f66a16667712ed80d418e682cdc17ae20e5b6e2b77bc3', 2, NULL, 'ok 39ms\nCREATE TABLE IF NOT EXISTS `x2_discuss_audit` (\n  `auditid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'审核记录主键\',\n  `auditpostid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'留言ID\',\n  `auditadminid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'审核人ID\',\n  `auditaction` tinyint unsigned NOT NULL DEFAULT \'0\' COMMENT \'1通过 2拒绝 3删除\',\n  `auditnote` varchar(200) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'审核备注\',\n  `audittime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'审核时间\',\n  PRIMARY KEY (`auditid`),\n  KEY `idx_post_time` (`auditpostid`,`audittime`),\n  KEY `idx_admin_time` (`auditadminid`,`audittime`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'课后练习讨论审核记录\';', 1797520050, 1797520050);
+INSERT INTO `x2_system_migration` VALUES (31, '2026_12_17_140015_create_discuss_post.sql', 'plugin:discuss', 7, '999639e86d0927d94b1955db873aa9068ee257f22ac1d5bd3c609814fb6ccf4c', 2, NULL, 'ok 40ms\nCREATE TABLE IF NOT EXISTS `x2_discuss_post` (\n  `discussid` int unsigned NOT NULL AUTO_INCREMENT COMMENT \'留言主键\',\n  `discussbasicid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'考场ID\',\n  `discussquestionid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'题目ID\',\n  `discusspointid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'知识点ID\',\n  `discussuserid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'留言用户ID\',\n  `discussparentid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'父留言ID，0为一级留言\',\n  `discusscontent` text COLLATE utf8mb4_unicode_520_ci COMMENT \'留言正文\',\n  `discussstatus` tinyint unsigned NOT NULL DEFAULT \'0\' COMMENT \'0待审核 1已通过 2已拒绝 3已删除\',\n  `discussaudituserid` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'审核人ID\',\n  `discussaudittime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'审核时间\',\n  `discussauditnote` varchar(200) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'审核备注/拒绝原因\',\n  `discussip` varchar(64) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'留言IP，用于审核追溯\',\n  `discussua` varchar(255) COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT \'\' COMMENT \'User-Agent，用于审核追溯\',\n  `discusscreatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'创建时间\',\n  `discussupdatetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'更新时间\',\n  `discussdeletetime` int unsigned NOT NULL DEFAULT \'0\' COMMENT \'作者删除时间\',\n  PRIMARY KEY (`discussid`),\n  KEY `idx_question_status_time` (`discussbasicid`,`discussquestionid`,`discussstatus`,`discussparentid`,`discusscreatetime`),\n  KEY `idx_user_time` (`discussuserid`,`discusscreatetime`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci COMMENT=\'课后练习讨论留言\';', 1797520050, 1797520050);
+INSERT INTO `x2_system_migration` VALUES (32, '2026_12_29_120000_alter_exam_session_token.sql', 'core', 8, '85eb47d85d49a11aeda5f5546ce4d30b311ad8ff8bdb68f4b09e6e123574c09b', 2, NULL, 'ok 133ms\nALTER TABLE `x2_exam_paper_session`\n    MODIFY COLUMN `examsessiontoken` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL COMMENT \'答题会话token（HMAC-SHA256 hex）\';', 1798555717, 1798555717);
+INSERT INTO `x2_system_migration` VALUES (33, '2026_12_30_090000_alter_user_expense_balance.sql', 'core', 9, 'a02fd880d4a8b8fb865176958757d9fafcb73945346bd1f0e1b08cbccc57b274', 2, NULL, 'ok 29ms\nALTER TABLE `x2_user_expense`\n    ADD COLUMN `uebalance` int NULL DEFAULT NULL COMMENT \'本次变动后的账户余额（历史记录为 NULL）\' AFTER `ueamount`;', 1798595397, 1798595397);
 
 -- ----------------------------
 -- Table structure for x2_system_session
@@ -1460,11 +3170,16 @@ CREATE TABLE `x2_system_session`  (
   UNIQUE INDEX `sessionuserid`(`sessionuserid` ASC) USING BTREE,
   UNIQUE INDEX `sessionid`(`sessionid` ASC) USING BTREE,
   INDEX `sessionauthtoken`(`sessionauthtoken` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 14 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 43 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_system_session
 -- ----------------------------
+INSERT INTO `x2_system_session` VALUES (22, '6e88fd463c7fc68369856c397a85aba3', 8, 'dd0a99ec7732f675f078b0307a6bf7707dd3eea37d8fb76216ee94295950bb43', NULL, NULL, '3e0eba05fcda7adb6d38d47e68c22290346943275d7a1037a6f107004e3bd870', '127.0.0.1', '', 1795876304, 1795876304);
+INSERT INTO `x2_system_session` VALUES (36, 'i2kao1o8fcvq725sre37shlul5', 7, 'e1735bbb04908f25a8773c38ec9603ce9dbb9eb3d99bed43574f543d31b5403c', 'c61902181ed22471c3366f6b771dd4ea98b8f54454937b215d6d80e4c3feedf1', 1797569436, '1fa6273cdc06680a358505bcfc45326ac59d78c48e706772f3b9248222386bc4', '127.0.0.1', '', 1797562212, 1797562212);
+INSERT INTO `x2_system_session` VALUES (37, '542ac543b6895ac2ec981f6c1d04101c', 10, '81dea3d0f1efcf2b4f9eae16d0aecce0be298b189f087ec50f9e4ee80ccc77ad', '40f3868ced18b9918efde1f6ab841b236788864610d61edb54d6667301bcc8f1', 1797588263, '1a6df953fdaf41468ccc2e1204ed8039dbf9a59110fef0fbecbce4588de78349', '127.0.0.1', '', 1797567945, 1797567945);
+INSERT INTO `x2_system_session` VALUES (39, 'acbd99eaab83f33de619f758f16ffdd8', 2, 'ca2c90413965547679dbb20973d2275defdc55350dd6b5e4f48c2e296bb32b13', 'd4e6f8fd2c0611f97d0cca9d1047bc03f247395455f214bb0549d4f732bc053f', 1798625422, '14de3bd8e514e233db0d63a18d4aa203624ddc470dbd06d2cf09d9b125c753c0', '127.0.0.1', '', 1797675064, 1797675064);
+INSERT INTO `x2_system_session` VALUES (42, '5d1f858383fedc6dc0a53dc6212e533d', 1, '5cb810555340023be16bb5514779523855c77e545fdf8a94375f1b831b6db3a9', '5c6338e6d349821b0f3148f3ac553980ccc6448096779eb6b138ca65df38a51a', 1798690481, '33515bb52b4c97dcf9da0072ee109f8bc047bc93455a9a18f2e220e3054694be', '::1', '', 1797833799, 1797833799);
 
 -- ----------------------------
 -- Table structure for x2_task
@@ -1497,7 +3212,7 @@ CREATE TABLE `x2_task`  (
   INDEX `idx_tasklocktime`(`tasklocktime` ASC) USING BTREE,
   INDEX `idx_taskresult`(`taskresult` ASC) USING BTREE,
   INDEX `taskpriority`(`taskpriority` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '任务队列表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '任务队列表' ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of x2_task
@@ -1532,7 +3247,7 @@ CREATE TABLE `x2_task_schedules`  (
   INDEX `idx_userid`(`tsuserid` ASC) USING BTREE,
   INDEX `idx_tslastrun`(`tslastrun` ASC) USING BTREE,
   INDEX `idx_tstime`(`tstime` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '循环任务配置表' ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 3 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '循环任务配置表' ROW_FORMAT = Dynamic;
 
 -- ----------------------------
 -- Records of x2_task_schedules
@@ -1565,12 +3280,17 @@ CREATE TABLE `x2_trade_order`  (
   INDEX `ordercreatetime`(`ordercreatetime` ASC) USING BTREE,
   INDEX `orderpaytime`(`orderpaytime` ASC) USING BTREE,
   INDEX `orderpassport`(`orderpassport` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 7 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_trade_order
 -- ----------------------------
 INSERT INTO `x2_trade_order` VALUES (1, '20260827213728399', '充值积分10', '0025896gd42safx0001', '{\"itemtype\":\"recharge\",\"items\":{\"rate\":10}}', 1.00, 1, 1.00, 1787837848, 0, '', 0, '', '');
+INSERT INTO `x2_trade_order` VALUES (2, '20260829170529681', '充值积分10', '0025896gd42safx0001', '{\"itemtype\":\"recharge\",\"items\":{\"rate\":10}}', 1.00, 1, 1.00, 1787994329, 0, '', 0, '', '');
+INSERT INTO `x2_trade_order` VALUES (3, '20260829193933976', '充值积分10', '0025896gd42safx0001', '{\"itemtype\":\"recharge\",\"items\":{\"rate\":10}}', 1.00, 1, 1.00, 1788003573, 0, '', 0, '', '');
+INSERT INTO `x2_trade_order` VALUES (4, '20260829194038100', '充值积分10', '0025896gd42safx0001', '{\"itemtype\":\"recharge\",\"items\":{\"rate\":10}}', 1.00, 1, 1.00, 1788003638, 0, '', 0, '', '');
+INSERT INTO `x2_trade_order` VALUES (5, '20260829220229284', '充值积分10', '0025896gd42safx0001', '{\"itemtype\":\"recharge\",\"items\":{\"rate\":10}}', 1.00, 1, 1.00, 1788012149, 0, '', 0, '', '');
+INSERT INTO `x2_trade_order` VALUES (6, '20261218103324495', '充值积分10', '00000d69ad4e72d9e9801269', '{\"itemtype\":\"recharge\",\"items\":{\"rate\":10}}', 1.00, 1, 1.00, 1797561204, 0, '', 0, '', '');
 
 -- ----------------------------
 -- Table structure for x2_user
@@ -1608,15 +3328,17 @@ CREATE TABLE `x2_user`  (
   INDEX `userphone`(`userphone` ASC) USING BTREE,
   INDEX `userunionid`(`userunionid` ASC) USING BTREE,
   INDEX `userpassport`(`userpassport` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_user
 -- ----------------------------
-INSERT INTO `x2_user` VALUES (1, '', NULL, 'peadmin', '0025896gd42safx0001', NULL, '958074@163.com', '$2y$10$dVUDS6CC1UOx.Jp8f4YYz.xi3EGwoUiGOjt/cb6Tc5IIuKgH4VqNe', 'storage/attach/public/20260630/ce9ce3121a4a8fcbead542e4704b65da.jpg', 259, '127.0.0.1', 1471795200, 0, 1784602372, 1, 'a:7:{i:0;s:4:\"user\";i:1;s:7:\"content\";i:2;s:4:\"exam\";i:3;s:8:\"document\";i:4;s:6:\"course\";i:5;s:4:\"bank\";i:6;s:8:\"autoform\";}', '火眼', '', '', '男', '', '信息部', 3);
-INSERT INTO `x2_user` VALUES (2, '', '', 'redrangon', '00000d69ad4e72d9e9801269', NULL, 'redrangon@163.com', '$2y$10$d1ha4mcOmPIgfePVXIfXFeXoj4xRtKuMtkXc2GapU2E6eU0cbN4j2', 'storage/attach/public/20260618/f17ce7f87ee05c1fe25f4cfd08300c5f.jpg', 0, '127.0.0.1', 1781780670, 0, 1784461378, 8, '', '火眼', '', '', '男', '', '', 0);
-INSERT INTO `x2_user` VALUES (3, '', '', 'bipowang', '000ba06a730f38defa429b86', NULL, '278768688@qq.com', '$2y$10$4x3n5QGvE5dyZeP8h.XTuuspcn4KOcI.bVNTlAdrdRsvIEnoifWn.', '', 0, '127.0.0.1', 1784907061, 0, 0, 8, '', '无名', '', '', '男', '', '', 0);
-INSERT INTO `x2_user` VALUES (7, '', '', 'ltester', '0045c699d234336630dd18e4', NULL, 'ltester@163.com', '$2y$10$ddC4nsrrp9HTlkY2Misfg.q8k5p07AFDMym.v76ou05rTR8fBTXQe', '', 0, '127.0.0.1', 1787836894, 0, 0, 8, '', '张三22222', '', '', '', '', '', 0);
+INSERT INTO `x2_user` VALUES (1, '', NULL, 'peadmin', '0025896gd42safx0001', NULL, '958074@163.com', '$2y$12$0QKe5O6bSL1AW95Jwk/tX.tj9t8TiD3.WpEnnfvgyb6Lp2qLKLtJS', 'storage/attach/public/20260630/ce9ce3121a4a8fcbead542e4704b65da.jpg', 259, '127.0.0.1', 1471795200, 0, 1784602372, 1, 'a:7:{i:0;s:4:\"user\";i:1;s:7:\"content\";i:2;s:4:\"exam\";i:3;s:8:\"document\";i:4;s:6:\"course\";i:5;s:4:\"bank\";i:6;s:8:\"autoform\";}', '火眼', '', '', '男', '', '信息部', 3);
+INSERT INTO `x2_user` VALUES (2, '', '', 'redrangon', '00000d69ad4e72d9e9801269', NULL, 'redrangon@163.com', '$2y$10$poDYkf5YbDsUXQkrtKRQqOkvOdATaZzeTCBMGH3XkfCucA9rm2Xqm', 'storage/attach/public/20260618/f17ce7f87ee05c1fe25f4cfd08300c5f.jpg', 0, '127.0.0.1', 1781780670, 0, 1795876107, 1, '', '火眼', '', '', '男', '', '', 3);
+INSERT INTO `x2_user` VALUES (3, '', '', 'bipowang', '000ba06a730f38defa429b86', NULL, '278768688@qq.com', '$2y$10$4x3n5QGvE5dyZeP8h.XTuuspcn4KOcI.bVNTlAdrdRsvIEnoifWn.', '', 0, '127.0.0.1', 1784907061, 0, 1795876107, 8, '', '无名', '', '', '男', '', '', 3);
+INSERT INTO `x2_user` VALUES (7, '', '', 'ltester', '0045c699d234336630dd18e4', NULL, 'ltester@163.com', '$2y$10$ddC4nsrrp9HTlkY2Misfg.q8k5p07AFDMym.v76ou05rTR8fBTXQe', '', 0, '127.0.0.1', 1787836894, 0, 1795876107, 8, '', '张三22222', '', '', '', '', '', 3);
+INSERT INTO `x2_user` VALUES (8, '', '', '老虎tiger', '0020024bd46bef7c597f8475', NULL, 'tiger1@163.com', '$2y$12$1NlrQhMWV7/Jdi5DheLXVO93xBuIzE3KK3f0OvSQmDnQltrYiRhce', '', 0, '127.0.0.1', 1795875885, 0, 1795876032, 8, '', '老虎', '', '', '男', '', '', 3);
+INSERT INTO `x2_user` VALUES (10, '', '', 'teacher', '0021aef1b8258bba9e93e805', NULL, 'teacher@163.com', '$2y$12$bL7gZdhSqMovOCGeTFZeU.qMcEabXd.RlUE8.UAPiw1KxOgh8v5Pm', '', 0, '127.0.0.1', 1797567925, 0, 0, 9, '', '火眼', '', '', '男', '', '', 0);
 
 -- ----------------------------
 -- Table structure for x2_user_expense
@@ -1627,21 +3349,31 @@ CREATE TABLE `x2_user_expense`  (
   `uepassport` varchar(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL,
   `ueuserid` int NULL DEFAULT NULL,
   `ueamount` int NULL DEFAULT NULL,
+  `uebalance` int NULL DEFAULT NULL COMMENT '本次变动后的账户余额（历史记录为 NULL）',
   `uetime` int NULL DEFAULT NULL,
   `uedescribe` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL,
   PRIMARY KEY (`ueid`) USING BTREE,
   INDEX `uepassport`(`uepassport` ASC) USING BTREE,
   INDEX `ueuserid`(`ueuserid` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 16 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_user_expense
 -- ----------------------------
-INSERT INTO `x2_user_expense` VALUES (1, '0025896gd42safx0001', 1, -1000, 1784461368, '管理员peadmin积分充值');
-INSERT INTO `x2_user_expense` VALUES (2, '0025896gd42safx0001', NULL, 30, 1784558436, '购买考场植物学');
-INSERT INTO `x2_user_expense` VALUES (3, '0025896gd42safx0001', NULL, 0, 1784601804, '购买课程PHPEMS LITE');
-INSERT INTO `x2_user_expense` VALUES (4, '0025896gd42safx0001', NULL, 0, 1787841258, '购买课程PHPEMS LITE');
-INSERT INTO `x2_user_expense` VALUES (5, '0025896gd42safx0001', NULL, 0, 1791104505, '购买课程PHPEMS LITE');
+INSERT INTO `x2_user_expense` VALUES (1, '0025896gd42safx0001', 1, -1000, NULL, 1784461368, '管理员peadmin积分充值');
+INSERT INTO `x2_user_expense` VALUES (2, '0025896gd42safx0001', NULL, 30, NULL, 1784558436, '购买考场植物学');
+INSERT INTO `x2_user_expense` VALUES (3, '0025896gd42safx0001', NULL, 0, NULL, 1784601804, '购买课程PHPEMS LITE');
+INSERT INTO `x2_user_expense` VALUES (4, '0025896gd42safx0001', NULL, 0, NULL, 1787841258, '购买课程PHPEMS LITE');
+INSERT INTO `x2_user_expense` VALUES (5, '0025896gd42safx0001', NULL, 0, NULL, 1791472936, '购买课程PHPEMS LITE');
+INSERT INTO `x2_user_expense` VALUES (6, '0020024bd46bef7c597f8475', 1, -1000, NULL, 1795876259, '管理员peadmin积分充值');
+INSERT INTO `x2_user_expense` VALUES (7, '0020024bd46bef7c597f8475', NULL, 30, NULL, 1795876316, '购买考场植物学');
+INSERT INTO `x2_user_expense` VALUES (8, '0020024bd46bef7c597f8475', 1, -1000, NULL, 1796555199, '管理员peadmin积分充值');
+INSERT INTO `x2_user_expense` VALUES (9, '0025896gd42safx0001', NULL, 0, NULL, 1797435893, '购买课程PHPEMS LITE');
+INSERT INTO `x2_user_expense` VALUES (10, '00000d69ad4e72d9e9801269', NULL, 0, NULL, 1797471062, '购买课程PHPEMS LITE');
+INSERT INTO `x2_user_expense` VALUES (11, '00000d69ad4e72d9e9801269', 2, -1000, NULL, 1797519506, '管理员redrangon积分充值');
+INSERT INTO `x2_user_expense` VALUES (12, '00000d69ad4e72d9e9801269', NULL, 30, NULL, 1797519523, '购买考场植物学');
+INSERT INTO `x2_user_expense` VALUES (14, '0025896gd42safx0001', NULL, 0, 910, 1798595493, '购买课程Rust编程');
+INSERT INTO `x2_user_expense` VALUES (15, '0025896gd42safx0001', NULL, 30, 880, 1798596049, '购买课程Rust编程');
 
 -- ----------------------------
 -- Table structure for x2_user_group
@@ -1659,7 +3391,7 @@ CREATE TABLE `x2_user_group`  (
   INDEX `groupname`(`groupname` ASC, `groupmoduleid` ASC) USING BTREE,
   INDEX `groupmoduledefault`(`groupmoduledefault` ASC) USING BTREE,
   INDEX `groupdefault`(`groupdefault` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 10 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_user_group
@@ -1667,6 +3399,7 @@ CREATE TABLE `x2_user_group`  (
 INSERT INTO `x2_user_group` VALUES (1, '管理员', 1, '管理员', '', 1, 0);
 INSERT INTO `x2_user_group` VALUES (8, '普通用户', 9, '普通用户', '', 0, 1);
 INSERT INTO `x2_user_group` VALUES (9, '教师', 12, '教师', '', 0, 0);
+INSERT INTO `x2_user_group` VALUES (10, '额外用户组', 0, '额外用户组', '', 0, 0);
 
 -- ----------------------------
 -- Table structure for x2_user_log
@@ -1679,16 +3412,11 @@ CREATE TABLE `x2_user_log`  (
   `ulclient` varchar(12) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL,
   `ultime` int NULL DEFAULT NULL,
   PRIMARY KEY (`ulid`) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 52 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 230 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_user_log
 -- ----------------------------
-INSERT INTO `x2_user_log` VALUES (47, 1, '127.0.0.1', '电脑:Edge', 1787315361);
-INSERT INTO `x2_user_log` VALUES (48, 1, '127.0.0.1', '电脑:Edge', 1787836410);
-INSERT INTO `x2_user_log` VALUES (49, 1, '127.0.0.1', '电脑:Edge', 1787839152);
-INSERT INTO `x2_user_log` VALUES (50, 1, '127.0.0.1', '电脑:Edge', 1791010779);
-INSERT INTO `x2_user_log` VALUES (51, 1, '127.0.0.1', '电脑:Edge', 1791104399);
 
 -- ----------------------------
 -- Table structure for x2_user_money
@@ -1698,14 +3426,16 @@ CREATE TABLE `x2_user_money`  (
   `umid` int NOT NULL AUTO_INCREMENT,
   `umpassport` varchar(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NULL DEFAULT NULL,
   `umamount` int UNSIGNED NULL DEFAULT NULL,
-  PRIMARY KEY (`umid`) USING BTREE,
+  PRIMARY KEY (`umid` DESC) USING BTREE,
   UNIQUE INDEX `umpassport`(`umpassport` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 2 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 4 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_user_money
 -- ----------------------------
-INSERT INTO `x2_user_money` VALUES (1, '0025896gd42safx0001', 970);
+INSERT INTO `x2_user_money` VALUES (3, '00000d69ad4e72d9e9801269', 970);
+INSERT INTO `x2_user_money` VALUES (2, '0020024bd46bef7c597f8475', 1940);
+INSERT INTO `x2_user_money` VALUES (1, '0025896gd42safx0001', 880);
 
 -- ----------------------------
 -- Table structure for x2_user_rand_code
@@ -1721,7 +3451,7 @@ CREATE TABLE `x2_user_rand_code`  (
   INDEX `urctarget`(`urctarget` ASC) USING BTREE,
   INDEX `urctype`(`urctype` ASC) USING BTREE,
   INDEX `urcsendtime`(`urcsendtime` ASC) USING BTREE
-) ENGINE = InnoDB AUTO_INCREMENT = 6 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
+) ENGINE = InnoDB AUTO_INCREMENT = 8 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of x2_user_rand_code
@@ -1729,6 +3459,28 @@ CREATE TABLE `x2_user_rand_code`  (
 INSERT INTO `x2_user_rand_code` VALUES (1, '278768688@qq.com', 'register', 1784906652, '874781');
 INSERT INTO `x2_user_rand_code` VALUES (2, '278768688@qq.com', 'register', 1784906844, '606745');
 INSERT INTO `x2_user_rand_code` VALUES (3, '278768688@qq.com', 'register', 1784906965, '709774');
+INSERT INTO `x2_user_rand_code` VALUES (6, '958074@163.com', 'findpassword', 1788097351, '907558');
+
+-- ----------------------------
+-- Table structure for x2_user_teacher_scope
+-- ----------------------------
+DROP TABLE IF EXISTS `x2_user_teacher_scope`;
+CREATE TABLE `x2_user_teacher_scope`  (
+  `utsid` int UNSIGNED NOT NULL AUTO_INCREMENT,
+  `utsuserid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '教师用户ID',
+  `utsscope` varchar(24) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci NOT NULL DEFAULT '' COMMENT '授权域：exam_subject/course_subject',
+  `utssubjectid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '考试科目ID或课程科目ID',
+  `utsoperatorid` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '授权管理员ID',
+  `utscreatetime` int UNSIGNED NOT NULL DEFAULT 0 COMMENT '授权时间',
+  PRIMARY KEY (`utsid`) USING BTREE,
+  UNIQUE INDEX `uniq_user_teacher_scope`(`utsuserid` ASC, `utsscope` ASC, `utssubjectid` ASC) USING BTREE,
+  INDEX `idx_user_teacher_scope_subject`(`utsscope` ASC, `utssubjectid` ASC) USING BTREE,
+  INDEX `idx_user_teacher_scope_user`(`utsuserid` ASC) USING BTREE
+) ENGINE = InnoDB AUTO_INCREMENT = 12 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_520_ci COMMENT = '教师课程/考试科目授权范围' ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of x2_user_teacher_scope
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for x2_user_wxlogin

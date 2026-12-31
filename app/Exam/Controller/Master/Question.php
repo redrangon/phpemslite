@@ -34,12 +34,14 @@ class Question extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
-        return $flows[$action]??self::$publicFlows;
+        return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -123,7 +125,9 @@ class Question extends Controller implements ControllerInterface
                 $result = DI(QuestionImporter::class, ['filePath' => $result['path']])->importQuestion();
                 return ['msg' => '导入成功'];
             }
-            else error(['error' => $result['error']]);
+            else error(['error' => $result['error'] ?? '上传失败', 'errcode' => 'attach.upload_failed']);
+        }catch (\PHPEMS\Lib\Rules\ApiException $e){
+            throw $e;
         }catch (Exception $e){
             error(['error' => $e->getMessage()]);
         }
@@ -134,9 +138,9 @@ class Question extends Controller implements ControllerInterface
         $points = $this->request->points;
         $questionId = $this->request->questionid;
         if($points && $questionId){
-            $result = ExamService::setQuestionRelation($points, $questionId);
-            if($result === true)return ['msg' => '操作成功'];
-            else return $result;
+            // 失败时服务层直接 error(500)，这里只有成功一种出口
+            ExamService::setQuestionRelation($points, $questionId);
+            return ['msg' => '操作成功'];
         }
         else error(['error' => '缺少参数']);
     }
@@ -166,12 +170,10 @@ class Question extends Controller implements ControllerInterface
             'questionlevel' => $this->request->questionlevel??1,
         ];
         if($data['questionisparent'])$data['questionchildnumber'] = 0;
-        // TODO: 实现添加逻辑
         // 示例：
         $data = ExamService::formatQuestion($data);
         $model = \PHPEMS\App\Exam\Service\Model\Question::fillWithInit($data);
-        $result = $model->toValidate();
-        if($result !== true)return $result;
+        $model->toValidate();
         try{
             \PHPEMS\App\Exam\Service\Model\Question::getDB()->transaction(function() use($model, $points){
                 $model->save();
@@ -203,7 +205,6 @@ class Question extends Controller implements ControllerInterface
      */
     public function modify():array
     {
-        // TODO: 实现修改逻辑
         // 示例：
         $questionid = $this->request->questionid;
         $model = \PHPEMS\App\Exam\Service\Model\Question::find($questionid);
@@ -262,7 +263,6 @@ class Question extends Controller implements ControllerInterface
      */
     public function Delete():array
     {
-        // TODO: 实现删除逻辑
         // 示例：
         $ids = $this->request->ids;
         $search = $this->request->search;
@@ -287,7 +287,6 @@ class Question extends Controller implements ControllerInterface
      */
     public function Data(): array
     {
-        // TODO: 实现数据查询逻辑
         // 示例：
         $query = ExamService::getQuestionQueryWithRelation()->orderBy('qkid', 'DESC')->where('questionparent','0');
         $page = $this->request->page ?? 1;
@@ -346,7 +345,8 @@ class Question extends Controller implements ControllerInterface
         if(!$question->questionId)error(['error' => '记录不存在']);
         if($question->questionIsParent)
         {
-            $children = \PHPEMS\App\Exam\Service\Model\Question::getQuery()->orderBy('questionsequence','desc')->groupBy('questionid','ASC')
+            // 子题按录入顺序展示：questionsequence 正序，未录入时按 id 兜底
+            $children = \PHPEMS\App\Exam\Service\Model\Question::getQuery()->orderBy('questionsequence','ASC')->orderBy('questionid','ASC')
                 ->select(['questionid','questiontype','question','questionselect','questionselectnumber','questionselecttype','questionanswer','questiondescribe','questionsequence','questionlevel','questionhtml'])
                 ->where('questionparent', '=', $questionId)
                 ->get();

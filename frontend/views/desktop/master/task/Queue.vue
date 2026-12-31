@@ -1,224 +1,195 @@
 <template>
-	<lay-card>
-		<lay-space size="lg">
-			<lay-space>
-				<span style='width:90px'>任务名称：</span><lay-input v-model="search.taskname" placeholder="请输入任务名称"></lay-input>
-			</lay-space>
-			<lay-space>
-				<span style='width:70px'>任务类型：</span>
-				<lay-select v-model="search.tasktype" placeholder="全部类型" :allow-clear="true" style="width:120px">
-					<lay-select-option value="default" label="默认"></lay-select-option>
-					<lay-select-option value="report" label="报表"></lay-select-option>
-					<lay-select-option value="email" label="邮件"></lay-select-option>
-					<lay-select-option value="payment" label="支付"></lay-select-option>
-				</lay-select>
-			</lay-space>
-			<lay-space>
-				<span style='width:70px'>任务状态：</span>
-				<lay-select v-model="search.taskstatus" placeholder="全部状态" :allow-clear="true" style="width:120px">
-					<lay-select-option value="pending" label="待执行"></lay-select-option>
-					<lay-select-option value="locked" label="执行中"></lay-select-option>
-					<lay-select-option value="finished" label="已完成"></lay-select-option>
-				</lay-select>
-			</lay-space>
-			<lay-space>
-				<span style='width:70px'>执行结果：</span>
-				<lay-select v-model="search.taskresult" placeholder="全部结果" :allow-clear="true" style="width:120px">
-					<lay-select-option :value="0" label="未执行"></lay-select-option>
-					<lay-select-option :value="1" label="失败"></lay-select-option>
-					<lay-select-option :value="2" label="成功"></lay-select-option>
-				</lay-select>
-			</lay-space>
-			<lay-space>
-				<lay-button type="primary" @click="getData">搜索</lay-button>
-			</lay-space>
-		</lay-space>
-	</lay-card>
-	<lay-card>
-		<lay-table id="taskid" ref="tableRef" v-model:selected-keys="selectedKeys" :columns="columns" :data-source="dataSource" :default-toolbar="false" :page="page" even>
-			<template #tasktypeName="{ row }">
-				<lay-tag v-if="row.tasktype === 'report'" color="blue">报表</lay-tag>
-				<lay-tag v-else-if="row.tasktype === 'email'" color="orange">邮件</lay-tag>
-				<lay-tag v-else-if="row.tasktype === 'payment'" color="green">支付</lay-tag>
-				<lay-tag v-else color="gray">默认</lay-tag>
-			</template>
-			<template #taskstatusName="{ row }">
-				<lay-tag v-if="row.taskstatus === 'pending'" color="blue">待执行</lay-tag>
-				<lay-tag v-else-if="row.taskstatus === 'locked'" color="orange">执行中</lay-tag>
-				<lay-tag v-else-if="row.taskstatus === 'finished'" color="green">已完成</lay-tag>
-				<lay-tag v-else color="gray">未知</lay-tag>
-			</template>
-			<template #taskresultName="{ row }">
-				<span v-if="row.taskresult === 0" style="color:#999">—</span>
-				<lay-tag v-else-if="row.taskresult === 1" color="red">失败</lay-tag>
-				<lay-tag v-else-if="row.taskresult === 2" color="green">成功</lay-tag>
-			</template>
-			<template #taskscheduletime="{ row }">
-				<span v-if="row.taskscheduletime">{{ formatTime(row.taskscheduletime) }}</span>
-				<span v-else style="color:#999">立即执行</span>
-			</template>
-			<template #taskstarttime="{ row }">
-				<span v-if="row.taskstarttime">{{ formatTime(row.taskstarttime) }}</span>
-				<span v-else style="color:#999">—</span>
-			</template>
-			<template #taskfinishtime="{ row }">
-				<span v-if="row.taskfinishtime">{{ formatTime(row.taskfinishtime) }}</span>
-				<span v-else style="color:#999">—</span>
-			</template>
-			<template #operator="{ row }">
-				<lay-button size="xs" type="primary" @click="showDetail(row)">详情</lay-button>
-				<lay-button size="xs" type="warm" @click="retryTask(row.taskid)" :disabled="row.taskresult !== 1">重试</lay-button>
-				<lay-button size="xs" type="danger" @click="delTask(row.taskid)">删除</lay-button>
-			</template>
-			<template #footer>
-				<lay-row>
-					<lay-col md="12">
-						<lay-button type="danger" size="sm" @click="delTask()" :disabled="selectedKeys.length < 1">删除选中</lay-button>
-					</lay-col>
-					<lay-col md="12">
-						<lay-page v-model="page.current" :layout="layout" v-model:limit="page.limit" :total="page.total" @change="changePage" style="float:right;"></lay-page>
-					</lay-col>
-				</lay-row>
-			</template>
-		</lay-table>
-	</lay-card>
-
-	<!-- 任务详情 -->
-	<lay-layer v-model="showDetailPage" :area="['650px']" title="任务详情">
-		<div style="padding: 20px 40px 20px 20px;">
-			<lay-form :pane="false" :labelWidth="120" size="md">
-				<lay-form-item label="任务 ID">
-                    <div class="taskDetail">{{ detail.taskid }}</div>
-                </lay-form-item>
-				<lay-form-item label="任务名称">
-                    <div class="taskDetail">{{ detail.taskname }}</div>
-                </lay-form-item>
-				<lay-form-item label="任务类名">
-                    <div class="taskDetail">{{ detail.taskclass }}</div>
-                </lay-form-item>
-				<lay-form-item label="任务类型">
-                    <div class="taskDetail">
-                        <lay-tag v-if="detail.tasktype === 'report'" color="blue">报表</lay-tag>
-                        <lay-tag v-else-if="detail.tasktype === 'email'" color="orange">邮件</lay-tag>
-                        <lay-tag v-else-if="detail.tasktype === 'payment'" color="green">支付</lay-tag>
-                        <lay-tag v-else color="gray">默认</lay-tag>
-                    </div>
-				</lay-form-item>
-				<lay-form-item label="任务状态">
-                    <div class="taskDetail">
-                        <lay-tag v-if="detail.taskstatus === 'pending'" color="blue">待执行</lay-tag>
-                        <lay-tag v-else-if="detail.taskstatus === 'locked'" color="orange">执行中</lay-tag>
-                        <lay-tag v-else-if="detail.taskstatus === 'finished'" color="green">已完成</lay-tag>
-                    </div>
-				</lay-form-item>
-				<lay-form-item label="执行结果">
-                    <div class="taskDetail">
-                        <lay-tag v-if="detail.taskresult === 1" color="red">失败</lay-tag>
-                        <lay-tag v-else-if="detail.taskresult === 2" color="green">成功</lay-tag>
-                        <span v-else style="color:#999">未执行</span>
-                    </div>
-				</lay-form-item>
-				<lay-form-item label="已重试次数">
-                    <div class="taskDetail">{{ detail.taskattempts }} / {{ detail.taskmaxattempts }}</div>
-                </lay-form-item>
-				<lay-form-item label="超时设置">
-                    <div class="taskDetail">{{ detail.tasktimeout > 0 ? detail.tasktimeout + ' 秒' : '不限' }}</div>
-                </lay-form-item>
-				<lay-form-item label="任务参数">
-					<pre style="background:#f6f6f6;padding:10px;border-radius:4px;font-size:12px;margin:0;max-height:120px;overflow:auto;">{{ JSON.stringify(detail.taskpayload, null, 2) }}</pre>
-				</lay-form-item>
-				<lay-form-item label="处理信息" v-if="detail.taskinfo">
-					<pre style="background:#f6f6f6;padding:10px;border-radius:4px;font-size:12px;margin:0;max-height:100px;overflow:auto;">{{ detail.taskinfo }}</pre>
-				</lay-form-item>
-				<lay-form-item label="计划执行时间">
-                    <div class="taskDetail">
-                        <span v-if="detail.taskscheduletime">{{ formatTime(detail.taskscheduletime) }}</span>
-					    <span v-else style="color:#999">立即执行</span>
-                    </div>
-				</lay-form-item>
-				<lay-form-item label="开始时间">
-                    <div class="taskDetail">
-                        <span v-if="detail.taskstarttime">{{ formatTime(detail.taskstarttime) }}</span>
-                        <span v-else style="color:#999">—</span>
-                    </div>
-				</lay-form-item>
-				<lay-form-item label="完成时间">
-                    <div class="taskDetail">
-                        <span v-if="detail.taskfinishtime">{{ formatTime(detail.taskfinishtime) }}</span>
-					    <span v-else style="color:#999">—</span>
-                    </div>
-				</lay-form-item>
-			</lay-form>
+	<el-card shadow="never" class="pagecontent">
+		<el-form :inline="true" class="searchbar" @submit.prevent>
+			<div class="searchFields">
+				<el-form-item label="任务名称">
+					<el-input v-model="search.taskname" clearable placeholder="请输入任务名称" class="w200" @keyup.enter="getData" />
+				</el-form-item>
+				<el-form-item label="任务类型">
+					<el-select v-model="search.tasktype" clearable placeholder="全部类型" class="w120">
+						<el-option value="default" label="默认" />
+						<el-option value="report" label="报表" />
+						<el-option value="email" label="邮件" />
+						<el-option value="payment" label="支付" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="任务状态">
+					<el-select v-model="search.taskstatus" clearable placeholder="全部状态" class="w120">
+						<el-option value="pending" label="待执行" />
+						<el-option value="locked" label="执行中" />
+						<el-option value="finished" label="已完成" />
+					</el-select>
+				</el-form-item>
+				<el-form-item label="执行结果">
+					<el-select v-model="search.taskresult" clearable placeholder="全部结果" class="w120">
+						<el-option :value="0" label="未执行" />
+						<el-option :value="1" label="失败" />
+						<el-option :value="2" label="成功" />
+					</el-select>
+				</el-form-item>
+			</div>
+			<div class="searchActions">
+				<el-button type="primary" @click="getData">搜索</el-button>
+			</div>
+		</el-form>
+	</el-card>
+	<el-card shadow="never" class="pagecontent">
+		<div class="tableToolbar isRight">
+			<ColumnSetting :columns="columnDefs" :model-value="visibleCols"
+				@update:model-value="setVisible" @reset="resetColumns" />
 		</div>
-	</lay-layer>
+		<el-table :data="dataSource" row-key="taskid" stripe @selection-change="selectedKeys = $event.map(i => i.taskid)">
+			<el-table-column type="selection" width="55" fixed="left" />
+			<el-table-column v-if="colVisible('taskid')" prop="taskid" label="ID" width="60" />
+			<el-table-column v-if="colVisible('taskname')" prop="taskname" label="任务名称" min-width="180" show-overflow-tooltip />
+			<el-table-column v-if="colVisible('col3')" label="任务类型" width="90">
+				<template #default="{ row }">
+					<el-tag v-if="row.tasktype === 'report'" type="primary">报表</el-tag>
+					<el-tag v-else-if="row.tasktype === 'email'" type="warning">邮件</el-tag>
+					<el-tag v-else-if="row.tasktype === 'payment'" type="success">支付</el-tag>
+					<el-tag v-else type="info">默认</el-tag>
+				</template>
+			</el-table-column>
+			<el-table-column v-if="colVisible('col4')" label="任务状态" width="90">
+				<template #default="{ row }">
+					<el-tag v-if="row.taskstatus === 'pending'" type="primary">待执行</el-tag>
+					<el-tag v-else-if="row.taskstatus === 'locked'" type="warning">执行中</el-tag>
+					<el-tag v-else-if="row.taskstatus === 'finished'" type="success">已完成</el-tag>
+					<el-tag v-else type="info">未知</el-tag>
+				</template>
+			</el-table-column>
+			<el-table-column v-if="colVisible('col5')" label="执行结果" width="90">
+				<template #default="{ row }">
+					<span v-if="row.taskresult === 0" class="muted">—</span>
+					<el-tag v-else-if="row.taskresult === 1" type="danger">失败</el-tag>
+					<el-tag v-else-if="row.taskresult === 2" type="success">成功</el-tag>
+				</template>
+			</el-table-column>
+			<el-table-column v-if="colVisible('taskattempts')" prop="taskattempts" label="重试次数" width="80" />
+			<el-table-column v-if="colVisible('col7')" label="计划执行时间" width="160">
+				<template #default="{ row }">
+					<span v-if="row.taskscheduletime">{{ formatTime(row.taskscheduletime) }}</span>
+					<span v-else class="muted">立即执行</span>
+				</template>
+			</el-table-column>
+			<el-table-column v-if="colVisible('col8')" label="开始时间" width="160">
+				<template #default="{ row }">
+					<span v-if="row.taskstarttime">{{ formatTime(row.taskstarttime) }}</span>
+					<span v-else class="muted">—</span>
+				</template>
+			</el-table-column>
+			<el-table-column v-if="colVisible('col9')" label="完成时间" width="160">
+				<template #default="{ row }">
+					<span v-if="row.taskfinishtime">{{ formatTime(row.taskfinishtime) }}</span>
+					<span v-else class="muted">—</span>
+				</template>
+			</el-table-column>
+			<el-table-column label="操作" width="160" fixed="right">
+				<template #default="{ row }">
+					<el-button link type="primary" size="small" @click="showDetail(row)">详情</el-button>
+					<el-button link type="warning" size="small" :disabled="row.taskresult !== 1" @click="retryTask(row.taskid)">重试</el-button>
+					<el-button link type="danger" size="small" @click="delTask(row.taskid)">删除</el-button>
+				</template>
+			</el-table-column>
+		</el-table>
+		<div class="tablefooter">
+			<el-button type="danger" :disabled="selectedKeys.length < 1" @click="delTask()">删除选中</el-button>
+			<el-pagination v-model:current-page="page.current" v-model:page-size="page.limit" :total="page.total"
+				:page-sizes="[15, 30, 50]" layout="total, sizes, prev, pager, next, jumper"
+				@current-change="getData" @size-change="changeSize" />
+		</div>
+	</el-card>
+
+	<el-dialog v-model="showDetailPage" title="任务详情" width="650px" top="8vh" destroy-on-close>
+		<el-descriptions v-if="detail.taskid" :column="2" border size="small">
+			<el-descriptions-item label="任务 ID">{{ detail.taskid }}</el-descriptions-item>
+			<el-descriptions-item label="任务名称">{{ detail.taskname }}</el-descriptions-item>
+			<el-descriptions-item label="任务类名" :span="2">{{ detail.taskclass }}</el-descriptions-item>
+			<el-descriptions-item label="任务类型">
+				<el-tag v-if="detail.tasktype === 'report'" type="primary">报表</el-tag>
+				<el-tag v-else-if="detail.tasktype === 'email'" type="warning">邮件</el-tag>
+				<el-tag v-else-if="detail.tasktype === 'payment'" type="success">支付</el-tag>
+				<el-tag v-else type="info">默认</el-tag>
+			</el-descriptions-item>
+			<el-descriptions-item label="任务状态">
+				<el-tag v-if="detail.taskstatus === 'pending'" type="primary">待执行</el-tag>
+				<el-tag v-else-if="detail.taskstatus === 'locked'" type="warning">执行中</el-tag>
+				<el-tag v-else-if="detail.taskstatus === 'finished'" type="success">已完成</el-tag>
+			</el-descriptions-item>
+			<el-descriptions-item label="执行结果">
+				<el-tag v-if="detail.taskresult === 1" type="danger">失败</el-tag>
+				<el-tag v-else-if="detail.taskresult === 2" type="success">成功</el-tag>
+				<span v-else class="muted">未执行</span>
+			</el-descriptions-item>
+			<el-descriptions-item label="重试次数">{{ detail.taskattempts }} / {{ detail.taskmaxattempts }}</el-descriptions-item>
+			<el-descriptions-item label="超时设置">{{ detail.tasktimeout > 0 ? detail.tasktimeout + ' 秒' : '不限' }}</el-descriptions-item>
+			<el-descriptions-item label="计划执行时间">
+				<span v-if="detail.taskscheduletime">{{ formatTime(detail.taskscheduletime) }}</span>
+				<span v-else class="muted">立即执行</span>
+			</el-descriptions-item>
+			<el-descriptions-item label="开始时间">
+				<span v-if="detail.taskstarttime">{{ formatTime(detail.taskstarttime) }}</span>
+				<span v-else class="muted">—</span>
+			</el-descriptions-item>
+			<el-descriptions-item label="完成时间">
+				<span v-if="detail.taskfinishtime">{{ formatTime(detail.taskfinishtime) }}</span>
+				<span v-else class="muted">—</span>
+			</el-descriptions-item>
+			<el-descriptions-item label="任务参数" :span="2">
+				<pre class="codeBlock">{{ JSON.stringify(detail.taskpayload, null, 2) }}</pre>
+			</el-descriptions-item>
+			<el-descriptions-item v-if="detail.taskinfo" label="处理信息" :span="2">
+				<pre class="codeBlock">{{ detail.taskinfo }}</pre>
+			</el-descriptions-item>
+		</el-descriptions>
+		<template #footer>
+			<el-button @click="showDetailPage = false">关闭</el-button>
+		</template>
+	</el-dialog>
 </template>
 <style scoped>
-.taskDetail{
-    padding-top:10px;
+.muted {
+	color: var(--el-text-color-placeholder);
+}
+.codeBlock {
+	background: var(--el-fill-color-light);
+	padding: 10px;
+	border-radius: 4px;
+	font-size: 12px;
+	margin: 0;
+	max-height: 140px;
+	overflow: auto;
+	white-space: pre-wrap;
+	word-break: break-all;
 }
 </style>
 <script>
 import taskApi from '@/framework/api/admin/task.js';
 import baseMixin from "@/framework/mixins/baseMixin.js";
+import ColumnSetting from '@/views/components/master/table/ColumnSetting.vue';
+import tableColumnsMixin from '@/framework/mixins/tableColumnsMixin.js';
 
 export default {
-    mixins: [baseMixin],
+	// 列设置：默认显示前 7 个数据列，其余在"列设置"里按需打开
+	tableColumnScope: 'task/Queue',
+	tableColumnDefs: [
+		{ key: 'taskid', label: 'ID' },
+		{ key: 'taskname', label: '任务名称' },
+		{ key: 'col3', label: '任务类型' },
+		{ key: 'col4', label: '任务状态' },
+		{ key: 'col5', label: '执行结果' },
+		{ key: 'taskattempts', label: '重试次数' },
+		{ key: 'col7', label: '计划执行时间' },
+		{ key: 'col8', label: '开始时间', defaultHidden: true },
+		{ key: 'col9', label: '完成时间', defaultHidden: true }
+	],
+	components: { ColumnSetting },
+	mixins: [baseMixin, tableColumnsMixin],
 	data() {
 		return {
-			columns: [{
-				title: "选项",
-				width: "55px",
-				type: "checkbox",
-				fixed: "left",
-			}, {
-				title: 'ID',
-				key: 'taskid',
-				width: '60px'
-			}, {
-				title: '任务名称',
-				key: 'taskname'
-			}, {
-				title: '任务类型',
-				customSlot: 'tasktypeName',
-				key: 'tasktype',
-				width: '80px'
-			}, {
-				title: '任务状态',
-				customSlot: 'taskstatusName',
-				key: 'taskstatus',
-				width: '90px'
-			}, {
-				title: '执行结果',
-				customSlot: 'taskresultName',
-				key: 'taskresult',
-				width: '90px'
-			}, {
-				title: '重试次数',
-				key: 'taskattempts',
-				width: '80px'
-			}, {
-				title: '计划执行时间',
-				customSlot: 'taskscheduletime',
-				width: '160px'
-			}, {
-				title: '开始时间',
-				customSlot: 'taskstarttime',
-				width: '160px'
-			}, {
-				title: '完成时间',
-				customSlot: 'taskfinishtime',
-				width: '160px'
-			}, {
-				title: '操作',
-				customSlot: "operator",
-				key: "operator",
-				width: "150px",
-				fixed: 'right'
-			}],
 			dataSource: [],
 			search: {},
 			selectedKeys: [],
-			layout: ['count', 'prev', 'page', 'next', 'limits', 'refresh', 'skip'],
 			page: { current: 1, limit: 15, total: 0 },
 			showDetailPage: false,
 			detail: {},
@@ -228,13 +199,13 @@ export default {
 		await this.getData();
 	},
 	methods: {
-		formatTime: function(ts) {
+		formatTime: function (ts) {
 			if (!ts) return '';
-			const d = new Date(ts*1000);
+			const d = new Date(ts * 1000);
 			const pad = n => String(n).padStart(2, '0');
-			return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+			return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 		},
-		getData: async function() {
+		getData: async function () {
 			await this.execute(
 				async () => {
 					const data = await taskApi.getTaskList({
@@ -242,28 +213,26 @@ export default {
 						limit: this.page.limit,
 						search: this.search
 					});
-					this.page.page = data.page;
 					this.page.total = data.total;
 					this.page.limit = data.limit;
 					this.dataSource = data.data;
 				}, null, null
 			);
 		},
-		changePage: function({ current, limit }) {
-			this.page.current = current;
-			this.page.limit = limit;
+		changeSize: function () {
+			this.page.current = 1;
 			this.getData();
 		},
-		showDetail: async function(row) {
+		showDetail: async function (row) {
 			this.detail = await taskApi.getTaskDetail(row.taskid);
 			this.showDetailPage = true;
 		},
-		delTask: function(id) {
+		delTask: function (id) {
 			this.confirmDelete(async () => {
 				await taskApi.delTask(id ? [id] : this.selectedKeys);
 			}, this.getData);
 		},
-		retryTask: function(taskid) {
+		retryTask: function (taskid) {
 			this.confirmOperate('确定要重试这个任务吗？', async () => {
 				await taskApi.retryTask(taskid);
 			}, this.getData);

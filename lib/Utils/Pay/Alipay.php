@@ -2,105 +2,184 @@
 
 namespace PHPEMS\Lib\Utils\Pay;
 
-
+use Alipay\EasySDK\Kernel\Config;
+use Alipay\EasySDK\Kernel\Factory;
 use Exception;
-use GuzzleHttp\Psr7\Response;
 use PHPEMS\App\Trade\Service\Model\TradeOrder;
+use PHPEMS\Lib\Config\Pay\Pay;
 use PHPEMS\Lib\Config\Site\Site;
 use Throwable;
-use Yansongda\Artful\Exception\ContainerException;
-use Yansongda\Pay\Pay;
 
 class Alipay implements PayInterface
 {
-    protected array $config = [];
+    protected array $account = [];
+    protected bool $enabled = false;
+    protected string $signMode = 'public_key';
 
-    public function __construct($configName = 'default')
+    public function __construct(string $configName = 'default', ?array $account = null)
     {
-        $config = new \PHPEMS\Lib\Config\Pay\Alipay($configName);
-        $config->account['return_url'] = Site::getConfig('baseUri') . '/index.php/trade/app/alipay';
-        $config->account['notify_url'] = Site::getConfig('baseUri') . '/index.php/trade/app/alipay/notify';
-        $this->config = [
-            'alipay' => [
-                'default' => $config->account
-            ],
-            'logger' => $config->logger,
-            'http' => $config->http
-        ];
+        if ($account !== null) {
+            $this->account = $account;
+            $enabled = (bool)($account['enable'] ?? false);
+        } else {
+            $setting = new Pay($configName);
+            $this->account = is_array($setting->account) ? $setting->account : [];
+            $enabled = (bool)($setting->enable ?? false);
+        }
+
+        $this->signMode = ($this->account['signMode'] ?? 'public_key') === 'cert' ? 'cert' : 'public_key';
+        $this->enabled = $enabled && $this->configured();
+
+        $config = new Config();
+        $config->protocol = 'https';
+        $config->gatewayHost = ($this->account['mode'] ?? 'NORMAL') === 'SANDBOX'
+            ? 'openapi-sandbox.dl.alipaydev.com'
+            : 'openapi.alipay.com';
+        $config->signType = 'RSA2';
+        $config->appId = $this->account['appId'] ?? '';
+        $config->merchantPrivateKey = $this->account['merchantPrivateKey'] ?? '';
+        if ($this->signMode === 'cert') {
+            $config->merchantCertPath = $this->account['merchantCertPath'] ?? '';
+            $config->alipayCertPath = $this->account['alipayCertPath'] ?? '';
+            $config->alipayRootCertPath = $this->account['alipayRootCertPath'] ?? '';
+            $config->alipayPublicKey = '';
+        } else {
+            $config->alipayPublicKey = $this->account['alipayPublicKey'] ?? '';
+        }
+        $config->notifyUrl = $this->notifyUrl();
+
+        Factory::setOptions($config);
     }
 
-    public function app(TradeOrder $order)
+    public function enabled(): bool
     {
-        Pay::config($this->config);
-        $result = Pay::alipay()->app([
-            'out_trade_no' => $order->ordersn,
-            'total_amount' => $order->orderprice,
-            'subject' => $order->ordertitle,
-        ]);
-        return $result;
+        return $this->enabled;
     }
 
-    public function mini(TradeOrder $order)
+    public function app(TradeOrder $order): string
     {
-        Pay::config($this->config);
-        $result = Pay::alipay()->mini([
-            'out_trade_no' => $order->ordersn,
-            'total_amount' => $order->orderprice,
-            'subject' => $order->ordertitle,
-        ]);
-        return $result;
+        $this->ensureReady();
+        return Factory::payment()->app()
+            ->pay($order->orderTitle, $order->orderSn, $order->orderPrice)
+            ->body;
     }
 
-    public function mobile(TradeOrder $order) : array
+    public function mobile(TradeOrder $order): string
     {
-        Pay::config($this->config);
-        $result = Pay::alipay()->h5([
-            'out_trade_no' => $order->ordersn,
-            'total_amount' => $order->orderprice,
-            'subject' => $order->ordertitle
-        ]);
-        return ['data' => $result->getBody()->getContents()];
+        $this->ensureReady();
+        return Factory::payment()->wap()
+            ->pay(
+                $order->orderTitle,
+                $order->orderSn,
+                $order->orderPrice,
+                $this->returnUrl(),
+                $this->returnUrl()
+            )
+            ->body;
     }
 
-    public function web(TradeOrder $order) : array
+    public function web(TradeOrder $order): string
     {
-        Pay::config($this->config);
-        $result = Pay::alipay()->web([
-            'out_trade_no' => $order->ordersn,
-            'total_amount' => $order->orderprice,
-            'subject' => $order->ordertitle,
-            '_method' => 'get',
-        ]);
-        return ['data' => $result->getBody()->getContents()];
+        $this->ensureReady();
+        return Factory::payment()->page()
+            ->pay($order->orderTitle, $order->orderSn, $order->orderPrice, $this->returnUrl())
+            ->body;
     }
 
-    public function callBack():array
+    public function callBack(): bool
     {
-        Pay::config($this->config);
-        $data = Pay::alipay()->callback(); // 是的，验签就这么简单！
-        return $data->toArray();
+        $notifyData = $_POST;
+        if (empty($notifyData)) return false;
+        return (bool)Factory::payment()->common()->verifyNotify($notifyData);
     }
 
     /**
-     * @throws ContainerException
+     * @throws Exception
      */
-    public function notifyCallback(callable $callback):Response
+    public function notifyCallback(callable $callback): bool
     {
-        Pay::config($this->config);
-        try{
-            $data = Pay::alipay()->callback(); // 是的，验签就这么简单！
-            if($data->trade_status == 'TRADE_FINISHED' || $data->trade_status == 'TRADE_SUCCESS'){
-                $callback($data->out_trade_no,'alipay');
+        try {
+            if (!$this->enabled) {
+                throw new Exception('支付宝支付未配置或未启用');
             }
-            // 请自行对 trade_status 进行判断及其它逻辑进行判断，在支付宝的业务通知中，只有交易通知状态为 TRADE_SUCCESS 或 TRADE_FINISHED 时，支付宝才会认定为买家付款成功。
-            // 1、商户需要验证该通知数据中的out_trade_no是否为商户系统中创建的订单号；
-            // 2、判断total_amount是否确实为该订单的实际金额（即商户订单创建时的金额）；
-            // 3、校验通知中的seller_id（或者seller_email) 是否为out_trade_no这笔单据的对应的操作方（有的时候，一个商户可能有多个seller_id/seller_email）；
-            // 4、验证app_id是否为该商户本身。
-            // 5、其它业务逻辑情况
+
+            if (!$this->callBack()) {
+                throw new Exception('支付宝验签失败');
+            }
+
+            $data = $_POST;
+            if ((string)($data['app_id'] ?? '') !== (string)($this->account['appId'] ?? '')) {
+                throw new Exception('支付宝回调应用 ID 不匹配');
+            }
+            $tradeStatus = (string)($data['trade_status'] ?? '');
+            if (!in_array($tradeStatus, ['TRADE_FINISHED', 'TRADE_SUCCESS'], true)) {
+                throw new Exception('支付宝交易未成功');
+            }
+
+            $orderSn = (string)($data['out_trade_no'] ?? '');
+            if ($orderSn === '') {
+                throw new Exception('支付宝回调缺少订单号');
+            }
+
+            $notify = [
+                'trade_no' => (string)($data['trade_no'] ?? ''),
+                'trade_status' => $tradeStatus,
+            ];
+            if (isset($data['total_amount']) && $data['total_amount'] !== '') {
+                $notify['paid_amount'] = (int)round((float)$data['total_amount'] * 100);
+            }
+
+            $callback($orderSn, 'alipay', $notify);
+            return true;
         } catch (Throwable $e) {
-            throw new Exception($e->getMessage());
+            throw new Exception($e->getMessage(), (int)$e->getCode(), $e);
         }
-        return Pay::alipay()->success();
+    }
+
+    /**
+     * 支付宝同步返回页。支付结果以异步通知为准，这里只负责把用户送回订单中心。
+     */
+    public function Index(): void
+    {
+        $orderSn = (string)($_GET['out_trade_no'] ?? '');
+        $target = Site::getConfig('baseUri') . '/index.php/user/app/index';
+        if ($orderSn !== '') {
+            $target .= '?orderSn=' . urlencode($orderSn);
+        }
+        header('Location: ' . $target);
+        exit;
+    }
+
+    private function ensureReady(): void
+    {
+        if (!$this->enabled) {
+            throw new Exception('支付宝支付未配置或未启用');
+        }
+    }
+
+    private function configured(): bool
+    {
+        if (empty($this->account['appId']) || empty($this->account['merchantPrivateKey'])) {
+            return false;
+        }
+        if ($this->signMode === 'cert') {
+            foreach (['merchantCertPath', 'alipayCertPath', 'alipayRootCertPath'] as $key) {
+                if (empty($this->account[$key]) || !is_file($this->account[$key])) {
+                    return false;
+                }
+            }
+            return true;
+        }
+        return !empty($this->account['alipayPublicKey']);
+    }
+
+    private function notifyUrl(): string
+    {
+        return Site::getConfig('baseUri') . '/index.php/trade/app/alipay/notify';
+    }
+
+    private function returnUrl(): string
+    {
+        return Site::getConfig('baseUri') . '/index.php/trade/app/alipay/index';
     }
 }

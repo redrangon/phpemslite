@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
         <van-nav-bar :title="subject.cstitle" left-arrow @click-left="$router.go(-1)"  placeholder fixed/>
 		<div class="card-container">
 			<courseTree v-model:data="courses" @current-change="viewCourse"></courseTree>
@@ -9,14 +9,10 @@
 
 <script>
 import courseApi from '@/framework/api/course.js';
-import {ref} from 'vue';
-import myPlayer from '@/views/components/mobile/Player.vue';
-import myCamera from '@/views/components/mobile/Camera.vue';
 import courseTree from '@/views/components/mobile/CourseTree.vue';
-import MarkDownView from "@/views/components/mobile/MarkDownView.vue";
-import VueOfficePdf from '@vue-office/pdf'
 import baseMixin from "@/framework/mixins/baseMixin.js";
 export default {
+	name: 'MobileCourseInfo',
 	mixins: [baseMixin],
     data() {
         return {

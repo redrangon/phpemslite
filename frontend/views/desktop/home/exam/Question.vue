@@ -1,244 +1,226 @@
 <template>
-	<lay-card class="pagecontent">
-		<lay-card style="position: relative;">
-			<lay-page-header :content="basic.basic" @back="$router.go(-1)" class="planbread"></lay-page-header>			
-			<lay-tab v-model="tabCurrent" type="brief" @change="getData">
-				<lay-tab-item id="1">
-					<template #title>
-						<span class="tabtitle">试题列表</span>
-					</template>
-					<lay-container>
-						<lay-space direction="vertical">
-							<lay-space>
-								<lay-space></lay-space>
-								<lay-space>
-									<span style='width:60px'> 类型：</span>
-									<lay-select v-model="search.questionisparent" placeholder="不限" style="width:100px;" allow-clear>
-										<lay-select-option :value="1" label="普通题"></lay-select-option>
-										<lay-select-option :value="2" label="题帽题"></lay-select-option>
-									</lay-select>
-								</lay-space>
-								<lay-space>
-									<span style='width:70px'> 关键字：</span><lay-input v-model="search.keyword"></lay-input>
-								</lay-space>
-								<lay-space>
-									<span style='width:70px'> 题型：</span>
-									<lay-select v-model="search.questiontype" placeholder="请选择" allow-clear style="min-width: 180px;width:100%">
-										<lay-select-option :value="questype.questid" :label="questype.questype" v-for="(questype,qid) in questionTypes" :key="qid"></lay-select-option>
-									</lay-select>
-								</lay-space>
-								<lay-space>
-									<span style='width:70px'> 难度：</span>
-									<lay-select v-model="search.questionlevel" placeholder="不限" style="width:80px;" allow-clear>
-										<lay-select-option :value="lid" :label="level" v-for="(level,lid) in levels" :key="lid"></lay-select-option>
-									</lay-select>
-								</lay-space>
-							</lay-space>
-							<lay-space>
-								<lay-space></lay-space>
-								<lay-space>
-									<span style='width:60px'> 章节：</span>
-									<lay-select v-model="search.sections" placeholder="请选择" @change="changeSection(search.sections)" multiple allow-clear style="width: 260px;" minCollapsedNum="2">
-										<lay-select-option :value="section.sectionid" :label="section.section" v-for="(section,seid) in sections" :key="seid"></lay-select-option>
-									</lay-select>
-								</lay-space>
-								<lay-space>
-									<span style='width:70px'> 知识点：</span>
-									<lay-select v-model="search.points" placeholder="请选择" multiple allow-clear style="width: 380px;" minCollapsedNum="2">
-										<lay-select-option :value="point.pointid" :label="point.point" v-for="(point,pid) in points" :key="pid"></lay-select-option>
-									</lay-select>
-								</lay-space>
-								<lay-space>
-									<lay-button type="normal" @click="getData">搜索</lay-button>						
-								</lay-space>
-							</lay-space>
-						</lay-space>
-						<lay-table ref="tableRef" :default-toolbar="false" :columns="columns" :data-source="dataSource" id="questionid" even class="dataTable">
-							<template v-slot:question="{ row }">
-								{{safeStripHtml(row.question)??'纯图片题目'}}
-							</template>
-							<template v-slot:questionisparent="{ row }">
-								{{row.questionisparent === 1?'题帽题':'普通题'}}
-							</template>
-							<template v-slot:questiontypename="{ row }">
-								{{questionTypes?.[row.questiontype]?.questype}}
-							</template>
-							<template v-slot:questionlevelname="{ row }">
-								{{levels?.[row.questionlevel]}}
-							</template>
-							<template v-slot:operator="{ row }">
-								<lay-button size="xs" type="normal" @click="showQuestion(row)">查看</lay-button>
-							</template>
-						</lay-table>
-						<lay-page v-model="page.current" theme="blue" :limit="page.limit" :total="page.total" style="float:right;" @change="changePage"></lay-page>
-					</lay-container>
-				</lay-tab-item>				
-			</lay-tab>
-		</lay-card>
-		<lay-layer v-model="showPage" :shade="true" :shadeClose="false" shadeOpacity="0.6" :area="['960px','90vh']" title="预览试题">
-			<div style="padding: 20px 50px 20px 20px;">
+	<main class="frontLayBody">
+		<frontBread tail="试题列表" back />
+		<el-card shadow="never" class="pagecontent pagecard-white">
+			<!-- 搜索区 -->
+		<el-form :inline="true" class="searchbar" @submit.prevent>
+			<el-form-item label="类型">
+				<el-select v-model="search.questionisparent" placeholder="不限" clearable class="w120">
+					<el-option :value="1" label="普通题"></el-option>
+					<el-option :value="2" label="题帽题"></el-option>
+				</el-select>
+			</el-form-item>
+			<el-form-item label="关键字">
+				<el-input v-model="search.keyword" placeholder="题干关键字" class="w180" clearable></el-input>
+			</el-form-item>
+			<el-form-item label="题型">
+				<el-select v-model="search.questiontype" placeholder="请选择" clearable class="w180">
+					<el-option v-for="(questype, qid) in questionTypes" :key="qid" :value="questype.questid" :label="questype.questype"></el-option>
+				</el-select>
+			</el-form-item>
+			<el-form-item label="难度">
+				<el-select v-model="search.questionlevel" placeholder="不限" clearable class="w100">
+					<el-option v-for="(level, lid) in levels" :key="lid" :value="lid" :label="level"></el-option>
+				</el-select>
+			</el-form-item>
+			<el-form-item label="章节">
+				<el-select v-model="search.sections" placeholder="请选择" multiple clearable collapse-tags class="w240" @change="changeSection">
+					<el-option v-for="(section, seid) in sections" :key="seid" :value="section.sectionid" :label="section.section"></el-option>
+				</el-select>
+			</el-form-item>
+			<el-form-item label="知识点">
+				<el-select v-model="search.points" placeholder="请选择" multiple clearable collapse-tags class="w320">
+					<el-option v-for="(point, pid) in points" :key="pid" :value="point.pointid" :label="point.point"></el-option>
+				</el-select>
+			</el-form-item>
+			<el-form-item>
+				<el-button type="primary" @click="getData">
+					<el-icon><Search /></el-icon>
+					<span style="margin-left:4px;">搜索</span>
+				</el-button>
+			</el-form-item>
+		</el-form>
+
+		<el-table :data="dataSource" row-key="questionid" stripe style="width:100%;margin-top:6px;">
+			<el-table-column label="类型" width="90">
+				<template #default="{ row }">{{ row.questionisparent === 1 ? '题帽题' : '普通题' }}</template>
+			</el-table-column>
+			<el-table-column label="试题" min-width="360">
+				<template #default="{ row }">
+					<span class="qText">{{ safeStripHtml(row.question) || '纯图片题目' }}</span>
+				</template>
+			</el-table-column>
+			<el-table-column label="题型" width="120">
+				<template #default="{ row }">{{ questionTypes?.[row.questiontype]?.questype }}</template>
+			</el-table-column>
+			<el-table-column label="难度" width="80">
+				<template #default="{ row }">{{ levels?.[row.questionlevel] }}</template>
+			</el-table-column>
+			<el-table-column label="操作" width="90" fixed="right">
+				<template #default="{ row }">
+					<el-button link type="primary" size="small" @click="showQuestion(row)">查看</el-button>
+				</template>
+			</el-table-column>
+			<template #empty>
+				<el-empty description="暂无试题"></el-empty>
+			</template>
+		</el-table>
+
+		<div class="tablefooter" v-if="page.total > 0">
+			<el-pagination
+				v-model:current-page="page.current"
+				v-model:page-size="page.limit"
+				:total="page.total"
+				layout="total, prev, pager, next"
+				background
+				@current-change="getData"
+			></el-pagination>
+		</div>
+
+		<!-- 预览试题 -->
+		<el-dialog v-model="showPage" title="预览试题" width="960px" destroy-on-close>
+			<div class="previewBody">
 				<template v-if="question.questionisparent === 1">
 					<div v-html="question.question" class="rowsQuestion"></div>
-					<template v-for="(children,key) in question.data" :key="key">
-						<lay-line>第{{key + 1}}题</lay-line>
-						<myQuestion :question="children" index="1" :questionType="questionTypes[children.questiontype]" childIndex="1" :disabled="true" :userAnswer="children.questionanswer"></myQuestion>
+					<template v-for="(children, key) in question.data" :key="key">
+						<el-divider content-position="left">第{{ Number(key) + 1 }}题</el-divider>
+						<myQuestion
+							:question="children"
+							:index="1"
+							:questionType="questionTypes[children.questiontype]"
+							:childIndex="1"
+							:disabled="true"
+							:userAnswer="children.questionanswer"
+						></myQuestion>
 					</template>
 				</template>
 				<template v-else>
-					<myQuestion :question="question" index="1" :questionType="questionTypes[question.questiontype]" childIndex="0" :disabled="true" :userAnswer="question.questionanswer"></myQuestion>
+					<myQuestion
+						:question="question"
+						:index="1"
+						:questionType="questionTypes[question.questiontype]"
+						:childIndex="0"
+						:disabled="true"
+						:userAnswer="question.questionanswer"
+					></myQuestion>
 				</template>
 			</div>
-		</lay-layer>
-	</lay-card>
+			<template #footer>
+				<el-button @click="showPage = false">关闭</el-button>
+			</template>
+		</el-dialog>
+	</el-card>
+	</main>
 </template>
 <script>
 import examApi from '@/framework/api/exam.js';
-import {layer} from '@layui/layui-vue';
-import {ref} from 'vue';
-import {useAuthStore} from "@/stores/auth.js";
-import baseMixin from "@/framework/mixins/baseMixin.js";
-import myQuestion from "@/views/components/desktop/Question.vue";
+import { useAuthStore } from '@/stores/auth.js';
+import baseMixin from '@/framework/mixins/baseMixin.js';
+import myQuestion from '@/views/components/desktop/Question.vue';
+import frontBread from '@/views/components/desktop/menu/Bread.vue';
+
 export default {
-	components: {myQuestion},
-	data() {
-		return {
-			tabCurrent:"1",
-			basic:{},
-			page:{
-				current:1,
-				limit:20,
-				total:1
-			},
-			columns:[{
-				title:'类型',
-				customSlot:'questionisparent',
-				width:'80px'
-			},{
-				title:'试题',
-				customSlot: 'question',
-				key:'question'
-			},{
-				title:'题型',
-				customSlot:'questiontypename',
-				width:'100px'
-			},{
-				title:'难度',
-				customSlot:'questionlevelname',
-				width:'50px'
-			},{
-				title:'操作',
-				customSlot:"operator",
-				key:"operator",
-				width:"50"
-			}],
-			dataSource:[],
-			sections:[],
-			points:[],
-			structPoints:{},
-			search:{},
-			selectors:['A','B','C','D','E','F','G','H'],
-			levels:{
-				"1":"易",
-				"2":"中",
-				"3":"难",
-			},
-			questionTypes:{},
-			question:{},
-			showPage:false,
-			showPageBtn:[
-				{
-					text: "关闭",
-					callback: () => {
-						this.showPage = false;
-					}
-				}
-			],
-		}
-	},
+	components: { myQuestion, frontBread },
 	setup() {
 		const authStore = useAuthStore();
-		return {authStore};
+		return { authStore };
 	},
-	mixins:[baseMixin],
-	async mounted(){
+	mixins: [baseMixin],
+	data() {
+		return {
+			basic: {},
+			page: { current: 1, limit: 20, total: 0 },
+			dataSource: [],
+			sections: [],
+			points: [],
+			structPoints: {},
+			search: {},
+			levels: { 1: '易', 2: '中', 3: '难' },
+			questionTypes: {},
+			question: {},
+			showPage: false
+		};
+	},
+	async mounted() {
 		this.basic = this.authStore.basic;
-		await Promise.all([
-			this.getQuestionTypes(),
-			this.getSections(),
-			this.getData()
-		]);
+		await Promise.all([this.getQuestionTypes(), this.getSections(), this.getData()]);
 	},
-	methods:{
+	methods: {
 		safeStripHtml(html) {
 			if (!html) return '';
-			// 使用 DOMParser 将字符串解析为 HTML 文档
 			const doc = new DOMParser().parseFromString(html, 'text/html');
-			// 提取 body 中的纯文本内容
 			return doc.body.textContent || '';
 		},
-		getQuestionTypes:async function(){
+		getQuestionTypes: async function () {
 			this.questionTypes = await examApi.getQuestionTypes();
 		},
-		getData:async function(){
-            const level = {'1':'易','2':'中','3':'难'};
-			await this.execute( async () => {
+		getData: async function () {
+			await this.execute(async () => {
 				const data = await examApi.getQuestionList({
-					limit:this.page.limit,
-					page:this.page.current,
-					search:this.search
+					limit: this.page.limit,
+					page: this.page.current,
+					search: this.search
 				});
-				this.page.current = data.page;
-				this.page.total = data.total;
-				this.page.limit = data.limit;
-				this.dataSource = data.data;
-			},null,null);
-		},		
-		getSections:async function(){
+				this.page.current = Number(data.page) || 1;
+				this.page.total = Number(data.total) || 0;
+				this.page.limit = Number(data.limit) || 20;
+				this.dataSource = data.data || [];
+			}, null, null);
+		},
+		getSections: async function () {
 			const data = await examApi.getSectionPoint();
 			this.sections = data.sections;
 			this.structPoints = data.points;
 		},
-		changeSection:async function(sections){
-			if(sections && sections.length > 0)
-			{
+		changeSection: function (sections) {
+			if (sections && sections.length > 0) {
 				let points = [];
 				sections.map((item) => {
-					points = points.concat(this.structPoints[item]??[]);
-				})
+					points = points.concat(this.structPoints[item] ?? []);
+				});
 				this.points = points;
+			} else {
+				this.points = [];
 			}
-			else this.points = [];
 		},
-		changePage:function({current,limit}){
-			this.page.current = current;
-			this.page.limit = limit;
-			this.getData();
-		},
-		showQuestion:function(row){
+		showQuestion: function (row) {
 			this.execute(async () => {
 				this.question = await examApi.getQuestionDetail(row.questionid);
 				this.showPage = true;
-			},null,null);
+			}, null, null);
 		}
 	}
-}
+};
 </script>
 <style scoped>
-.dataTable{
-	margin-top:10px;
-	margin-bottom: 20px;	
+.qText {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	line-height: 1.8;
 }
-::v-deep(.layui-table td,.layui-table th){
-	line-height: 2!important;
+
+.tablefooter {
+	display: flex;
+	justify-content: flex-end;
+	padding-top: 12px;
 }
-.rowsQuestion{
+
+.previewBody {
+	padding: 6px 10px;
+	max-height: 66vh;
+	overflow-y: auto;
+}
+
+.rowsQuestion {
 	margin-top: 10px;
-	padding:10px;
-	display: block;
-	line-height:3;
+	padding: 10px;
+	line-height: 3;
 	font-size: 16px;
 }
-.rowsQuestion p{
+
+.rowsQuestion :deep(p) {
 	text-indent: 2em;
 }
 </style>

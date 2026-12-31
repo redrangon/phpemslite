@@ -9,69 +9,54 @@ use PHPEMS\Lib\Utils\FileService\FileStream;
 use PHPEMS\Lib\Utils\FileService\FileUploader;
 use RuntimeException;
 
+/**
+ * 附件落盘
+ *
+ * 白名单、大小上限、扩展名映射全部来自 AttachPolicy（唯一数据源），
+ * 本类只负责检测、校验目录归属、生成随机文件名与搬运。
+ */
 class FileProvider
 {
-    private array $allowedMimes = [
-        'image/jpeg',
-        'image/png',
-        'image/gif',
-        'application/pdf',
-        'text/plain',
-        'application/zip',
-        'application/vnd.rar',
-        'application/json',
-        'application/x-wine-extension-ini',
-        'video/mp4',
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
-    ];
+    private AttachPolicy $policy;
 
-    /**
-     * MIME 到扩展名的严格映射（用于安全生成文件扩展名）
-     * 原因：防止扩展名与内容不一致（如 .jpg.php）
-     */
-    private array $mimeToExtension = [
-        'image/jpeg' => 'jpg',
-        'image/png'  => 'png',
-        'image/gif'  => 'gif',
-        'application/pdf' => 'pdf',
-        'application/json' => 'json',
-        'application/x-wine-extension-ini' => 'json',
-        'text/plain' => 'txt',
-        'application/zip' => 'zip',
-        'application/vnd.rar' => 'rar',
-        'video/mp4' => 'mp4',
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' => 'xlsx',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'docx',
-    ];
-
-    /**
-     * MIME 扩展名别名到真实扩展名映射（用于生成文件扩展名）
-     * 某些 MIME 类型可能与标准扩展名不匹配
-     */
-    private array $aliasMap = ['jpeg' => 'jpg'];
-
-    /**
-     * 最大文件大小（字节），默认 5MB
-     */
-    private int $maxSize = 524288000;
+    private string $scope;
 
     private string $storagePath;
 
-    public function __construct($isPrivate = false)
+    /**
+     * @param bool|string $scope true = private（兼容旧调用），否则 public|private
+     */
+    public function __construct(bool|string $scope = 'public')
     {
-        $config = DI(Attach::class,'default');
-        $storagePath = $isPrivate ? $config->privateSavePath : $config->publicSavePath;
-        $this->storagePath = rtrim(realpath($storagePath), DIRECTORY_SEPARATOR);
+        if ($scope === true) {
+            $scope = 'private';
+        } elseif ($scope === false || $scope === '') {
+            $scope = 'public';
+        }
+        $scope = AttachPolicy::isScope($scope) ? $scope : 'public';
+
+        $config = DI(Attach::class, 'default');
+        $storagePath = $scope === 'private' ? $config->privateSavePath : $config->publicSavePath;
+        $this->scope = $scope;
+        $this->policy = new AttachPolicy($scope);
+        // 目录可能尚未创建，realpath 会返回 false，此时先用配置原值
+        $real = realpath((string)$storagePath);
+        $this->storagePath = rtrim($real !== false ? $real : (string)$storagePath, DIRECTORY_SEPARATOR);
+    }
+
+    public function getScope(): string
+    {
+        return $this->scope;
     }
 
     /**
-     * 设置允许的 MIME 类型
-     * 同时更新 mimeToExtension 映射（可选，此处简化为仅设白名单）
+     * 设置允许的 MIME 类型（走策略对象，保持旧调用语义）
+     *
+     * @param array<int, string> $mimes
      */
     public function setAllowedMimes(array $mimes): self
     {
-        $this->allowedMimes = $mimes;
+        $this->policy->setMimes($mimes);
         return $this;
     }
 
@@ -80,91 +65,170 @@ class FileProvider
      */
     public function setMaxSize(int $bytes): self
     {
-        $this->maxSize = $bytes;
+        $this->policy->setMaxSize($bytes);
         return $this;
     }
 
     /**
      * 上传文件
      *
-     * 检查顺序优化（性能优先）：
-     * 1. 上传错误检查 - 零成本
-     * 2. 文件大小检查 - 零成本（PHP 已在内存中）
-     * 3. MIME 类型检测 - 读取文件头部（16KB，内存友好）
-     * 4. 扩展名验证 - 简单字符串比较
-     * 5. 移动文件 - I/O 操作
+     * 检查顺序：上传错误 → 大小 → MIME → 扩展名一致性 → 目录 → 搬运
      *
-     * 优化说明：
-     * - 在读取文件内容之前就完成所有基本验证
-     * - 避免处理不符合要求的文件
-     * - MIME 检测只读取文件头部，避免大文件内存问题
-     *
-     * @param FileUploader $file 上传的文件
-     * @param string|null $subDir 子目录
-     * @return array 上传结果
+     * @return array{success:bool,error?:string,path?:string,targetPath?:string,scope?:string,name?:string,ext?:string,mime?:string,size?:int,hash?:string}
      */
-    public function upload(FileUploader $file,string $subDir = null): array
+    public function upload(FileUploader $file, ?string $subDir = null): array
     {
-        // 第一步：检查上传错误（零成本）
         if ($file->getError() !== UPLOAD_ERR_OK) {
             return $this->handleUploadError($file->getError());
         }
 
-        // 第二步：检查文件大小（零成本，避免处理超大文件）
-        if ($file->getSize() > $this->maxSize) {
+        if ($file->getSize() > $this->policy->maxSize()) {
             return ['success' => false, 'error' => 'File too large'];
         }
 
-        // 第三步：获取文件基本信息（零成本）
-        $originalName = $file->getClientFilename();
+        $originalName = (string)$file->getClientFilename();
+        $mime = $this->detectMimeType(DI(FileStream::class, $file->getTempFilePath()), $originalName);
+        $extension = $this->validateMime($mime, $originalName);
+        if ($extension === null) {
+            return ['success' => false, 'error' => 'Invalid file type ' . $mime];
+        }
+
+        $targetDir = $this->resolveTargetDir($subDir);
+        $safeFilename = $this->generateSafeFilename($extension);
+        $targetPath = $targetDir . DIRECTORY_SEPARATOR . $safeFilename;
+
+        $file->moveTo($targetPath);
+
+        $hash = hash_file('sha256', $targetPath) ?: '';
+
+        return [
+            'success' => true,
+            'path' => $this->relativePath($targetPath),
+            'targetPath' => $targetPath,
+            'scope' => $this->scope,
+            'name' => $originalName,
+            'ext' => $extension,
+            'mime' => $mime,
+            'size' => (int)filesize($targetPath),
+            'hash' => $hash,
+        ];
+    }
+
+    /**
+     * 把服务器上已有文件收纳到当前级别目录（迁移用）
+     *
+     * @return array{path:string,targetPath:string,scope:string,name:string,ext:string,mime:string,size:int,hash:string}
+     */
+    public function transferWithMeta(string $sourcePath, ?string $subDir = null): array
+    {
+        if (!is_file($sourcePath)) {
+            throw new Exception('源文件不存在');
+        }
+        $originalName = basename($sourcePath);
+        $mime = $this->detectMimeType(DI(FileStream::class, $sourcePath), $originalName);
+        $extension = $this->validateMime($mime, $originalName);
+        if ($extension === null) {
+            throw new Exception('文件格式错误');
+        }
+
+        $targetDir = $this->resolveTargetDir($subDir);
+        $safeFilename = $this->generateSafeFilename($extension);
+        $targetPath = $targetDir . DIRECTORY_SEPARATOR . $safeFilename;
+
+        if (!@rename($sourcePath, $targetPath)) {
+            // 跨盘（临时目录与 storage 不在同一卷）时 rename 会失败，退化为复制后删除
+            if (!@copy($sourcePath, $targetPath)) {
+                throw new RuntimeException('附件搬移失败');
+            }
+            @unlink($sourcePath);
+        }
+
+        return [
+            'path' => $this->relativePath($targetPath),
+            'targetPath' => $targetPath,
+            'scope' => $this->scope,
+            'name' => $originalName,
+            'ext' => $extension,
+            'mime' => $mime,
+            'size' => (int)filesize($targetPath),
+            'hash' => hash_file('sha256', $targetPath) ?: '',
+        ];
+    }
+
+    /**
+     * 搬运已有文件，保持旧返回语义（相对路径）
+     */
+    public function transfer(string $originalName): string
+    {
+        return $this->transferWithMeta($originalName)['path'];
+    }
+
+    /**
+     * 校验 MIME 与扩展名，返回落盘扩展名；不通过返回 null
+     */
+    private function validateMime(string $mime, string $originalName): ?string
+    {
+        if (!$this->policy->allows($mime)) {
+            return null;
+        }
+        $extension = $this->policy->extensionFor($mime);
+        if ($extension === null) {
+            return null;
+        }
         $originalExt = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
-
-        // 第四步：检测 MIME 类型（只读取文件头部 16KB）
-        // 优化：避免将整个文件加载到内存，对于 100MB 文件只需 16KB 内存
-        $mime = $this->detectMimeType(DI(FileStream::class, $file->getTempFilePath()),$originalName);
-
-        //  检查 MIME 是否在白名单中
-        if (!in_array($mime, $this->allowedMimes, true)) {
-            return ['success' => false, 'error' => 'Invalid file type'.$mime];
-        }
-
-        //  从 MIME 映射出安全扩展名
-        if (!isset($this->mimeToExtension[$mime])) {
-            return ['success' => false, 'error' => 'Unsupported MIME type'.$mime];
-        }
-        $extension = $this->mimeToExtension[$mime];
-        $normalizedOriginalExt = $this->aliasMap[$originalExt] ?? $originalExt;
+        $normalizedOriginalExt = $this->policy->normalizeExtension($originalExt);
         if ($originalExt !== '' && $normalizedOriginalExt !== $extension) {
-            return ['success' => false, 'error' => 'File extension does not match content type'.$mime];
+            return null;
         }
+        return $extension;
+    }
 
-        //  子目录只允许字母、数字、下划线、连字符（禁止 / \）
+    /**
+     * 解析并创建目标目录，返回其真实路径
+     */
+    private function resolveTargetDir(?string $subDir): string
+    {
         $subDir = $subDir ?: date('Ymd');
         $subDir = preg_replace('/[^a-zA-Z0-9_-]/', '', $subDir);
-        if ($subDir === '') {
+        if ($subDir === '' || $subDir === null) {
             $subDir = 'default';
         }
+
+        if ($this->storagePath === '' || !is_dir($this->storagePath)) {
+            if (!mkdir($this->storagePath, 0755, true) && !is_dir($this->storagePath)) {
+                throw new RuntimeException('附件目录创建失败');
+            }
+            $this->storagePath = rtrim((string)realpath($this->storagePath), DIRECTORY_SEPARATOR);
+        }
+
         $targetDir = $this->storagePath . DIRECTORY_SEPARATOR . $subDir;
         if (!is_dir($targetDir)) {
-            // mkdir 错误检查
             if (!mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
                 throw new RuntimeException("Failed to create directory: {$targetDir}");
             }
         }
 
-        $safeFilename = $this->generateSafeFilename($extension);
-        $targetPath = $targetDir . DIRECTORY_SEPARATOR . $safeFilename;
-
-        // 第五步：移动文件（I/O 操作，使用 PHP 内置的安全函数）
-        // 优化：move_uploaded_file 直接移动临时文件，不读取内容到内存
-        $file->moveTo($targetPath);
-
-        $relativePath = ltrim(str_replace(PEPATH, '', $targetPath), DIRECTORY_SEPARATOR);
-        $relativePath = str_replace(DIRECTORY_SEPARATOR, '/', $relativePath);
-
-        return ['success' => true, 'path' => $relativePath, 'targetPath' => $targetPath];
+        $realDir = realpath($targetDir);
+        if ($realDir === false || !str_starts_with($realDir, $this->storagePath . DIRECTORY_SEPARATOR)) {
+            throw new RuntimeException('附件目录越界');
+        }
+        return $realDir;
     }
 
+    /**
+     * 相对项目根目录的路径（统一正斜杠）
+     */
+    private function relativePath(string $absolutePath): string
+    {
+        $root = rtrim((string)realpath(PEPATH), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $real = (string)realpath($absolutePath);
+        $path = str_starts_with($real, $root) ? substr($real, strlen($root)) : $real;
+        return str_replace(DIRECTORY_SEPARATOR, '/', $path);
+    }
+
+    /**
+     * @return array{success:false,error:string}
+     */
     private function handleUploadError(int $errorCode): array
     {
         $messages = [
@@ -181,17 +245,7 @@ class FileProvider
     }
 
     /**
-     * 检测文件的 MIME 类型
-     * 
-     * 优化说明：只读取文件头部（16KB）而不是整个文件
-     * 原因：
-     * 1. 文件头部信息足够识别大多数文件类型
-     * 2. 避免大文件上传时将整个文件加载到内存
-     * 3. 对于 100MB 文件，只需消耗 16KB 内存而非 100MB+
-     * 
-     * @param FileStream $stream 文件流
-     * @param int $sampleSize 读取的样本大小（字节），默认 16KB
-     * @return string MIME 类型
+     * 检测文件的 MIME 类型（只读文件头部 16KB）
      */
     private function detectMimeType(FileStream $stream, ?string $originalName = null, int $sampleSize = 16384): string
     {
@@ -200,14 +254,14 @@ class FileProvider
         $fInfo = new finfo(FILEINFO_MIME_TYPE);
         $mime = $fInfo->buffer($header);
 
-        // 对 JSON 进行特殊处理
+        // 对 JSON 进行特殊处理：finfo 对文本型 JSON 的判定不稳定
+        // （同样内容按 LF / CRLF 换行时可能被判为 text/plain 甚至 application/x-wine-extension-ini），
+        // 因此只要扩展名是 .json 且内容以 { 或 [ 开头、不含二进制空字节，一律视为 application/json，
+        // 内容是否合法交给后续 json_decode 校验。
         if ($originalName !== null && strtolower(pathinfo($originalName, PATHINFO_EXTENSION)) === 'json') {
-            // 如果 finfo 返回文本类 MIME，进一步验证内容是否为 JSON
-            if (in_array($mime, ['text/plain', 'text/x-json', 'application/json', 'application/octet-stream'], true)) {
-                $trimmed = ltrim($header);
-                if (str_starts_with($trimmed, '{') || str_starts_with($trimmed, '[')) {
-                    return 'application/json';
-                }
+            $trimmed = ltrim($header);
+            if ((str_starts_with($trimmed, '{') || str_starts_with($trimmed, '[')) && !str_contains($header, "\0")) {
+                return 'application/json';
             }
         }
         return $mime ?: 'application/octet-stream';
@@ -218,46 +272,6 @@ class FileProvider
      */
     private function generateSafeFilename(string $extension): string
     {
-        $name = bin2hex(random_bytes(16));
-        return $name . '.' . $extension;
-    }
-
-    public function transfer(string $originalName):string
-    {
-        $originalExt = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
-        $mime = $this->detectMimeType(DI(FileStream::class, $originalName));
-        if (!in_array($mime, $this->allowedMimes, true)) {
-            throw new Exception('文件格式错误');
-        }
-
-        //  从 MIME 映射出安全扩展名
-        if (!isset($this->mimeToExtension[$mime])) {
-            throw new Exception('文件格式错误');
-        }
-        $extension = $this->mimeToExtension[$mime];
-        $normalizedOriginalExt = $this->aliasMap[$originalExt] ?? $originalExt;
-        if ($originalExt !== '' && $normalizedOriginalExt !== $extension) {
-            throw new Exception('文件格式错误');
-        }
-        $subDir = date('Ymd');
-        $targetDir = $this->storagePath . DIRECTORY_SEPARATOR . $subDir;
-        if (!is_dir($targetDir)) {
-            // mkdir 错误检查
-            if (!mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
-                throw new Exception("目标文件夹创建失败");
-            }
-        }
-
-        $safeFilename = $this->generateSafeFilename($extension);
-        $targetPath = $targetDir . DIRECTORY_SEPARATOR . $safeFilename;
-
-        // 第五步：移动文件（I/O 操作，使用 PHP 内置的安全函数）
-        // 优化：move_uploaded_file 直接移动临时文件，不读取内容到内存
-        rename($originalName,$targetPath);
-
-        $relativePath = ltrim(str_replace(PEPATH, '', $targetPath), DIRECTORY_SEPARATOR);
-        $relativePath = str_replace(DIRECTORY_SEPARATOR, '/', $relativePath);
-
-        return $relativePath;
+        return bin2hex(random_bytes(16)) . '.' . $extension;
     }
 }

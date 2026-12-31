@@ -3,6 +3,8 @@
 namespace PHPEMS\App\Course\Controller\Master;
 
 use PHPEMS\App\Course\Service\Model\CourseSubject;
+use PHPEMS\App\ScriptCourse\Service\Model\Library;
+use PHPEMS\App\ScriptCourse\Service\ScriptCourseService;
 use PHPEMS\Lib\Core\Request\Json;
 use PHPEMS\Lib\Rules\Controller;
 use PHPEMS\Lib\Rules\ControllerInterface;
@@ -22,17 +24,20 @@ class Course extends Controller implements ControllerInterface
             'delete' => 'Delete',
             'add' => 'Add',
             'all' => 'All',
+            'features' => 'Features',
         ];
     }
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -55,7 +60,7 @@ class Course extends Controller implements ControllerInterface
             'coursemodifytime' => TIME,
             'coursesequence' => $this->request->coursesequence??0,
             'coursedescribe' => $this->request->coursedescribe??"",
-            'coursepath' => $this->request->coursepath??"",
+            'coursepath' => $this->normalizeCoursePath($this->request->coursemodule??null, $this->request->coursepath??""),
             'coursepasstime' => $this->request->coursepasstime??0,
         ];
 
@@ -74,6 +79,16 @@ class Course extends Controller implements ControllerInterface
         $model = \PHPEMS\App\Course\Service\Model\Course::find($courseId);
         if(!$model->courseid) error(['error' => '记录不存在']);
 
+        $module = $this->request->coursemodule??null;
+        $coursePath = $this->request->coursepath??null;
+        $moduleChanged = $module !== null && $module !== $model->coursemodule;
+        // 改成 yaml 时必须本次请求带上脚本标识，不能沿用旧课件残留的 URL
+        if($moduleChanged && strtolower(trim((string)$module)) === 'yaml' && $coursePath === null)
+        {
+            error('脚本课程必须选择脚本课程库中的脚本', 400, 'course.script_invalid');
+        }
+        $effectiveModule = $module ?? $model->coursemodule;
+
         $data = [
             'coursetitle' => $this->request->coursetitle??null,
             'coursemodule' => $this->request->coursemodule??null,
@@ -83,7 +98,7 @@ class Course extends Controller implements ControllerInterface
             'coursemodifytime' => TIME,
             'coursesequence' => $this->request->coursesequence??null,
             'coursedescribe' => $this->request->coursedescribe??null,
-            'coursepath' => $this->request->coursepath??null,
+            'coursepath' => $coursePath === null ? null : $this->normalizeCoursePath($effectiveModule, $coursePath),
             'coursepasstime' => $this->request->coursepasstime??null,
         ];
 
@@ -193,5 +208,56 @@ class Course extends Controller implements ControllerInterface
             return $data;
         }
         return [];
+    }
+
+    /**
+     * 课件表单用到的功能开关。
+     *
+     * scriptcourse：插件启用（x2_system_app.appstatus=1）时才允许新增「脚本课程」课件类型；
+     * 关掉时前端不下发该选项，但已存在的 yaml 课件仍然可以编辑（避免历史数据不可维护）。
+     */
+    public function Features(): array
+    {
+        return [
+            'scriptcourse' => self::scriptCourseEnabled(),
+        ];
+    }
+
+    private static function scriptCourseEnabled(): bool
+    {
+        try {
+            return \PHPEMS\Lib\Plugin\Module\ModuleStatus::status('scriptcourse') === 1;
+        } catch (\Throwable $exception) {
+            return false;
+        }
+    }
+
+    /**
+     * 课件字段归一化。
+     *
+     * - video / pdf / md / html：coursepath 保持原样（历史行为，本次不动）；
+     * - yaml（脚本课程）：coursepath 存的是「脚本课程库」的 sclid，必须是纯数字，
+     *   且该脚本必须存在并已发布 —— 否则学员端打开就是 course.script_not_found，
+     *   所以在保存这一层就拦住。
+     */
+    private function normalizeCoursePath(?string $module, ?string $path): string
+    {
+        $module = strtolower(trim((string)($module ?? '')));
+        $value = trim((string)($path ?? ''));
+        if ($module !== 'yaml') {
+            return $value;
+        }
+        if ($value === '' || !preg_match('/^[1-9][0-9]{0,9}$/', $value)) {
+            error('脚本课程标识必须是脚本课程库中的有效 sclid', 400, 'course.script_invalid');
+        }
+        try {
+            $library = Library::find((int)$value);
+        } catch (\Throwable $exception) {
+            error('脚本课程校验失败，请稍后重试', 400, 'course.script_invalid');
+        }
+        if (!$library->sclid || (int)$library->sclstatus !== ScriptCourseService::STATUS_PUBLISHED) {
+            error('所选脚本不存在或尚未发布，请先在脚本课程库发布', 400, 'course.script_invalid');
+        }
+        return (string)(int)$value;
     }
 }

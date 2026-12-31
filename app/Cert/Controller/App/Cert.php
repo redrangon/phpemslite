@@ -28,12 +28,14 @@ class Cert extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -70,7 +72,22 @@ class Cert extends Controller implements ControllerInterface
             }
             $certImage->render($cert->cetpl,$imgSettings);
         }
-        return ['image' => $certImage->getCertImage()];
+        return ['image' => $certImage->getCertImage(), 'base64' => $this->certImageBase64($certImage)];
+    }
+
+    /**
+     * 把渲染好的证书图片转成 data URI。
+     *
+     * storage/cert 被站点根 .htaccess 屏蔽，App/小程序无法直读该路径，
+     * 因此额外返回 base64，客户端可直接用于 <image src> 与预览。
+     */
+    private function certImageBase64(CertMaker $certImage): string
+    {
+        $file = $certImage->getCacheFilePath();
+        if (!is_file($file)) return '';
+        $content = @file_get_contents($file);
+        if ($content === false || $content === '') return '';
+        return 'data:image/png;base64,' . base64_encode($content);
     }
 
     /**

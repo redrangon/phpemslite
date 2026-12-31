@@ -4,7 +4,6 @@ namespace PHPEMS\App\Course\Controller\Master;
 
 use PHPEMS\App\Course\Service\CourseService;
 use PHPEMS\App\Course\Service\Model\CourseMember;
-use PHPEMS\App\Course\Service\Model\Course;
 use PHPEMS\App\Course\Service\Model\CourseSubject;
 use PHPEMS\App\User\Service\Model\User;
 use PHPEMS\Lib\Rules\Controller;
@@ -33,11 +32,13 @@ class Member extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -57,6 +58,10 @@ class Member extends Controller implements ControllerInterface
                 $item['logtime'] = $item['logtime'] ? date('Y-m-d H:i:s', $item['logtime']) : '';
                 $item['logendtime'] = $item['logendtime'] ? date('Y-m-d H:i:s', $item['logendtime']) : '';
                 $item['logfaces'] = $item['logfaces']?json_decode($item['logfaces'], true):[];
+                $item['logfaces'] = array_values(array_filter(array_map(
+                    static fn($img) => \PHPEMS\App\Attach\Service\AttachService::refToUrl((string)$img),
+                    $item['logfaces']
+                )));
             });
             return $data;
         }
@@ -75,26 +80,6 @@ class Member extends Controller implements ControllerInterface
         $number = count($member['data']);
         if($number && $number <= $limit)
         {
-            $courseNumber = Course::getQuery()->where('coursecsid',$csId)
-                ->where('coursemodule','!=','dir')
-                ->count();
-            if($courseNumber)
-            {
-                array_walk($member['data'], function (&$item) use ($csId,$courseNumber){
-                    $finishNumber = CourseService::getCourseLogQueryWithCourse()->where('coursecsid',$csId)
-                        ->where('logpassport',$item['cmpassport'])
-                        ->where('logstatus',1)
-                        ->count();
-
-
-                    if($finishNumber >= $courseNumber)
-                    {
-                        $progress = CourseMember::find($item['cmid']);
-                        $progress->cmStatus = 1;
-                        $progress->save();
-                    }
-                });
-            }
             $member['status'] = true;
         }
         else
@@ -201,8 +186,7 @@ class Member extends Controller implements ControllerInterface
                     'cmstarttime' => TIME,
                     'cmpassport' => $passport,
                 ]);
-                $result = $model->toValidate();
-                if($result !== true)return $result;
+                $model->toValidate();
                 if(!$model->save()) error(['error' => '通行证ID：'.$passport.'用户添加失败']);
             }
             else
@@ -221,7 +205,8 @@ class Member extends Controller implements ControllerInterface
     {
         $data = [
             'cmcsid' => $this->request->cmcsid??null,
-            'cmendtime' => strtotime($this->request->cmendtime)??null,
+            // strtotime() 失败返回 false，不是 null；日非法时归一成 0，由下一行校验拦住
+            'cmendtime' => strtotime($this->request->cmendtime) ?: 0,
             'cmstarttime' => TIME,
             'cmpassport' => $this->request->cmpassport??null,
         ];
@@ -230,8 +215,7 @@ class Member extends Controller implements ControllerInterface
         if(!$model->cmId)
         {
             $model = CourseMember::fillWithInit($data);
-            $result = $model->toValidate();
-            if($result !== true)return $result;
+            $model->toValidate();
             if(!$model->save()) error(['error' => '添加失败']);
         }
         else

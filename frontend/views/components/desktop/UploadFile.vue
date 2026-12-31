@@ -1,16 +1,13 @@
 <template>
-	<lay-space>
-		<lay-space><lay-input v-model="filepath" :style="style?style:'width:360px'"></lay-input></lay-space>
-		<lay-space>
-			<lay-button type="primary" :loading="loadState" @click="upload_handler">
-				{{btnTitle}}
-			</lay-button>
-		</lay-space>
-	</lay-space>
+	<div class="uploadFile">
+		<el-input v-model="filepath" :style="style ? style : 'width:360px'"></el-input>
+		<el-button type="primary" :loading="loadState" @click="upload_handler">
+			{{ btnTitle }}
+		</el-button>
+	</div>
 </template>
 <script setup>
 import attachApi from "@/framework/api/attach.js";
-import http from "@/framework/http"
 import { ref, watch } from 'vue';
 
 // 定义 props
@@ -61,3 +58,10 @@ const upload_handler = () => {
 	};
 };
 </script>
+<style scoped>
+.uploadFile {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+</style>

@@ -26,6 +26,7 @@ class Index extends Controller implements ControllerInterface
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -37,9 +38,9 @@ class Index extends Controller implements ControllerInterface
             'subject' => '',
             'content' => '',
         ];
-        $result = MessengerProvider::sendMessage($to,$message);
-        if($result === true)return [];
-        else return $result;
+        // 失败由 sendMessage 抛 ApiException，这里只有成功一种出口
+        MessengerProvider::sendMessage($to,$message);
+        return [];
     }
 
     public function captcha():array

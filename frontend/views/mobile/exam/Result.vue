@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
         <!-- 导航栏 -->
         <van-nav-bar fixed left-arrow placeholder title="考试成绩" @click-left="$router.back()"/>
         <div v-if="history" class="card-container">

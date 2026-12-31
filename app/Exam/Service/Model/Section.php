@@ -8,6 +8,17 @@ use PHPEMS\Lib\Rules\Model;
  * Sections 模型
  * 表名: x2_sections
  */
+/**
+ * Section 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $sectionid
+ * @property string $section
+ * @property int $sectionsubjectid
+ * @property string $sectiondescribe
+ * @property int $sectionsequence
+ */
 class Section extends Model
 {
     protected static $dbName = 'mysql.default';

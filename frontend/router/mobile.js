@@ -97,9 +97,6 @@ export default [
                 }
             },
             {
-                path:'wechat',component:() => import('../views/mobile/core/WeChat.vue'),meta:{level: 1}
-            },
-            {
                 path:'verify',component:() => import('../views/mobile/core/Verify.vue'),meta:{level: 1}
             },
             {
@@ -218,8 +215,11 @@ export default [
                 meta:{level: 5}
             },
             {
-                path:"exampaper",component:() => import('../views/mobile/exam/ExamPaper.vue'),
+                path:"mock",component:() => import('../views/mobile/exam/Mock.vue'),
                 meta:{level: 4}
+            },
+            {
+                path:"exampaper",redirect:"/mobile/exam/mock"
             },
             {
                 path:"result/:ehid",component:() => import('../views/mobile/exam/Result.vue'),
@@ -241,6 +241,60 @@ export default [
                 path:"favor",component:() => import('../views/mobile/exam/Favor.vue'),
                 meta:{level: 4}
             },
+            {
+                path:"wrong",component:() => import('../views/mobile/exam/Wrong.vue'),
+                meta:{level: 4}
+            },
+            {
+                path:"drill",component:() => import('../views/mobile/exam/Drill.vue'),
+                meta:{level: 4}
+            },
+            {
+                path:"drill/history",component:() => import('../views/mobile/exam/DrillHistory.vue'),
+                meta:{level: 5}
+            },
+            {
+                path:"question",component:() => import('../views/mobile/exam/Question.vue'),
+                meta:{level: 4}
+            },
+        ]
+    },
+    {
+        path:"coach",
+        component:() => import('../views/mobile/coach/Index.vue'),
+        children:[
+            {
+                path:"",component:() => import('../views/mobile/coach/Home.vue'),
+                meta:{
+                    level: 2,
+                    keepAlive: true
+                }
+            },
+            {
+                path:"history",component:() => import('../views/mobile/coach/History.vue'),
+                meta:{level: 3}
+            },
+            {
+                path:"project/:projectId",component:() => import('../views/mobile/coach/Project.vue'),
+                meta:{level: 3}
+            },
+            {
+                path:"stage/:stageId",component:() => import('../views/mobile/coach/Stage.vue'),
+                meta:{level: 4}
+            },
+            {
+                path:"lesson/:stageId/:courseId",component:() => import('../views/mobile/coach/Lesson.vue'),
+                meta:{level: 5}
+            },
+            {
+                path:"result/:cehId",component:() => import('../views/mobile/coach/Result.vue'),
+                meta:{level: 5}
+            },
+            {
+                path:"paper/:sessionid",
+                component:() => import('../views/mobile/exam/Paper.vue'),
+                meta:{level: 5}
+            }
         ]
     }
 ];

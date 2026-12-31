@@ -8,6 +8,34 @@ use PHPEMS\Lib\Rules\Model;
  * Examhistory 模型
  * 表名: x2_examhistory
  */
+/**
+ * History 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $ehid
+ * @property int $ehplanid
+ * @property int $ehpaperid
+ * @property string $ehexam
+ * @property int $ehtype
+ * @property int $ehbasicid
+ * @property int $ehtime
+ * @property float $ehscore
+ * @property string $ehpassport
+ * @property int $ehstarttime
+ * @property int $ehendtime
+ * @property int $ehstatus
+ * @property int $ehdecide
+ * @property int $ehneedresit
+ * @property int|null $ehispass
+ * @property string|null $ehteacher
+ * @property int|null $ehdecidetime
+ * @property string|null $ehstats
+ * @property string|null $ehstartip
+ * @property string|null $ehendip
+ * @property string|null $ehstartclient
+ * @property string|null $ehendclient
+ */
 class History extends Model
 {
     protected static $dbName = 'mysql.default'; // 连接名

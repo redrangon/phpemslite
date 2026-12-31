@@ -4,6 +4,31 @@ namespace PHPEMS\App\Exam\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * Question 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $questionid
+ * @property int $questiontype
+ * @property string $question
+ * @property int $questionuserid
+ * @property string $questionusername
+ * @property string $questionlastmodifyuser
+ * @property string $questionselect
+ * @property int $questionselectnumber
+ * @property int|null $questionselecttype
+ * @property string $questionanswer
+ * @property string $questiondescribe
+ * @property int $questioncreatetime
+ * @property string $questionhtml
+ * @property int $questionparent
+ * @property int|null $questionisparent
+ * @property int|null $questionchildnumber
+ * @property string|null $questionchildren
+ * @property int $questionsequence
+ * @property int $questionlevel
+ */
 class Question extends Model
 {
     protected static $dbTable = 'exam_question'; // 表名

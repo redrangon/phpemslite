@@ -28,9 +28,9 @@ class CourseService
     public static function getCourseProgress(string $passport, int $csId):void
     {
         $progress = CourseProgress::findByPassportWithCourseId($passport,$csId);
-        if(!$progress->pcpStatus)
+        if(!$progress->cpStatus)
         {
-            if(!$progress->pcpId)$progress = CourseProgress::fillWithInit([
+            if(!$progress->cpId)$progress = CourseProgress::fillWithInit([
                 'cpcsid' => $csId,
                 'cppassport' => $passport,
                 'cpstatus' => 0

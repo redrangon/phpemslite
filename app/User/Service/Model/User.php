@@ -4,6 +4,35 @@ namespace PHPEMS\App\User\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * User 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $userid
+ * @property string $useropenid
+ * @property string|null $userunionid
+ * @property string $username
+ * @property string|null $userpassport
+ * @property string|null $usersalt
+ * @property string $useremail
+ * @property string $userpassword
+ * @property string $userphoto
+ * @property int $usercoin
+ * @property string $userregip
+ * @property int $userregtime
+ * @property int $userlogtime
+ * @property int|null $userverifytime
+ * @property int $usergroupid
+ * @property string $manager_apps
+ * @property string $usertruename
+ * @property string $teacher_subjects
+ * @property string $userprofile
+ * @property string $usergender
+ * @property string $userphone
+ * @property string $useraddress
+ * @property int|null $userstatus
+ */
 class User extends Model
 {
     protected static $dbTable = 'user'; // 表名
@@ -93,14 +122,17 @@ class User extends Model
         return password_verify($password,$this->userpassword);
     }
 
+    public const GROUP_ADMIN = 1;
+    public const GROUP_TEACHER = 9;
+
     public function isAdmin(): int
     {
-        return $this->usergroupid == 1?1:0;
+        return $this->usergroupid == self::GROUP_ADMIN ? 1 : 0;
     }
 
     public function isTeacher(): int
     {
-        return $this->usergroupid == 2;
+        return $this->usergroupid == self::GROUP_TEACHER ? 1 : 0;
     }
 
     public function isVerify(): bool

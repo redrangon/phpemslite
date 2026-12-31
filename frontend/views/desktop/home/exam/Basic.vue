@@ -1,5 +1,6 @@
 <template>
-
+	<!-- 纯跳转页：onMounted 依据考场类型重定向到答题/练习，保留占位根元素 -->
+	<div class="examRedirect"></div>
 </template>
 <script setup>
 import examApi from '@/framework/api/exam.js';

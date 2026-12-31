@@ -4,6 +4,27 @@ namespace PHPEMS\App\Task\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * TaskSchedules 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $tsid
+ * @property string $tsname
+ * @property string|null $tsdescribe
+ * @property int|null $tsuserid
+ * @property string $tsclass
+ * @property string $tspayload
+ * @property string $tstype
+ * @property int $tspriority
+ * @property int $tsattempts
+ * @property string $tsloop
+ * @property int $tstimes
+ * @property int $tsenabled
+ * @property int|null $tslastrun
+ * @property int|null $tsnextrun
+ * @property int $tstime
+ */
 class TaskSchedules extends Model
 {
     protected static $dbName = 'mysql.default'; // 连接名

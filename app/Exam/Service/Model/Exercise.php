@@ -8,6 +8,19 @@ use PHPEMS\Lib\Rules\Model;
  * Exercise 模型
  * 表名: x2_exercise
  */
+/**
+ * Exercise 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $exerid
+ * @property int $exeruserid
+ * @property int|null $exerplanid
+ * @property int $exerbasicid
+ * @property int $exerpointid
+ * @property int $exernumber
+ * @property int $exerqutype
+ */
 class Exercise extends Model
 {
     protected static $dbName = 'mysql.default';

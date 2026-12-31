@@ -8,6 +8,23 @@ use PHPEMS\Lib\Rules\Model;
  * Cert 模型
  * 表名: cert
  */
+/**
+ * Cert 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $ceid
+ * @property string $cetitle
+ * @property string|null $ceicon
+ * @property string|null $cethumb
+ * @property int|null $cedays
+ * @property int|null $cetime
+ * @property int|null $cenumber
+ * @property string|null $cetpl
+ * @property string|null $cetags
+ * @property string $cedescribe
+ * @property string|null $cetext
+ */
 class Cert extends Model
 {
     protected static $dbName = 'mysql.default';

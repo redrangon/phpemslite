@@ -10,8 +10,8 @@ export const decrypt = (data,force = false) => {
         else return data.toJson();
     }catch (e) {
         return {
-            code: 300,
-            msg: '数据解析失败'
+            code: 400,
+            error: '数据解析失败'
         };
     }
 }

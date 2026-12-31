@@ -6,29 +6,29 @@
 		<div style="padding:10px">
 			<div v-if="question.parent" style="padding:10px 5px 10px 5px;" v-html="question.parent"></div>
 			<div style="padding:0 5px 10px 5px;" v-html="question.question"></div>
-			<van-space direction="vertical" style="width: 100%;">
+			<van-space direction="vertical" fill>
 				<template v-if="questionType.questsort === 1">
                     <myEditor v-model:content="answer"></myEditor>
 				</template>
 				<template v-else-if="questionType.questchoice === 1">
 					<label v-for="(selector, sid) in question.questionhtml" :key="sid" class="selectCard">
-						<input v-model="answer" :disabled="disabled" :name="`answer_${question.questionid}`" :value="selectors[sid]" type="radio">
+						<input v-model="answer" :disabled="disabled" :name="`answer_${question.questionid}`" :value="optionLetter(sid)" type="radio">
 						<div class="selector" v-html="selector"></div>
 					</label>
 				</template>
 				<template v-else-if="questionType.questchoice === 4">
 					<label class="selectCard">
 						<input v-model="answer" :disabled="disabled" :name="`answer_${question.questionid}`" type="radio" value="A">
-						<div class="selector">A、正确</div>
+						<div class="selector">正确</div>
 					</label>
 					<label class="selectCard">
 						<input v-model="answer" :disabled="disabled" :name="`answer_${question.questionid}`" type="radio" value="B">
-						<div class="selector">B、错误</div>
+						<div class="selector">错误</div>
 					</label>
 				</template>
 				<template v-else-if="questionType.questchoice === 2 || questionType.questchoice === 3">
 					<label v-for="(selector, sid) in question.questionhtml" :key="sid" class="selectCard">
-						<input v-model="manswer" :disabled="disabled" :value="selectors[sid]" type="checkbox">
+						<input v-model="manswer" :disabled="disabled" :value="optionLetter(sid)" type="checkbox">
 						<div class="selector" v-html="selector"></div>
 					</label>
 				</template>
@@ -79,7 +79,24 @@ export default {
 	mounted() {
 		this.inited = true;
 	},
+	methods: {
+		// 选项乱序时后端会下发 optionletters（展示位置 -> 原始字母）；未下发则按位置推导
+		optionLetter(sid) {
+			return this.question?.optionletters?.[sid] ?? this.selectors[sid];
+		}
+	},
 	watch: {
+		// 外部（父级 useranswer 回显 / 切题）数据变化时同步本地勾选，避免只写不读
+		userAnswer(nv) {
+			if (!this.inited) return;
+			const next = (nv || '').split('').filter((c) => c.trim()).sort();
+			const cur = Array.isArray(this.manswer) ? [...this.manswer].sort() : [];
+			if (next.join('') === cur.join('')) return;
+			this.answer = nv || '';
+			if (this.questionType.questchoice === 2 || this.questionType.questchoice === 3) {
+				this.manswer = next;
+			}
+		},
 		manswer: {
 			handler(newVal) {
 				if (!Array.isArray(newVal)) return;
@@ -107,6 +124,7 @@ export default {
 
 
 .selectCard {
+	display: block;
 	line-height: 1.5;
 	cursor: pointer;
 	padding: 0;
@@ -125,8 +143,8 @@ export default {
 }
 
 input:checked + .selector {
-	background: #007aff;
-	border: 1px solid #007aff;
+	background: #667eea;
+	border: 1px solid #667eea;
 	color: #fff;
 }
 

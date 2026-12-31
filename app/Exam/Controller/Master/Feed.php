@@ -25,12 +25,14 @@ class Feed extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
-        return $flows[$action]??self::$publicFlows;
+        return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -40,7 +42,6 @@ class Feed extends Controller implements ControllerInterface
      */
     public function Sign():array
     {
-        // TODO: 实现修改逻辑
         // 示例：
         $ids = $this->request->ids??null;
         if(!$ids)error(['error' => '参数错误']);
@@ -57,7 +58,6 @@ class Feed extends Controller implements ControllerInterface
      */
     public function delete():array
     {
-        // TODO: 实现删除逻辑
         // 示例：
         $ids = $this->request->ids;
         if(empty($ids)) error(['error' => '未选择要删除的记录']);
@@ -70,7 +70,6 @@ class Feed extends Controller implements ControllerInterface
      */
     public function Data(): array
     {
-        // TODO: 实现数据查询逻辑
         // 示例：
         $query = FeedBack::getQuery()->orderBy('fbid', 'DESC');
         $page = $this->request->page ?? 1;

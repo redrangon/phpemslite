@@ -1,5 +1,5 @@
 <template>
-    <div style="width:100%;">
+    <div class="w-full">
         <!-- 导航条 -->
         <van-nav-bar title="考场列表" fixed left-arrow  placeholder @click-left="$router.go(-1)"/>
         <div class="card-container">
@@ -49,6 +49,7 @@
 	import examApi from '@/framework/api/exam.js';
     import baseMixin from "@/framework/mixins/baseMixin.js";
     export default {
+	name: 'MobileExamHome',
         mixins: [baseMixin],
 		setup() {
 

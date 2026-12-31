@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
         <!-- 导航栏 -->
         <van-nav-bar title="实名认证" left-arrow @click-left="$router.go(-1)" placeholder fixed/>
         <div class="card-container">

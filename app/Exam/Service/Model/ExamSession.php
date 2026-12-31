@@ -4,6 +4,16 @@ namespace PHPEMS\App\Exam\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * ExamSession 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $esid
+ * @property string|null $espassport
+ * @property int|null $esbasicid
+ * @property int|null $esfadtime
+ */
 class ExamSession extends Model
 {
     protected static $dbName = 'mysql.default'; // 连接名

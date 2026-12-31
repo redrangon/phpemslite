@@ -1,4 +1,5 @@
 import http from '@/framework/http'
+import Service from '@/framework/http/axios.js'
 const examApi = {
     getCategoryList: (catId) => http.post('/exam/app/category/data',{catId}),
     getCategory: (catId) => http.post('/exam/app/category',{catId}),
@@ -12,12 +13,15 @@ const examApi = {
     getSectionPoint: () => http.post('/exam/app/basic/point'),
     getQuestionList: (params) => http.post('/exam/app/basic/data',params),
     getQuestionDetail: (questionid) => http.post('/exam/app/basic/detail',{questionid}),
-    getExamPaper: () => http.post('/exam/app/exam/data'),
+    getExamPaper: () => http.post('/exam/app/mock/data'),
     getExamHistoryList: () => http.post('/exam/app/exam/history'),
     getExamHistoryStats: () => http.post('/exam/app/exam/stats'),
     getExerciseList: () => http.post('/exam/app/exercise/data'),
     getExerciseProgress: (pointid) => http.post('/exam/app/exercise/progress',{pointid}),
     getExerciseQuestion: (params) => http.post('/exam/app/exercise',params),
+    answerExerciseQuestion: (params) => http.post('/exam/app/exercise/answer',params),
+    getExerciseStates: (pointid) => http.post('/exam/app/exercise/states',{pointid}),
+    clearExerciseRecords: (pointid) => http.post('/exam/app/exercise/clear',pointid ? {pointid} : {}),
     verifyExamFace: (params) => http.post('/exam/app/session/verify',params),
     drawExamPaper: (params) => http.post('/exam/app/session/draw',params),
     getExamSession: (sessionId) => http.post('/exam/app/session/',{sessionId}),
@@ -34,5 +38,14 @@ const examApi = {
     favorQuestion: (questionId) => http.post('/exam/app/favor/favor',{questionId}),
     unFavorQuestion: (questionId) => http.post('/exam/app/favor/unfavor',{questionId}),
     getFavorQuestionList: (params) => http.post('/exam/app/favor',params),
+    getWrongBook: (params) => http.post('/exam/app/wrong',params),
+    getWrongList: (params) => http.post('/exam/app/wrong/data',params),
+    // 导出走二进制：拦截器识别 Blob 后直接返回，不套 {code,data} 协议
+    exportWrongBook: (params) => Service.post('/exam/app/wrong/export', params, {responseType: 'blob'}),
+    getDrill: (params) => http.post('/exam/app/drill',params),
+    getDrillList: (params) => http.post('/exam/app/drill/data',params),
+    submitDrill: (params) => http.post('/exam/app/drill/submit',params),
+    getDrillHistory: (params) => http.post('/exam/app/drill/historydata',params),
+    addFeed: (params) => http.post('/exam/app/feed/add',params),
 };
 export default examApi;

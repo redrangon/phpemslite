@@ -4,6 +4,26 @@ namespace PHPEMS\App\Trade\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * TradeOrder 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $orderid
+ * @property string $ordersn
+ * @property string $ordertitle
+ * @property string $orderpassport
+ * @property string $orderitems
+ * @property float $orderprice
+ * @property int $orderstatus
+ * @property float $orderrawprice
+ * @property int $ordercreatetime
+ * @property int $orderpaytime
+ * @property string|null $orderpaytype
+ * @property int $orderfinishtime
+ * @property string $orderfaq
+ * @property string $orderdescribe
+ */
 class TradeOrder extends Model
 {
     protected static $dbName = 'mysql.default'; // 连接名

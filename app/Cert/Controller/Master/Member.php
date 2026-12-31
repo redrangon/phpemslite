@@ -31,11 +31,13 @@ class Member extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -73,7 +75,7 @@ class Member extends Controller implements ControllerInterface
                     if($memberModel->mPassport)
                     {
                         $passports[] = [
-                            $userModel->userpassport
+                            $memberModel->mPassport
                         ];
                     }
                     else error(['error' => '通行证'.$data.'不存在']);
@@ -211,8 +213,7 @@ class Member extends Controller implements ControllerInterface
                     'cemstatus' => 0,
                     'cemsn' => date('YmdHis').rand(100,999).($indexId >= 1000?:str_pad($indexId,4,'0',STR_PAD_LEFT))
                 ]);
-                $result = $model->toValidate();
-                if($result !== true)return $result;
+                $model->toValidate();
                 if(!$model->save()) error(['error' => '通行证ID：'.$passport.'用户添加失败']);
             }
             else
@@ -241,8 +242,7 @@ class Member extends Controller implements ControllerInterface
         if(!$model->cemId)
         {
             $model = CertMember::fillWithInit($data);
-            $result = $model->toValidate();
-            if($result !== true)return $result;
+            $model->toValidate();
             if(!$model->save()) error(['error' => '添加失败']);
         }
         else

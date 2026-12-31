@@ -8,6 +8,20 @@ use PHPEMS\Lib\Rules\Model;
  * ExamCategory 模型
  * 表名: exam_category
  */
+/**
+ * ExamCategory 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $catid
+ * @property int $catlite
+ * @property string $catname
+ * @property string $catthumb
+ * @property string $caturl
+ * @property int $catuseurl
+ * @property int|null $catparent
+ * @property string $catdes
+ */
 class ExamCategory extends Model
 {
     protected static $dbName = 'mysql.default';

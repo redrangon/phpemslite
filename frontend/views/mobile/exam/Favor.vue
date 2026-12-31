@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
         <van-nav-bar fixed left-arrow placeholder title="习题收藏" @click-left="$router.back()" />
 	    <transition :mode="mode" :name="action">
 	        <div v-if="isReady" class="card-container">
@@ -28,6 +28,9 @@
                         </div>      
                     </div>
                 </template>
+                <van-empty v-if="!question || !question.questionid" description="还没有收藏的试题">
+                    <van-button class="emptyBtnFavor" round type="primary" size="small" @click="$router.push('/mobile/exam/basic')">去练习</van-button>
+                </van-empty>
             </div>
             <div v-else class="peloading">
                 <van-loading color="#FFFFFF" size="100" vertical>试题加载中...</van-loading>
@@ -36,7 +39,7 @@
         <van-popup v-model:show="showPicker" destroy-on-close position="bottom" round>
             <van-picker v-model="pickerValue" :columns="columns" @cancel="showPicker = false" @confirm="pickerConfirm" />
         </van-popup>
-        <van-action-bar placeholder>
+        <van-action-bar placeholder v-if="question && question.questionid">
             <van-action-bar-button icon="arrow-left" text="上一题" type="primary" @click="prevPage"></van-action-bar-button>
             <van-action-bar-button icon="star" text="移除" type="primary" @click="onFavor"/>
             <van-action-bar-button icon="bookmark-o" text="跳题" type="primary" @click="showPicker = true"/>
@@ -47,11 +50,11 @@
 <script>
 	import examApi from '@/framework/api/exam.js';
 	import baseMixin from "@/framework/mixins/baseMixin.js";
-    import myEditor from '@/views/components/mobile/Editor.vue';
     import question from '@/views/components/mobile/Question.vue';
     import {ref} from 'vue';
     import {showFailToast,showSuccessToast } from 'vant'
     export default {
+	name: 'MobileExamFavor',
 	    mixins: [baseMixin],
 	    data() {
 	        return {
@@ -64,6 +67,7 @@
                 },
                 showPicker:false,
                 pickerValue:[],
+                columns:[],
                 layout:['count', 'prev', 'next', 'refresh', 'skip'],
                 basic:{},
                 question:{},
@@ -75,7 +79,7 @@
                 mode:''
             };
         },
-        components:{myEditor,question},
+        components:{question},
         async mounted() {
 			this.questionTypes = await examApi.getQuestionTypes();
 			await this.getData();
@@ -93,11 +97,19 @@
 			            page:this.page.current,
 			            limit:1
 		            });
-		            this.question = data.data?.[0];
-					this.page.current = data.page;
-		            this.page.total = data.total;
-		            this.total = data.total;
-		            this.questionType = this.questionTypes[this.question.questiontype];
+		            const row = Array.isArray(data?.data) ? data.data[0] : null;
+			            this.page.total = Number(data?.total) || 0;
+			            this.total = this.page.total;
+			            if (row && row.questionid) {
+				            this.question = row;
+				            this.page.current = Number(data?.page) || this.page.current;
+				            this.questionType = this.questionTypes?.[row.questiontype] || {};
+			            } else {
+				            // 收藏为空：清空题目与题型，total 归零，避免继续读上一题的数据
+				            this.question = {};
+				            this.questionType = {};
+				            this.page.current = 1;
+			            }
 					this.userAnswer = null;
 		            this.isShow = false;
 		            const ltime = 500 + timestamp - Date.now();
@@ -131,6 +143,11 @@
                 }
             },
             pickerConfirm:function(){
+                if(!this.pickerValue || !this.pickerValue[0])
+                {
+                    this.showPicker = false;
+                    return;
+                }
                 this.page.current = this.pickerValue[0];
                 this.showPicker = false;
                 this.getData();
@@ -142,6 +159,7 @@
 		        }
 	        },
 	        onFavor:async function(){
+		        if(!this.question || !this.question.questionid)return;
 		        await examApi.unFavorQuestion(this.question.questionid);
 		        await this.getData();
             }, 
@@ -174,5 +192,12 @@
 	padding: 15px 10px;
 	border-radius: 5px;
 	margin-bottom: 10px;
+}
+/* 空态按钮：居中、加宽左右内边距 */
+.emptyBtnFavor{
+	display: block;
+	margin: 0 auto;
+	min-width: 132px;
+	padding: 0 28px;
 }
 </style>

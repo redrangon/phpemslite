@@ -10,6 +10,7 @@ class Site extends Config
         'default' => [
             'baseUri' => 'https://phpems.net',
             'responseType' => 'json',
+            'debug' => false,
             'randCodeTTFPath' => PEPATH . '/resources/styles/phpems/fonts/DejaVuSans.ttf',
             'fontRootPath' => PEPATH . '/resources/styles/phpems/fonts',
             'certImageSavePath' => PEPATH . '/storage/cert',

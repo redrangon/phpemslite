@@ -43,7 +43,7 @@ class Captcha
     {
         $code = $this->generateCode();
         $key = "captcha_{$this->id}";
-        $data = SessionProvider::set($key,[
+        SessionProvider::set($key,[
             'value' => strtolower($this->answer),
             'expire_at' => time() + 300
         ]);
@@ -136,9 +136,6 @@ class Captcha
 
         ob_start();
         imagepng($image);
-        $data = ob_get_clean();
-        imagedestroy($image);
-
-        return $data;
+        return ob_get_clean();
     }
 }

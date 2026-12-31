@@ -50,7 +50,7 @@ abstract class BaseRequest
 
     public function getRoute(mixed $key = null):mixed
     {
-        if($this->request['route'][$key]??false)return $this->request['route'][$key];
+        if($key !== null && ($this->request['route'][$key]??false))return $this->request['route'][$key];
         return match ($key) {
             'controller' => $this->request['route'][0] === 'plugin' ? $this->request['route'][3] : $this->request['route'][2],
             'action' => $this->request['route'][0] === 'plugin' ? $this->request['route'][4] : $this->request['route'][3],
@@ -82,6 +82,7 @@ abstract class BaseRequest
 
     public function get(mixed $key = null):mixed
     {
+        if($key === null)return null;
         return $this->request['data'][$key] ?? null;
     }
 

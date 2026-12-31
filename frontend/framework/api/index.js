@@ -65,6 +65,7 @@ const api = createApiProxy({
     examApi: () => import('@/framework/api/exam.js'),
     cardApi: () => import('@/framework/api/card.js'),
     utilsApi: () => import('@/framework/api/utils.js'),
+    systemApi: () => import('@/framework/api/system.js'),
 });
 
 export default api;

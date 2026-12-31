@@ -77,6 +77,13 @@ class MySQLDriver extends Driver implements DriverInterface
         return $result['sessionsalt'] ?? '';
     }
 
+    public function hasOtherSession(int $userId, string $sessionId): bool
+    {
+        $row = $this->getQuery()->where('sessionuserid', $userId)->first();
+        $owner = (string)($row['sessionid'] ?? '');
+        return $owner !== '' && $owner !== $sessionId;
+    }
+
     protected function saveGraceToken(string $sessionId, string $oldToken): void
     {
         $this->getQuery()->where('sessionid', $sessionId)->update([

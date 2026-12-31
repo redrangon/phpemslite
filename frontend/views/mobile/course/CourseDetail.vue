@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
 		<!-- 页面头部导航 -->
 		<van-nav-bar 
 			:title="course.cstitle || '课程详情'" 
@@ -92,6 +92,7 @@ import baseMixin from "@/framework/mixins/baseMixin.js";
 import courseTree from '@/views/components/mobile/CourseTree.vue';
 
 export default {
+	name: 'MobileCourseDetail',
 	mixins: [baseMixin],
 	data() {
 		return {
@@ -198,7 +199,7 @@ export default {
 }
 
 .describe-content {
-	font-size: 15px;
+	font-size: var(--pe-fs-base);
 	line-height: 1.8;
 	color: #666;
 	padding: 10px 16px 20px;
@@ -216,7 +217,7 @@ export default {
 }
 
 .detail-content {
-	font-size: 15px;
+	font-size: var(--pe-fs-base);
 	line-height: 1.8;
 	color: #333;
 	padding: 10px 16px 20px;

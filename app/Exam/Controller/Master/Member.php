@@ -35,11 +35,13 @@ class Member extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -107,14 +109,16 @@ class Member extends Controller implements ControllerInterface
             $result = $service->upload($file);
             if($result['success'])
             {
-                $data = ExcelProvider::importExcel($result['path'])??[];
-                if(empty($data))throw new Exception('导入文件数据为空');
+                $data = ExcelProvider::importExcel($result['path']);
+                if(empty($data))error('导入文件数据为空', 422, 'exam.import_empty');
                 ExamService::importBasicMember($data,$basicId);
                 return ['msg' => '导入成功'];
             }
-            else error($result['error']);
+            else error(['error' => $result['error'] ?? '上传失败', 'errcode' => 'attach.upload_failed']);
+        }catch (\PHPEMS\Lib\Rules\ApiException $e){
+            throw $e;
         }catch (Throwable $e){
-            error($e->getMessage());
+            error(['error' => $e->getMessage()]);
         }
     }
 
@@ -180,7 +184,8 @@ class Member extends Controller implements ControllerInterface
     {
         $data = [
             'embasicId' => $this->request->embasicId??null,
-            'emendtime' => strtotime($this->request->emendtime)??null,
+            // strtotime() 失败返回 false，不是 null；日期非法时归一成 0，由下一行校验拦住
+            'emendtime' => strtotime($this->request->emendtime) ?: 0,
             'emstarttime' => TIME,
             'empassport' => $this->request->empassport??null,
         ];
@@ -189,8 +194,7 @@ class Member extends Controller implements ControllerInterface
         if(!$model->emId)
         {
             $model = ExamMember::fillWithInit($data);
-            $result = $model->toValidate();
-            if($result !== true)return $result;
+            $model->toValidate();
             if(!$model->save()) error(['error' => '添加失败']);
         }
         else

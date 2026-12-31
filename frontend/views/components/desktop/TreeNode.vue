@@ -3,17 +3,17 @@
 		<div class="courseTree-node__content" :style="{ 'padding-left': (node.level - 1) * tree.indent + 'px' }" @click.stop="handleContentClick">
 			<div class="courseTree-node__label dir" v-if="node.coursemodule === 'dir'">
 				<div @click.stop="handleExpandIconClick" :class="[ { 'is-leaf': node.isLeaf, expanded: !node.isLeaf && expanded }, 'courseTree-node__expand-icon', ]">
-					<lay-icon type="layui-icon-right" v-if="!node.isLeaf"></lay-icon>
-					<lay-icon type="layui-icon-down" v-else></lay-icon>
+					<el-icon v-if="!node.isLeaf"><ArrowRight /></el-icon>
+					<el-icon v-else><ArrowDown /></el-icon>
 				</div>			
 				{{node.coursetitle}}
 			</div>
 			<div class="courseTree-node__label" v-else>
 				<div style="padding:5px;">
-					<lay-icon type="layui-icon-list" v-if="node.coursemodule === 'html'" style="margin-right: 8px;"></lay-icon>
-					<lay-icon type="layui-icon-play" v-if="node.coursemodule === 'video'" style="margin-right: 8px;"></lay-icon>
-					<lay-icon type="layui-icon-file-b" v-if="node.coursemodule === 'pdf'" style="margin-right: 8px;"></lay-icon>
-					<lay-icon type="layui-icon-file-b" v-if="node.coursemodule === 'md'" style="margin-right: 8px;"></lay-icon>
+					<el-icon v-if="node.coursemodule === 'html'" style="margin-right: 8px;"><List /></el-icon>
+					<el-icon v-if="node.coursemodule === 'video'" style="margin-right: 8px;"><VideoPlay /></el-icon>
+					<el-icon v-if="node.coursemodule === 'pdf'" style="margin-right: 8px;"><Files /></el-icon>
+					<el-icon v-if="node.coursemodule === 'md'" style="margin-right: 8px;"><Files /></el-icon>
 					{{node.coursetitle}}
 					<div style="font-size: 12px;text-indent: 28px;" v-if="!hideProgress">
 						<span v-if="node.logstatus === 1" style="color:#0b8235">已学完</span>

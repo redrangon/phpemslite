@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
         <van-nav-bar title="正式考试" left-arrow @click-left="$router.back()" placeholder fixed>
 	        <template #right>
 		        <router-link to="/mobile/exam/examhistory">

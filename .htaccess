@@ -1,3 +1,10 @@
+<IfModule mod_mime.c>
+    # HLS 视频课件：m3u8 播放列表 + ts 分片必须带正确 MIME，
+    # 否则 Apache 按空/octet-stream 返回，浏览器与 VHS 都会拒绝播放
+    AddType application/vnd.apple.mpegurl .m3u8
+    AddType video/mp2t .ts
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
@@ -6,6 +13,26 @@
     # 启用 rewrite 引擎
     RewriteEngine On
     RewriteBase /phpemsvue
+
+    # ==========================================
+    # 0. 存储目录保护（必须早于下面的静态后缀白名单，
+    #    否则 storage 下的 .png/.jpg 会先被放行）
+    # ==========================================
+
+    # 密钥、证书等敏感目录一律禁止外网访问
+    RewriteRule ^secret(/|$) - [F,L]
+
+    # 日志、备份、缓存、模板、证书、人脸照片一律拒绝
+    RewriteRule ^storage/(logs|backup|cache|tmp|templates|cert[^/]*|face)(/.*)?$ - [F,L]
+
+    # 私有附件与转换产物拒绝
+    RewriteRule ^storage/attach/(private|convert)(/.*)?$ - [F,L]
+
+    # 存储目录内任何位置都不允许脚本/可执行后缀
+    RewriteRule ^storage/.*\.(php[0-9]?|phtml|phar|pht|phps|shtml|cgi|pl|py|sh|asp|aspx|jsp)(/.*)?$ - [F,L]
+
+    # 公开附件保持直链可读（前缀匹配，不限制后缀）
+    RewriteRule ^storage/attach/public/ - [L]
 
     # ==========================================
     # 1. 白名单规则（放在最前面，匹配后直接放行）

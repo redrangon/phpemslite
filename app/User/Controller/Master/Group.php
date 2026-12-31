@@ -26,12 +26,14 @@ class Group extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -43,8 +45,7 @@ class Group extends Controller implements ControllerInterface
             'groupdescribe' => $this->request->groupdescribe??null
         ];
         $group = UserGroup::fillWithInit($data);
-        $result = $group->toValidate();
-        if($result !== true)return $result;
+        $group->toValidate();
         if(!$group->save())error(['error' => '添加用户组失败']);
         return [];
     }

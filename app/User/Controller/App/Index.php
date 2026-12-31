@@ -45,12 +45,14 @@ class Index extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -101,13 +103,14 @@ class Index extends Controller implements ControllerInterface
         $page = $this->request->page??1;
         $limit = $this->request->limit??10;
         $user = $this->request->getUser();
+        // 证书成员表字段是 cem*（x2_cert_member），原先误用了 coach 模块的 em* 字段，SQL 直接报列不存在
         $data = CertService::getCertQueryWithMember()->select(['ceid','cetitle','cethumb','cemsn','cemexpirytime'])
-            ->where('empassport' , $user->userpassport)
-            ->where('emendtime',">",TIME)
-            ->orderBy('emid', 'DESC')
+            ->where('cempassport' , $user->userpassport)
+            ->where('cemstatus', 1)
+            ->orderBy('cemid', 'DESC')
             ->paginate($page,$limit);
         array_walk($data['data'],function(&$item){
-            $item['cemexpirytime'] = date('Y-m-d',$item['cemexpirytime']);
+            $item['cemexpirytime'] = $item['cemexpirytime'] ? date('Y-m-d',$item['cemexpirytime']) : '';
         });
         return $data;
     }
@@ -253,6 +256,7 @@ class Index extends Controller implements ControllerInterface
             'usergender' => $user->usergender,
             'userphone' => substr($user->userphone,0,3).'****'.substr($user->userphone,-4),
             'isadmin' => $user->isAdmin(),
+            'isteacher' => $user->isTeacher(),
             'userstatus' => $user->userstatus,
             'usercoin' => $userMoney->umamount??0,
         ];

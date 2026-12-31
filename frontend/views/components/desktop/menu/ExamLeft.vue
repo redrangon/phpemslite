@@ -1,61 +1,65 @@
 <template>
-	<lay-side class="mySide">
+	<aside class="mySide">
 		<div class="mylogo">
-			<lay-avatar :src="user?user.userphoto:''" style="width:120px;height:168px;" :autoFixSize="true"></lay-avatar>
-			<h1 class="title">{{user?user.username:''}}</h1>
+			<el-avatar :src="user ? user.userphoto : ''" :size="120" shape="square" class="userAvatar">
+				<el-icon :size="48"><User /></el-icon>
+			</el-avatar>
+			<h1 class="title">{{ user ? user.username : '' }}</h1>
 		</div>
-		<lay-menu :tree="true" class="myMenu" :selected-key="selectedKey" theme="light" @changeSelectedKey="changeSelectedKey">
-			<template v-if="basic.basicexam?.model === 2">
-				<router-link to="/desktop/home/exam/exam">
-					<lay-menu-item id="1"><lay-icon type="layui-icon-edit"></lay-icon> 正式考试</lay-menu-item>
-				</router-link>
-				<router-link to="/desktop/home/exam/examhistory">
-					<lay-menu-item id="2"><lay-icon type="layui-icon-form"></lay-icon> 考试记录</lay-menu-item>
-				</router-link>
-				<router-link to="/desktop/home/core/exam/">
-					<lay-menu-item id="4"><lay-icon type="layui-icon-return"></lay-icon> 返回列表</lay-menu-item>
-				</router-link>
+		<el-menu class="myMenu" :default-active="activePath" @select="go">
+			<template v-if="basic.basicexam && basic.basicexam.model === 2">
+				<el-menu-item index="/desktop/home/exam/exam">
+					<el-icon><EditPen /></el-icon><span>正式考试</span>
+				</el-menu-item>
+				<el-menu-item index="/desktop/home/exam/examhistory">
+					<el-icon><Document /></el-icon><span>考试记录</span>
+				</el-menu-item>
+				<el-menu-item index="/desktop/home/core/exam">
+					<el-icon><ArrowLeft /></el-icon><span>返回列表</span>
+				</el-menu-item>
 			</template>
 			<template v-else>
-				<router-link to="/desktop/home/exam/exercise">
-					<lay-menu-item id="1"><lay-icon type="layui-icon-edit"></lay-icon> 章节练习</lay-menu-item>
-				</router-link>
-				<router-link to="/desktop/home/exam/exampaper">
-					<lay-menu-item id="2"><lay-icon type="layui-icon-log"></lay-icon> 模拟考试</lay-menu-item>
-				</router-link>
-				<router-link to="/desktop/home/exam/history">
-					<lay-menu-item id="3"><lay-icon type="layui-icon-form"></lay-icon> 考试记录</lay-menu-item>
-				</router-link>
-				<router-link to="/desktop/home/exam/favor">
-					<lay-menu-item id="4"><lay-icon type="layui-icon-star"></lay-icon> 习题收藏</lay-menu-item>
-				</router-link>
-				<router-link to="/desktop/home/exam/question" v-if="basic.basicexam?.model === 0">
-					<lay-menu-item id="5"><lay-icon type="layui-icon-survey"></lay-icon> 全部试题</lay-menu-item>
-				</router-link>
-				<router-link to="/desktop/home/core/exam/">
-					<lay-menu-item id="6"><lay-icon type="layui-icon-return"></lay-icon> 返回列表</lay-menu-item>
-				</router-link>
+				<el-menu-item index="/desktop/home/exam/exercise">
+					<el-icon><EditPen /></el-icon><span>章节练习</span>
+				</el-menu-item>
+                <el-menu-item index="/desktop/home/exam/drill">
+                    <el-icon><Clock /></el-icon><span>强化训练</span>
+                </el-menu-item>
+                <el-menu-item index="/desktop/home/exam/mock">
+                    <el-icon><DataLine /></el-icon><span>模拟考试</span>
+				</el-menu-item>
+				<el-menu-item index="/desktop/home/exam/history">
+					<el-icon><Document /></el-icon><span>考试记录</span>
+				</el-menu-item>
+				<el-menu-item index="/desktop/home/exam/favor">
+					<el-icon><StarFilled /></el-icon><span>习题收藏</span>
+				</el-menu-item>
+				<el-menu-item index="/desktop/home/exam/wrong">
+					<el-icon><Warning /></el-icon><span>错题本</span>
+				</el-menu-item>
+				<el-menu-item v-if="basic.basicexam && basic.basicexam.model === 0" index="/desktop/home/exam/question">
+					<el-icon><Tickets /></el-icon><span>全部试题</span>
+				</el-menu-item>
+				<el-menu-item index="/desktop/home/core/exam">
+					<el-icon><ArrowLeft /></el-icon><span>返回列表</span>
+				</el-menu-item>
 			</template>
-		</lay-menu>
-	</lay-side>
+		</el-menu>
+	</aside>
 </template>
 <script setup>
-import {ref,onMounted,computed} from 'vue';
-import { useAuthStore} from '@/stores/auth.js';
-import { useRouter,useRoute } from 'vue-router';
+import { ref, computed } from 'vue';
+import { useAuthStore } from '@/stores/auth.js';
+import { useRouter, useRoute } from 'vue-router';
+
 const router = useRouter();
 const route = useRoute();
 const authStore = useAuthStore();
-const selectedKey = ref("1");
-const basic = ref({});
-basic.value = authStore.basic;
-const changeSelectedKey = function(val){
-	selectedKey.value = val;
-}
+const basic = ref(authStore.basic || {});
 const user = computed(() => authStore.userInfo);
-const isMaster = authStore.isMaster;
-onMounted(async function(){
-	if(route?.meta?.lm)selectedKey.value = route.meta.lm.toString();
-})
+const activePath = computed(() => route.path);
+const go = function (index) {
+	if (index !== route.path) router.push(index);
+};
 </script>
 <style src="@/assets/css/desktop/left.css"></style>

@@ -74,12 +74,6 @@
 					</router-link>
 				</div>
 			</van-form>
-			<van-divider :style="{color: '#6663cd', borderColor: '#6663cd', padding: '16px 0'}">其他方式登录</van-divider>
-			<div style="text-align: center;">
-				<van-space :size="20">
-					<van-icon name="wechat" color="#1989fa" size="40" @click="getOpenid"/>
-				</van-space>
-			</div>
 		</div>
 	</div>
 </template>
@@ -89,13 +83,14 @@
 import { ref, onMounted } from 'vue';
 import {useAuthStore} from "@/stores/auth.js";
 import api from '@/framework/api/index.js';
-import wechat from '@/framework/api/wechat.js';
-import {useRouter} from "vue-router";
-import {showFailToast,showSuccessToast } from 'vant'
+import {useRouter, useRoute} from "vue-router";
+import {showFailToast,showSuccessToast,showToast } from 'vant'
 import userApi from "@/framework/api/user.js";
+import { describeError } from '@/framework/http';
 
 const authStore = useAuthStore();
 const router = useRouter();
+const route = useRoute();
 const model = ref({
 	username: '',
 	userpassword: '',
@@ -118,10 +113,16 @@ const onSubmit = async function () {
 		});
         authStore.updateToken(authData.token);
 		await authStore.getCurrentUser();
-		showSuccessToast('登录成功');
-		await router.push('/mobile/core');
+		// 单设备会话：本次登录顶掉了其他设备
+		if (authData.kicked) showToast('已退出其他设备上的登录');
+		else showSuccessToast('登录成功');
+		// 被守卫拦下来时带过来的原地址，只接受站内绝对路径
+		const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/')
+			? route.query.redirect
+			: '/mobile/core';
+		await router.replace(redirect);
 	} catch (e) {
-		showFailToast(e.msg??'登录失败');
+		showFailToast(describeError(e, '登录失败'));
 	}finally {
 		loading.value = false;
 		await getRandCode();
@@ -137,8 +138,6 @@ const getRandCode = async () => {
 	catch (e) {
 		showFailToast(e.msg??'获取验证码失败');
 	}
-};
-const getOpenid = async () => {
 };
 onMounted(async() => {
 	await getRandCode();

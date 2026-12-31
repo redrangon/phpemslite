@@ -12,7 +12,7 @@ class Course
     public function __construct(
         private readonly RequestInterface $request
     ){}
-    private function init():CourseSession | Error
+    private function init(): CourseSession
     {
         $user = $this->request->getUser();
         $session = CourseSession::findByPassport($user->userpassport);
@@ -30,14 +30,9 @@ class Course
 
     public function handle(callable $next)
     {
-        $result = $this->init();
-        if($result instanceof Error)
-        {
-            return $result;
-        }
-        else
-        {
-            return $next();
-        }
+        // init() 内部用 error() 抛 ApiException 中断，正常返回时一定拿到了会话
+        $this->init();
+
+        return $next();
     }
 }

@@ -1,6 +1,6 @@
 <template>
-	<div v-if="loading">
-		<lay-loading></lay-loading>
+	<div v-if="loading" class="mdLoading">
+		<el-icon class="is-loading"><Loading /></el-icon>
 	</div>
 	<div ref="vditorRef" class="vditor-container"></div>
 </template>
@@ -11,7 +11,8 @@ import attachApi from "@/framework/api/attach.js";
 import Vditor from 'vditor'
 import 'vditor/dist/index.css'
 import 'vditor/dist/js/icons/ant.js'
-import {layer} from "@layui/layui-vue";
+import { ElMessage } from 'element-plus'
+import { describeError } from '@/framework/http'
 const vditorRef = ref(null)
 const vditorInstance = ref(null)
 const props = defineProps({
@@ -58,7 +59,7 @@ onMounted(() => {
 					vditorInstance.value.insertValue(`![${file[0].name}](${response.path})`);
 				}
 				catch (e) {
-					layer.msg(e.msg || '上传失败')
+					ElMessage.error(describeError(e, '上传失败'))
 				}
             }
         },
@@ -81,6 +82,14 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
+.mdLoading {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 30px 0;
+	color: var(--el-color-primary);
+	font-size: 22px;
+}
 .vditor-container {
     border: 1px solid #e0e0e0;
     border-radius: 8px;

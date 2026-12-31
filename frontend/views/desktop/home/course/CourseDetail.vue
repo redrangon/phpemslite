@@ -1,155 +1,125 @@
 <template>
-	<lay-card class="pagecontent course-detail-page">
-		<!-- 页面头部 -->
-
-        <lay-quote style="position: relative">
-            <lay-breadcrumb>
-                <lay-breadcrumb-item title="课程" @click="$router.push('/desktop/home/course')"></lay-breadcrumb-item>
-                <lay-breadcrumb-item :title="currentCategory?.catname" v-if="currentCategory?.catid"></lay-breadcrumb-item>
-            </lay-breadcrumb>
-            <lay-page-header :content="course.cstitle" @back="$router.go(-1)" class="planbread"></lay-page-header>
-        </lay-quote>
-
-		<lay-row :space="20" v-if="course.csid">
+	<main class="frontLayBody">
+		<frontBread :tail="currentCategory?.catname" back />
+		<div class="pagecontent course-detail-page">
+			<div class="detailRow" v-if="course.csid">
 			<!-- 左侧：课程信息 -->
-			<lay-col :xs="24" :sm="24" :md="16" :lg="16">
-				<!-- 课程基本信息卡片 -->
-				<lay-card :bordered="false" class="course-info-card">
-					<!-- 课程标题和描述 -->
+			<div class="detailMain">
+				<el-card shadow="never" class="course-info-card">
 					<div class="course-header">
 						<h1 class="course-title">{{ course.cstitle }}</h1>
 						<div class="course-meta">
 							<span class="meta-item" v-if="course.cstime">
-								<lay-icon type="layui-icon-date"></lay-icon>
+								<el-icon><Calendar /></el-icon>
 								{{ course.cstime }}
 							</span>
 							<span class="meta-item" v-if="course.csnumber">
-								<lay-icon type="layui-icon-read"></lay-icon>
+								<el-icon><Reading /></el-icon>
 								{{ course.csnumber }} 人学习
 							</span>
 						</div>
 					</div>
-
-					<!-- 课程描述 -->
 					<div class="course-describe" v-if="course.csdescribe">
 						<div v-html="course.csdescribe" class="describe-content"></div>
 					</div>
-				</lay-card>
+				</el-card>
 
-				<!-- 课程详情内容 -->
-				<lay-card :bordered="false" class="course-content-card" v-if="course.cscontent || course.csdetail">
-					<lay-quote>课程详情</lay-quote>
+				<el-card shadow="never" class="course-content-card" v-if="course.cscontent || course.csdetail">
+					<template #header><span class="cardHead">课程详情</span></template>
 					<div class="detail-content">
 						<div v-html="course.cscontent || course.csdetail"></div>
 					</div>
-				</lay-card>
+				</el-card>
 
-				<!-- 课程课件列表 -->
-				<lay-card :bordered="false" class="course-lessons-card" v-if="lessons && lessons.length > 0">
-                    <courseTree :hideProgress="true" v-model:data="lessons"></courseTree>
-				</lay-card>
+				<el-card shadow="never" class="course-lessons-card" v-if="lessons && lessons.length > 0">
+					<template #header><span class="cardHead">课件列表</span></template>
+					<courseTree :hideProgress="true" v-model:data="lessons"></courseTree>
+				</el-card>
 
-				<lay-empty 
-					v-else-if="lessons && lessons.length === 0" 
-					description="暂无课件"
-					class="lessons-empty"
-				></lay-empty>
-			</lay-col>
+				<el-card shadow="never" class="course-lessons-card" v-else-if="lessons && lessons.length === 0">
+					<el-empty description="暂无课件"></el-empty>
+				</el-card>
+			</div>
 
 			<!-- 右侧：操作区域 -->
-			<lay-col :xs="24" :sm="24" :md="8" :lg="8">
-				<lay-card :bordered="false" class="course-action-card">
-					<!-- 课程状态 -->
+			<div class="detailSide">
+				<el-card shadow="never" class="course-action-card">
 					<div class="course-status">
-						<lay-result
+						<el-result
 							v-if="!isPurchased"
+							icon="warning"
 							title="未开通课程"
 							sub-title="购买后即可开始学习"
-                            describe=""
-                            status="failure"
-						>
-							<template #icon>
-								<lay-icon type="layui-icon-star" size="48px" color="#1E9FFF"></lay-icon>
-							</template>
-						</lay-result>
-						<lay-result
-							v-else
-							title="已开通课程"
-							sub-title="开始您的学习之旅吧"
-                            describe="开始您的学习之旅吧"
-						>
-							<template #icon>
-								<lay-icon type="layui-icon-ok-circle" size="48px" color="#5FB878"></lay-icon>
-							</template>
-						</lay-result>
+						></el-result>
+						<el-result v-else icon="success" title="已开通课程" sub-title="开始您的学习之旅吧"></el-result>
 					</div>
 
-					<!-- 操作按钮 -->
-					<div class="action-buttons" style="text-align: center;margin-bottom: 10px;">
-                        <lay-checkcard-group v-model="multiple" single v-if="!isPurchased">
-                            <template v-for="price in prices" :key="price.cpid">
-                                <lay-checkcard :value="price.cpid">
-                                    <template #title>
-                                        <div style="font-size: 18px;font-weight: 600;"> {{price.cpdays}}天</div>
-                                    </template>
-                                    <template #description>
-                                        <div style="text-align: left">仅需{{price.cpamount}}积分</div>
-                                    </template>
-                                </lay-checkcard>
-                            </template>
-                        </lay-checkcard-group>
-                        <lay-button type="primary" block size="lg" @click="handlePurchase" v-if="!isPurchased">
-							<lay-icon type="layui-icon-cart" style="margin-right: 5px;"></lay-icon>
+					<div class="action-buttons">
+						<div v-if="!isPurchased" class="priceList">
+							<div
+								v-for="price in prices"
+								:key="price.cpid"
+								class="priceCard"
+								:class="{ active: multiple === price.cpid }"
+								@click="multiple = price.cpid"
+							>
+								<div class="priceDays">{{ price.cpdays }}天</div>
+								<div class="priceAmount">仅需{{ price.cpamount }}积分</div>
+							</div>
+							<div v-if="prices.length === 0" class="priceEmpty">该课程暂未开放购买</div>
+						</div>
+						<el-button
+							type="primary"
+							class="w-full"
+							size="large"
+							:disabled="prices.length === 0"
+							@click="handlePurchase"
+							v-if="!isPurchased"
+						>
+							<el-icon style="margin-right:5px;"><ShoppingCart /></el-icon>
 							立即购买
-						</lay-button>
-						<lay-button type="primary" block size="lg" @click="setCourse()" v-else >
-							<lay-icon type="layui-icon-play" style="margin-right: 5px;"></lay-icon>
+						</el-button>
+						<el-button type="primary" class="w-full" size="large" @click="setCourse()" v-else>
+							<el-icon style="margin-right:5px;"><VideoPlay /></el-icon>
 							开始学习
-						</lay-button>
+						</el-button>
 					</div>
-				</lay-card>
-			</lay-col>
-		</lay-row>
+				</el-card>
+			</div>
+		</div>
 
-		<!-- 回到顶部 -->
-		<lay-backtop></lay-backtop>
-	</lay-card>
+		<el-empty v-else description="课程不存在或已下架"></el-empty>
+
+		<el-backtop></el-backtop>
+		</div>
+	</main>
 </template>
 
 <script>
 import courseApi from '@/framework/api/course.js';
-import baseMixin from "@/framework/mixins/baseMixin.js";
+import baseMixin from '@/framework/mixins/baseMixin.js';
 import courseTree from '@/views/components/desktop/CourseTree.vue';
-import examApi from "@/framework/api/exam.js";
+import frontBread from '@/views/components/desktop/menu/Bread.vue';
 
 export default {
 	mixins: [baseMixin],
 	data() {
 		return {
-            currentCategory:{},
+			currentCategory: {},
 			course: {},
 			lessons: [],
 			isPurchased: false,
 			csId: 0,
-            multiple:0,
-            prices:[{
-                cpid:1,
-                cpdays:30,
-                cpamount:100
-            },{
-                cpid:2,
-                cpdays:180,
-                cpamount:300
-            },{
-                cpid:3,
-                cpdays:360,
-                cpamount:500
-            }]
+			multiple: 0,
+			// 价格一律以后台配置（x2_course_price）为准，不内置任何默认档位：
+			// 没有配置就显示「暂未开放购买」并禁用按钮，避免展示买不成的假价格
+			prices: []
 		};
 	},
-    components:{
-        courseTree
-    },
+	components: {
+		courseTree,
+		frontBread
+	},
 	async mounted() {
 		this.csId = this.$route.params.csId || this.$route.query.csId || 0;
 		if (this.csId) {
@@ -157,62 +127,75 @@ export default {
 		}
 	},
 	methods: {
-		// 获取课程详情
 		async getData() {
 			await this.execute(async () => {
-                this.course = await courseApi.getSubject(this.csId);
-                await this.getCourseTree();
-                this.isPurchased = this.course.isPurchased??false;
-                this.prices = await courseApi.getSubjectPrice(this.csId);
+				this.course = await courseApi.getSubject(this.csId);
+				await this.getCourseTree();
+				this.isPurchased = this.course.isPurchased ?? false;
+				const prices = await courseApi.getSubjectPrice(this.csId);
+				this.prices = Array.isArray(prices) ? prices : [];
+				this.multiple = this.prices.length > 0 ? this.prices[0].cpid : 0;
 			}, null, '获取课程详情失败');
 		},
-        getCourseTree: async function() {
-            const data = await courseApi.getSubjectCourses(this.csId);
-            this.lessons = await courseApi.buildCourseTree(data);
-        },
-
-		// 购买课程
-        handlePurchase() {
-	        this.confirmOperate('确定要开通本课程吗？',async () => {
-                await courseApi.buySubject(this.multiple);
-                await this.getData();
-            },null,null);
-        },
-
-		// 开始学习
+		getCourseTree: async function () {
+			const data = await courseApi.getSubjectCourses(this.csId);
+			this.lessons = await courseApi.buildCourseTree(data);
+		},
+		handlePurchase() {
+			if (!this.multiple) {
+				this.$message?.warning?.('请先选择开通时长');
+				return;
+			}
+			this.confirmOperate('确定要开通本课程吗？', async () => {
+				await courseApi.buySubject(this.multiple);
+				await this.getData();
+			}, null, null);
+		},
 		setCourse() {
-            this.execute( async () =>{
-                await courseApi.setCourseSession(this.csId);
-                this.$router.push('/desktop/home/course/course');
-            },null,null);
-        },
+			this.execute(async () => {
+				await courseApi.setCourseSession(this.csId);
+				this.$router.push('/desktop/home/course/course');
+			}, null, null);
+		}
 	}
 };
 </script>
 
 <style scoped>
 .course-detail-page {
-	min-height: 100vh;
-	background: #f5f7fa;
+	min-height: calc(100vh - 168px);
 }
 
-/* 课程信息卡片 */
+.detailRow {
+	display: flex;
+	gap: 20px;
+	align-items: flex-start;
+}
+
+.detailMain {
+	flex: 1;
+	min-width: 0;
+}
+
+.detailSide {
+	width: 300px;
+	flex: 0 0 300px;
+}
+
 .course-info-card {
 	margin-bottom: 20px;
-	background: #fff;
-	border-radius: 4px;
-    padding:10px;
+	border-radius: 8px;
 }
 
 .course-header {
-	margin-bottom: 20px;
+	margin-bottom: 16px;
 }
 
 .course-title {
 	font-size: 20px;
 	font-weight: 600;
 	color: #333;
-	margin-bottom: 15px;
+	margin: 0 0 12px;
 	line-height: 2;
 }
 
@@ -231,28 +214,32 @@ export default {
 }
 
 .course-describe {
-	margin-top: 20px;
+	margin-top: 16px;
 }
 
 .describe-content {
-	font-size: 15px;
+	font-size: var(--pe-fs-base);
 	line-height: 1.8;
 	color: #666;
-	padding: 10px 0;
+	padding: 6px 0;
 }
 
-/* 课程详情内容 */
-.course-content-card {
+.course-content-card,
+.course-lessons-card {
 	margin-bottom: 20px;
-	background: #fff;
-	border-radius: 4px;
+	border-radius: 8px;
+}
+
+.cardHead {
+	font-weight: 600;
+	color: #303133;
 }
 
 .detail-content {
-	font-size: 15px;
+	font-size: var(--pe-fs-base);
 	line-height: 1.8;
 	color: #333;
-	padding: 10px 0;
+	padding: 6px 0;
 }
 
 .detail-content :deep(img) {
@@ -264,41 +251,69 @@ export default {
 	margin-bottom: 10px;
 }
 
-/* 课件列表 */
-.course-lessons-card {
-	margin-bottom: 20px;
-	background: #fff;
-	border-radius: 4px;
-}
-
-.lessons-empty {
-    margin: 0 0 20px;
-    background: #fff;
-	padding: 40px 0;
-}
-
-/* 操作区域 */
 .course-action-card {
-	background: #fff;
-	border-radius: 4px;
+	border-radius: 8px;
 	position: sticky;
 	top: 20px;
 }
 
 .course-status {
-	margin-bottom: 20px;
+	margin-bottom: 10px;
 	text-align: center;
 }
 
-.action-buttons {
-	margin-bottom: 20px;
+.priceList {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-bottom: 14px;
 }
 
-/* 加载状态 */
-.loading-spin {
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	min-height: 400px;
+.priceCard {
+	border: 1px solid #dcdfe6;
+	border-radius: 6px;
+	padding: 10px 14px;
+	cursor: pointer;
+	transition: all 0.2s;
+}
+
+.priceCard:hover {
+	border-color: var(--el-color-primary);
+}
+
+.priceCard.active {
+	border-color: var(--el-color-primary);
+	background: var(--el-color-primary-light-9);
+}
+
+.priceEmpty {
+	padding: 12px 14px;
+	border: 1px dashed #dcdfe6;
+	border-radius: 6px;
+	color: #909399;
+	font-size: 13px;
+	text-align: center;
+}
+
+.priceDays {
+	font-size: 18px;
+	font-weight: 600;
+	color: #303133;
+}
+
+.priceAmount {
+	font-size: 13px;
+	color: #909399;
+	margin-top: 4px;
+}
+
+@media (max-width: 900px) {
+	.detailRow {
+		flex-direction: column;
+	}
+	.detailSide {
+		width: 100%;
+		flex: none;
+	}
 }
 </style>

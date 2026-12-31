@@ -4,6 +4,19 @@ namespace PHPEMS\App\User\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * UserExpense 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $ueid
+ * @property string|null $uepassport
+ * @property int|null $ueuserid
+ * @property int|null $ueamount
+ * @property int|null $uebalance
+ * @property int|null $uetime
+ * @property string|null $uedescribe
+ */
 class UserExpense extends Model
 {
     protected static $dbName = 'mysql.default'; // 连接名
@@ -19,6 +32,7 @@ class UserExpense extends Model
     protected static $defaultValues = [
         'uepassport' => "",
         'ueamount' => 0,
+        'uebalance' => null,
         'uetime' => 0,
         'uedescribe' => "",
     ];
@@ -34,6 +48,7 @@ class UserExpense extends Model
     protected static $rules = [
         'uepassport' => 'string',
         'ueamount' => 'integer',
+        'uebalance' => 'integer',
         'uetime' => 'integer',
         'uedescribe' => 'string',
     ];

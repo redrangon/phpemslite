@@ -1,112 +1,111 @@
 <template>
-	<lay-card class="pagecontent">
-		<lay-card>
-			<lay-tab v-model="tabCurrent" type="brief">
-				<lay-tab-item id="1">
-					<template #title>
-						<span class="tabtitle">我的证书</span>
-					</template>
-					<lay-container>
-						<lay-card>
-							<lay-row space="20">
-								<lay-col xs="8" sm="8" v-for="(cert,cid) in dataSource" :key="cid">
-									<div class="plan-card pointer" @click="showCertImg(cert)">
-										<div class="plan-thumb">
-											<img :src="cert.cethumb" />
-										</div>
-										<div class="plan-content">
-											<h4 class="plan-title">{{ cert.cetitle }}</h4>
-											<div class="desc">
-												<span>到期时间：{{cert.cemexpirytime}}</span>
-											</div>
-										</div>
+	<div class="pagecontent">
+		<el-card shadow="never" class="blockCard">
+			<el-tabs v-model="tabCurrent">
+				<el-tab-pane label="我的证书" name="1">
+					<el-row :gutter="20">
+						<el-col :xs="6" :sm="6" v-for="(cert, cid) in dataSource" :key="cid">
+							<div class="plan-card pointer" @click="showCertImg(cert)">
+								<div class="plan-thumb">
+									<img :src="cert.cethumb" />
+								</div>
+								<div class="plan-content">
+									<h4 class="plan-title">{{ cert.cetitle }}</h4>
+									<div class="plan-status not-passed certDesc">
+										<span>到期时间：{{ cert.cemexpirytime }}</span>
 									</div>
-								</lay-col>
-							</lay-row>
-						</lay-card>
-						<lay-page v-if="dataSource && dataSource.length > page.limit" v-model="page.current"  :layout="layout" v-model:limit="page.limit" :total="page.total"  @change="pageChange" theme="blue"></lay-page>
-					</lay-container>
-				</lay-tab-item>
-			</lay-tab>
-		</lay-card>
-	</lay-card>
+								</div>
+							</div>
+						</el-col>
+					</el-row>
+					<el-empty v-if="!dataSource || dataSource.length === 0" description="暂无证书"></el-empty>
+					<div class="pagerBox" v-if="page.total > page.limit">
+						<el-pagination
+							background
+							layout="total, prev, pager, next, sizes, jumper"
+							:total="page.total"
+							:current-page="page.current"
+							:page-size="page.limit"
+							:page-sizes="[12, 20, 40, 80]"
+							@current-change="pageChange"
+							@size-change="sizeChange"
+						></el-pagination>
+					</div>
+				</el-tab-pane>
+			</el-tabs>
+		</el-card>
+
+		<el-image-viewer v-if="viewerVisible" :url-list="[viewerUrl]" @close="viewerVisible = false"></el-image-viewer>
+	</div>
 </template>
 <script>
 import certApi from '@/framework/api/cert.js';
-import {layer} from '@layui/layui-vue';
-import baseMixin from "@/framework/mixins/baseMixin.js";
-import {ref} from 'vue';
+import baseMixin from '@/framework/mixins/baseMixin.js';
+
 export default {
 	mixins: [baseMixin],
 	data() {
 		return {
-			dataSource:[],
-			tabCurrent:"1",
-			layout:['count', 'prev', 'page', 'next', 'refresh', 'skip'],
-			page:{
-				current:1,
-				total:1,
-				limit:9
-			},
-		}
+			dataSource: [],
+			tabCurrent: '1',
+			viewerVisible: false,
+			viewerUrl: '',
+			page: {
+				current: 1,
+				total: 0,
+				limit: 9
+			}
+		};
 	},
 	async mounted() {
-		await this.getData()
+		await this.getData();
 	},
-	methods:{
-		getData:async function(){
-			await this.execute(async() => {
+	methods: {
+		getData: async function () {
+			await this.execute(async () => {
 				const data = await certApi.getMyCertList({
-					page:this.page.current,
-					limit:this.page.limit
+					page: this.page.current,
+					limit: this.page.limit
 				});
 				this.page.current = data.page;
-				this.page.limit = data.limit
-				this.page.total = data.total
+				this.page.limit = data.limit;
+				this.page.total = data.total;
 				this.dataSource = data.data;
-			},null,null)
+			}, null, null);
 		},
-		pageChange:function({current,limit}){
-			this.page.current = current
-			this.page.limit = limit
-			this.getData()
+		pageChange: function (current) {
+			this.page.current = current;
+			this.getData();
 		},
-		showCertImg:function(cert){
-			this.execute(async() => {
+		sizeChange: function (limit) {
+			this.page.limit = limit;
+			this.page.current = 1;
+			this.getData();
+		},
+		showCertImg: async function (cert) {
+			await this.execute(async () => {
 				const data = await certApi.getMyCertImage(cert.cemid);
-				layer.photos({
-					imgList:[{src:data.image,alt:cert.cetitle}]
-				})
-			},null,null)
+				if (data && data.image) {
+					this.viewerUrl = data.image;
+					this.viewerVisible = true;
+				}
+			}, null, null);
 		}
 	}
-}
+};
 </script>
 <style scoped>
-.tabtitle{
-	font-size: 16px;;
-	padding-left:20px;
-	padding-right: 20px;
-}
-.certcard{
-	line-height:30px;
-	background:#FFFFFF;
+.blockCard {
+	margin-bottom: 12px;
 	border-radius: 10px;
-	cursor: pointer;
 }
-.certcard h4{
-	color:#666666;
-	font-size:16px;
-	line-height:40px;
-	margin-top: 10px;
-	font-weight: 800;
-	height:40px;
-	overflow:hidden;
+.certDesc {
+	font-size: 13px;
+	padding: 6px 10px;
 }
-.certcard .desc{
-	color: #999999;
-	height:30px;
-	line-height:30px;
-	overflow:hidden;
+.pagerBox {
+	display: flex;
+	justify-content: center;
+	padding: 20px 0 6px;
 }
 </style>

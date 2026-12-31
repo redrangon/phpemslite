@@ -24,12 +24,14 @@ class Task extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -41,8 +43,6 @@ class Task extends Controller implements ControllerInterface
     {
         // 获取请求数据
         $data = [];
-
-        // TODO: 实现添加逻辑
         // 示例：
         // $model = Task::fill($data);
         // if(!$model->save()) error(['error' => '添加失败']);
@@ -55,7 +55,6 @@ class Task extends Controller implements ControllerInterface
      */
     public function modify():array
     {
-        // TODO: 实现修改逻辑
         // 示例：
         // $id = $this->request->id;
         // $model = Task::find($id);
@@ -74,7 +73,6 @@ class Task extends Controller implements ControllerInterface
      */
     public function delete():array
     {
-        // TODO: 实现删除逻辑
         // 示例：
         // $ids = $this->request->ids;
         // if(empty($ids)) error(['error' => '未选择要删除的记录']);
@@ -88,7 +86,6 @@ class Task extends Controller implements ControllerInterface
      */
     public function Data(): array
     {
-        // TODO: 实现数据查询逻辑
         // 示例：
         $query = \PHPEMS\App\Task\Service\Model\Task::getQuery()->orderBy('taskid', 'DESC');
         $page = $this->request->page ?? 1;
@@ -115,3 +112,4 @@ class Task extends Controller implements ControllerInterface
         return [];
     }
 }
+

@@ -1,20 +1,24 @@
 <template>
-    <div style='width:240px;height:180px;border:1px dotted #DDDDDD;padding:2px;position:relative;'>
-	    <div v-if="loading">
-		    <lay-loading></lay-loading>
+    <div class="thumbBox">
+	    <div v-if="loading" class="thumbLoading">
+		    <el-icon class="is-loading"><Loading /></el-icon>
 	    </div>
-	    <img :src="url?url:defaulturl" @click="upload_handler" style="width: 100%;height:100%;object-fit: cover;" v-else>
-	    <span style="position: absolute;right:5px;top:5px;z-index:99;font-size: 16px;" @click.stop="clearThumb">
-		    <lay-icon type="layui-icon-clear"></lay-icon>
+	    <img v-if="url" :src="url" @click="upload_handler" class="thumbImg">
+	    <div v-else class="thumbEmpty" @click="upload_handler">
+		    <el-icon><Plus /></el-icon>
+		    <span>点击上传</span>
+	    </div>
+	    <span class="thumbClear" @click.stop="clearThumb">
+		    <el-icon><Delete /></el-icon>
 	    </span>
     </div>
 </template>
 <script>
 import attachApi from "@/framework/api/attach.js";
-import {layer} from '@layui/layui-vue';
+import {ElMessage} from 'element-plus';
 import {ref} from 'vue';
 export default {
-	props:['src'],
+	props:['src','scope'],
 	emits: ['update:src'],
     name:'myThumb',
     data(){
@@ -36,6 +40,7 @@ export default {
 			input.onchange = async() => {
 				const formData = new FormData();
 				formData.append('api','upload');
+				formData.append('scope', this.scope || 'public');
 				formData.append('file', input.files[0], input.files[0].name );
 				try{
 					let res = await attachApi.upload(formData,{
@@ -43,10 +48,11 @@ export default {
 							this.loading = true;
 						}
 					});
-					this.url = res.path ??null;
+					// private 附件返回带鉴权的下载地址，public 返回可直接访问的路径
+					this.url = res.url ?? res.path ?? null;
 				}catch (e) {
 					this.url = null;
-					layer.msg('上传失败，请稍后重试')
+					ElMessage.error('上传失败，请稍后重试');
 				}finally {
 					this.loading = false;
 				}
@@ -66,3 +72,49 @@ export default {
 	}
 }
 </script>
+<style scoped>
+.thumbBox {
+	width: 240px;
+	height: 180px;
+	border: 1px dotted #dddddd;
+	padding: 2px;
+	position: relative;
+	box-sizing: border-box;
+}
+.thumbLoading {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--el-color-primary);
+	font-size: 22px;
+}
+.thumbImg {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	cursor: pointer;
+}
+.thumbEmpty {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	color: var(--el-text-color-secondary);
+	font-size: 13px;
+	cursor: pointer;
+	background: var(--el-fill-color-lighter);
+}
+.thumbClear {
+	position: absolute;
+	right: 5px;
+	top: 5px;
+	z-index: 99;
+	font-size: 16px;
+	cursor: pointer;
+}
+</style>

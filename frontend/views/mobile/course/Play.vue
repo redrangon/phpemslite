@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
         <van-nav-bar :title="subject.cstitle" left-arrow @click-left="$router.go(-1)"  placeholder fixed/>
 		<div class="card-container" v-if="courseId > 0">
 	        <template v-if="showFace">
@@ -34,7 +34,18 @@
                         </div>
                     </template>
                     <template v-else-if="course.coursemodule === 'pdf'">
-                        <VueOfficePdf :src="course.coursepath"/>
+                        <PdfViewer :src="course.coursepath" />
+                    </template>
+                    <template v-else-if="course.coursemodule === 'yaml'">
+                        <div style="background:#fff">
+                            <ScriptCoursePlayer
+                                :key="courseId"
+                                :courseid="Number(courseId)"
+                                mode="study"
+                                @complete="onScriptComplete"
+                                @error="onScriptError"
+                            />
+                        </div>
                     </template>
                     <template v-else-if="!courseId">
                         <van-cell title-style="flex: 1;min-width: 0;" center>
@@ -65,13 +76,18 @@
 
 <script>
 import courseApi from '@/framework/api/course.js';
-import {ref} from 'vue';
-import myPlayer from '@/views/components/mobile/Player.vue';
 import myCamera from '@/views/components/mobile/Camera.vue';
 import courseTree from '@/views/components/mobile/CourseTree.vue';
 import MarkDownView from "@/views/components/mobile/MarkDownView.vue";
-import VueOfficePdf from '@vue-office/pdf'
 import baseMixin from "@/framework/mixins/baseMixin.js";
+import { contentWidth, contentHeight16x9 } from '@/framework/utils/layout.js';
+import { makeAsyncCourseware } from '@/views/components/share/AsyncCourseware.js';
+
+// 课件区三种大体积组件改为异步：PDF（约 2.9MB）、video.js（约 0.7MB）、脚本播放器
+// 只在切到对应 coursemodule 时才下载，详见 components/share/AsyncCourseware.js
+const myPlayer = makeAsyncCourseware(() => import('@/views/components/mobile/Player.vue'));
+const PdfViewer = makeAsyncCourseware(() => import('@/views/components/share/PdfViewer.vue'));
+const ScriptCoursePlayer = makeAsyncCourseware(() => import('@/views/components/share/ScriptCoursePlayer.vue'));
 export default {
 	mixins: [baseMixin],
     data() {
@@ -91,8 +107,9 @@ export default {
 			showFace:false,
             showLessons:false,
 			player:null,
-            width:document.documentElement.clientWidth - 22,
-            height:(document.documentElement.clientWidth - 22) * 9 /16,
+            // data() 阶段 DOM 还没渲染，先按视口估算；mounted 里用 contentWidth() 实测覆盖
+            width:contentWidth(),
+            height:contentHeight16x9(contentWidth()),
         };
     },
     components:{
@@ -100,7 +117,8 @@ export default {
 	    myCamera,
 	    courseTree,
 	    MarkDownView,
-	    VueOfficePdf
+	    PdfViewer,
+	    ScriptCoursePlayer
 	},
     async mounted() {
 	    try{
@@ -111,8 +129,25 @@ export default {
 	    }catch(e){
 		    this.$router.push('/mobile/core/myplan');
 	    }
+	    // 渲染完成后按容器实测宽度校正播放器尺寸，并跟随视口变化重算
+	    this.measurePlayer();
+	    window.addEventListener('resize', this.measurePlayer);
+	},
+	beforeUnmount() {
+		window.removeEventListener('resize', this.measurePlayer);
 	},
     methods: {
+	    measurePlayer() {
+		    const width = contentWidth();
+		    const height = contentHeight16x9(width);
+		    if (width === this.width && height === this.height) return;
+		    this.width = width;
+		    this.height = height;
+		    // Player.vue 对 settings 是 deep watch，对象一变就重建播放器；source 未就绪时不动
+		    if (this.settings && this.settings.source) {
+			    this.settings = { ...this.settings, width, height };
+		    }
+	    },
         getData:async function(){
             this.loading = true;
 	        if(this.courseId > 0)
@@ -166,6 +201,12 @@ export default {
 			    })
 			    await this.getCourseTree();
 		    },null,null);
+	    },
+	    onScriptComplete: async function () {
+		    await this.finish();
+	    },
+	    onScriptError: function (e) {
+		    this.$toast ? this.$toast.fail(e?.message || '脚本课件加载失败') : this.$message?.error(e?.message || '脚本课件加载失败');
 	    },
 	    faceVerify:async function(face)
 	    {

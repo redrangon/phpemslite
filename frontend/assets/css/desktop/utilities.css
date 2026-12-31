@@ -1,0 +1,43 @@
+/**
+ * 工具类（只放"到处都在写、但没必要进组件样式"的尺寸与对齐）
+ *
+ * 由来：旧代码有 614 处内联 style，其中 240 处只是给 el-input / el-select 定宽。
+ * 这些宽度收进 wNNN 工具类，页面不再写 style="width:160px"。
+ * 复合内联样式（margin/padding/color 混写）不在此列，按页面批次处理。
+ */
+
+/* ===== 宽度 ===== */
+.w-full { width: 100%; }
+
+.w60  { width: 60px; }
+.w64  { width: 64px; }
+.w80  { width: 80px; }
+.w90  { width: 90px; }
+.w100 { width: 100px; }
+.w110 { width: 110px; }
+.w120 { width: 120px; }
+.w130 { width: 130px; }
+.w140 { width: 140px; }
+.w150 { width: 150px; }
+.w160 { width: 160px; }
+.w180 { width: 180px; }
+.w200 { width: 200px; }
+.w220 { width: 220px; }
+.w240 { width: 240px; }
+.w250 { width: 250px; }
+.w260 { width: 260px; }
+.w280 { width: 280px; }
+.w300 { width: 300px; }
+.w320 { width: 320px; }
+.w360 { width: 360px; }
+.w400 { width: 400px; }
+.w440 { width: 440px; }
+.w480 { width: 480px; }
+.w520 { width: 520px; }
+.w600 { width: 600px; }
+
+/* 后台列表里的缩略图上传位：原先是 style="width:160px;height:120px" */
+.thumb-box {
+    width: 160px;
+    height: 120px;
+}

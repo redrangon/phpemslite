@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
         <van-nav-bar :title="content.contenttitle" left-arrow @click-left="$router.go(-1)"  placeholder fixed/>
 		<div class="card-container">
 	        <van-cell-group>
@@ -15,6 +15,7 @@
 import baseMixin from "@/framework/mixins/baseMixin.js";
 import contentApi from "@/framework/api/content.js";
 export default {
+	name: 'MobileContentDetail',
 	mixins: [baseMixin],
     data() {
         return {

@@ -26,11 +26,13 @@ class Price extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -86,8 +88,7 @@ class Price extends Controller implements ControllerInterface
             'cpamount' => $this->request->cpamount??null,
         ];
         $model = CoursePrice::fillWithInit($data);
-        $result = $model->toValidate();
-        if($result !== true)return $result;
+        $model->toValidate();
         if(!$model->save()) error(['error' => '添加失败']);
         return ['msg' => '添加成功'];
     }

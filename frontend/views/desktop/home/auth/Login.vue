@@ -1,57 +1,70 @@
 <template>
-	<lay-space direction="vertical" fill wrap class="login_box">
-		<h2 style="text-align: center;color:#FFFFFF;font-size:18px;">账号登录</h2>
-		<lay-form :model="model" :pane="false" size="md" labelWidth="80" class="form" ref="loginForm">
-			<lay-form-item class="formitem" prop="username" required error-message="请输入用户名">
-				<lay-input prefix-icon="layui-icon-username" size="lg"  v-model="model.username" placeholder="请输入用户名" autocomplete="username"></lay-input>
-			</lay-form-item>
-			<lay-form-item class="formitem" prop="userpassword" required :rules="{type:'string',min:6,max:16}" error-message="密码必须为6-16个字符串">
-				<lay-input prefix-icon="layui-icon-password" size="lg"  v-model="model.userpassword" type="password" password placeholder="请输入密码" autocomplete="userpassword"></lay-input>
-			</lay-form-item>
-			<lay-form-item required error-message="请输入验证码" prop="randcode">
-				<lay-row space="5">
-					<lay-col sm="14" xs="14">
-						<lay-input prefix-icon="layui-icon-chat" size="lg" v-model="model.randcode" placeholder="请输入验证码" autocomplete="off"></lay-input>
-					</lay-col>
-					<lay-col sm="10" xs="10">
-						<img style="width:120px;height:42px;" :src="randImage" @click="getRandCode" />
-					</lay-col>
-				</lay-row>
-			</lay-form-item>
-			<lay-form-item class="btns">
-				<lay-space direction="vertical" fill wrap size="md">
-					<lay-button type="normal" fluid @click="submit" :loading="loading">登录</lay-button>
-					<lay-row v-if="settings.closeregist">
-						<lay-col sm="24" xs="24">
-							<router-link to="/desktop/home/auth/forget" style="color:#FFFFFF;float:right">忘记密码</router-link>
-						</lay-col>
-					</lay-row>
-					<lay-row v-else>
-						<lay-col sm="12" xs="12"><router-link to="/desktop/home/auth/register" style="color:#FFFFFF;">注册新账号</router-link></lay-col>
-						<lay-col sm="12" xs="12" style="text-align: right;"><router-link to="/desktop/home/auth/forget" style="color:#FFFFFF;">忘记密码</router-link></lay-col>
-					</lay-row>
-				</lay-space>
-			</lay-form-item>
-		</lay-form>
-	</lay-space>
+	<div class="login_box">
+		<h2 class="login_caption">账号登录</h2>
+		<el-form ref="loginForm" :model="model" :rules="rules" size="large" class="form" @submit.prevent>
+			<el-form-item prop="username">
+				<el-input v-model="model.username" placeholder="请输入用户名" autocomplete="username">
+					<template #prefix><el-icon><User /></el-icon></template>
+				</el-input>
+			</el-form-item>
+			<el-form-item prop="userpassword">
+				<el-input v-model="model.userpassword" type="password" show-password placeholder="请输入密码"
+					autocomplete="userpassword">
+					<template #prefix><el-icon><Lock /></el-icon></template>
+				</el-input>
+			</el-form-item>
+			<el-form-item prop="randcode">
+				<el-row :gutter="10" class="fullRow">
+					<el-col :span="14">
+						<el-input v-model="model.randcode" placeholder="请输入验证码" autocomplete="off">
+							<template #prefix><el-icon><ChatDotRound /></el-icon></template>
+						</el-input>
+					</el-col>
+					<el-col :span="10">
+						<img class="randImg" :src="randImage" alt="验证码" @click="getRandCode" />
+					</el-col>
+				</el-row>
+			</el-form-item>
+			<el-form-item>
+				<div class="btns">
+					<el-button type="primary" class="blockBtn" :loading="loading" @click="submit">登录</el-button>
+					<div class="links">
+						<router-link v-if="!settings.closeregist" to="/desktop/home/auth/register">注册新账号</router-link>
+						<span v-else></span>
+						<router-link to="/desktop/home/auth/forget">忘记密码</router-link>
+					</div>
+				</div>
+			</el-form-item>
+		</el-form>
+	</div>
 </template>
 <script setup>
-import {layer} from '@layui/layui-vue';
-import { useRouter } from 'vue-router';
+import {ElMessage} from 'element-plus';
+import { useRouter, useRoute } from 'vue-router';
 import userApi from '@/framework/api/user.js';
 import authApi from '@/framework/api/auth.js';
 import utilsApi from '@/framework/api/utils.js';
 import {ref,onMounted} from 'vue';
 import {useAuthStore} from "@/stores/auth.js";
+import { describeError } from '@/framework/http';
 
 const authStore = useAuthStore();
 const router = useRouter();
+const route = useRoute();
 const model = ref({
 	username: '',
 	userpassword: '',
 	randcode: '',
 	randid:''
 });
+const rules = {
+	username: [{required: true, message: '请输入用户名', trigger: 'blur'}],
+	userpassword: [
+		{required: true, message: '请输入密码', trigger: 'blur'},
+		{min: 6, max: 16, message: '密码必须为6-16个字符串', trigger: 'blur'}
+	],
+	randcode: [{required: true, message: '请输入验证码', trigger: 'blur'}]
+};
 const loginForm = ref(null);
 const settings = ref({
 	closeregist: false
@@ -59,27 +72,33 @@ const settings = ref({
 const loading = ref(false);
 const randImage = ref('');
 const submit = async function () {
-	loginForm.value.validate().then(async (res) => {
-		try{
-			const authData = await authApi.login({
-				username: model.value.username,
-				password: model.value.userpassword,
-				captcha: model.value.randcode,
-				captchaId: model.value.randid
-			});
-			layer.msg('登录成功');
-            authStore.updateToken(authData.token);
-			await authStore.getCurrentUser();
-			await router.push('/desktop/home');
-		} catch (e) {
-			layer.msg(e.error??'登录失败');
-			await getRandCode();
-		}finally {
-			loading.value = false;
-		}
-	}).catch(res => {
-		//
-	});
+	if (loading.value) return;
+	const valid = await loginForm.value.validate().catch(() => false);
+	if (!valid) return;
+	loading.value = true;
+	try{
+		const authData = await authApi.login({
+			username: model.value.username,
+			password: model.value.userpassword,
+			captcha: model.value.randcode,
+			captchaId: model.value.randid
+		});
+		// 单设备会话：本次登录顶掉了其他设备
+		if (authData.kicked) ElMessage.warning('已退出其他设备上的登录');
+		else ElMessage.success('登录成功');
+		authStore.updateToken(authData.token);
+		await authStore.getCurrentUser();
+		// 被守卫拦下来时带过来的原地址，只接受站内绝对路径
+		const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/')
+			? route.query.redirect
+			: '/desktop/home';
+		await router.replace(redirect);
+	} catch (e) {
+		ElMessage.error(describeError(e, '登录失败'));
+		await getRandCode();
+	}finally {
+		loading.value = false;
+	}
 };
 const getRandCode = async () => {
 	try{
@@ -88,21 +107,55 @@ const getRandCode = async () => {
 		model.value.randid = res.id;
 	}
 	catch (e) {
-		layer.msg(e.msg??'获取验证码失败');
+		ElMessage.error(e.error ?? e.msg ?? '获取验证码失败');
 	}
 };
 onMounted(async() => {
-	layer.closeAll();
+	ElMessage.closeAll();
 	settings.value = await userApi.getRegisterSetting();
 	await getRandCode();
 })
 </script>
 <style scoped>
 @import "@/assets/css/desktop/auth.css";
-.textinfo{
-	padding:10px 0px;
-	background-color: rgba(0,0,0,0.3);
-	color:#FFFFFF;
+.login_caption{
+	margin:0 0 8px;
 	text-align: center;
+	color:#FFFFFF;
+	font-size:18px;
+    line-height: 3;
+}
+.form :deep(.el-form-item){
+	margin-bottom:22px;
+}
+.fullRow{
+	width:100%;
+}
+.randImg{
+	width:100%;
+	height:40px;
+	border-radius:3px;
+	cursor:pointer;
+	display:block;
+	object-fit:cover;
+}
+.btns{
+	width:100%;
+}
+.blockBtn{
+	width:100%;
+}
+.links{
+	margin-top:14px;
+	display:flex;
+	justify-content:space-between;
+}
+.links a{
+	color:#FFFFFF;
+	font-size:13px;
+	text-decoration:none;
+}
+.links a:hover{
+	text-decoration:underline;
 }
 </style>

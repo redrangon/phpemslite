@@ -39,7 +39,7 @@ class Mailer implements MessengerInterface
     public function send(string $to, array $message):bool
     {
         $this->initMailer();
-		$this->mailer->addAddress($to, '张三');
+		$this->mailer->addAddress($to, $to);
 		$this->mailer->Subject = $message['subject'];
 		$this->mailer->Body = $message['content'];
 		$this->mailer->AltBody = $message['content'];
@@ -56,7 +56,7 @@ class Mailer implements MessengerInterface
         return self::$instance;
     }
 
-    static public function sendMessage(string $to, array $message): bool | Error
+    static public function sendMessage(string $to, array $message): bool
     {
         return self::getInstance()->send($to, $message);
     }

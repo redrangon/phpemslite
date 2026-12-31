@@ -25,12 +25,14 @@ class Index extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -59,7 +61,7 @@ class Index extends Controller implements ControllerInterface
     public function index(): array
     {
         $user = $this->request->getUser();
-        if(!$user)error(['code' => 310]);
+        if(!$user)error(['error' => '请您先登录','code' => 401,'errcode' => 'auth.required']);
         return [
             'userid' => $user->userid,
             'username' => $user->username,

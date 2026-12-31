@@ -2,7 +2,7 @@
 	<div class="courseTree-node" @click.stop v-show="node.visible" :class="{'is-expanded': expanded,'is-current': node.isCurrent,'is-hidden': !node.visible,'is-disabled': node.disabled,}" role="treeitem">
 		<div class="courseTree-node__content" :style="{ 'padding-left': (node.level - 1) * tree.indent + 'px' }" @click.stop="handleContentClick">
 			<div @click.stop="handleExpandIconClick" :class="[ { 'is-leaf': node.isLeaf, expanded: !node.isLeaf && expanded }, 'courseTree-node__expand-icon', ]">
-				<lay-icon type="layui-icon-right" v-if="!node.isLeaf"></lay-icon>
+				<el-icon v-if="!node.isLeaf"><ArrowRight /></el-icon>
 			</div>
 			<div class="courseTree-node__label" v-if="node.coursemodule === 'dir'">
 				{{node.coursetitle}}
@@ -10,10 +10,10 @@
 			<div class="courseTree-node__label" v-else>
 				<a href="javascript:;" hover-class="none">
 					<div class="intro paddinglr">
-						<lay-icon type="layui-icon-list" v-if="node.coursemodule === 'html'" style="margin-right: 8px;"></lay-icon>
-						<lay-icon type="layui-icon-play" v-if="node.coursemodule === 'video'" style="margin-right: 8px;"></lay-icon>
-						<lay-icon type="layui-icon-file-b" v-if="node.coursemodule === 'pdf'" style="margin-right: 8px;"></lay-icon>
-						<lay-icon type="layui-icon-file-b" v-if="node.coursemodule === 'md'" style="margin-right: 8px;"></lay-icon>
+						<el-icon v-if="node.coursemodule === 'html'" style="margin-right: 8px;"><List /></el-icon>
+						<el-icon v-if="node.coursemodule === 'video'" style="margin-right: 8px;"><VideoPlay /></el-icon>
+						<el-icon v-if="node.coursemodule === 'pdf'" style="margin-right: 8px;"><Files /></el-icon>
+						<el-icon v-if="node.coursemodule === 'md'" style="margin-right: 8px;"><Files /></el-icon>
 						{{node.coursetitle}}
 					</div>
 				</a>

@@ -1,0 +1,163 @@
+/*
+ * 脚本课程播放器骨架样式（头部 / 主体 / 底部 / 状态 / 响应式）。
+ *
+ * 变量在 tokens.css 的 `.scScope`，块级样式在各自块组件里。
+ * 统一 sc- 前缀、随主组件非 scoped 引入一次。
+ */
+
+.scPlayer {
+	display: flex;
+	flex-direction: column;
+	background: #fff;
+	border-radius: var(--sc-radius);
+	min-height: 0;
+}
+
+/* ---------- 头部 ---------- */
+.scPlayerHead {
+	padding: 16px 20px 12px;
+	border-bottom: 1px solid var(--sc-border);
+	background: #fff;
+	border-radius: var(--sc-radius) var(--sc-radius) 0 0;
+}
+.scPlayerTitles {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+.scPlayerCourse {
+	font-size: 16px;
+	font-weight: 600;
+}
+.scPlayerScene {
+	font-size: 13px;
+	color: var(--sc-text-weak);
+}
+.scPlayerMeta {
+	margin-top: 6px;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+	font-size: 12px;
+	color: var(--sc-text-weak);
+}
+.scBar {
+	flex: 1;
+	min-width: 120px;
+	height: 6px;
+	border-radius: 3px;
+	background: #eef1f4;
+	overflow: hidden;
+}
+.scBarFill {
+	height: 100%;
+	border-radius: 3px;
+	background: var(--sc-primary);
+	transition: width 0.25s ease;
+}
+.scTtsBtn {
+	border: 1px solid var(--sc-border);
+	background: #fff;
+	color: var(--sc-text);
+	border-radius: 14px;
+	padding: 2px 12px;
+	font-size: 12px;
+	cursor: pointer;
+}
+.scTtsBtn:hover:not(:disabled) {
+	border-color: var(--sc-primary);
+	color: var(--sc-primary);
+}
+.scTtsBtn:disabled {
+	cursor: default;
+	opacity: 0.6;
+}
+/* 朗读音频只出声、不露 UI：display:none 不影响播放，播放态由左侧按钮文案承担 */
+.scPlayerAudio {
+	display: none;
+}
+
+/* ---------- 主体 ---------- */
+.scPlayerBody {
+	flex: 1;
+	overflow-y: auto;
+	padding: 20px;
+	min-height: 0;
+}
+.scStepTitle {
+	margin: 0 0 4px;
+	font-size: 18px;
+	font-weight: 600;
+}
+.scStepSummary {
+	margin: 0 0 16px;
+	font-size: 13px;
+	color: var(--sc-text-weak);
+}
+.scBlocks {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/* ---------- 底部导航 ---------- */
+.scPlayerFoot {
+	padding: 12px 20px;
+	border-top: 1px solid var(--sc-border);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	background: #fff;
+	border-radius: 0 0 var(--sc-radius) var(--sc-radius);
+}
+.scFootSteps {
+	font-size: 12px;
+	color: var(--sc-text-weak);
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.scFootActions { display: flex; gap: 8px; }
+
+/* ---------- 状态 ---------- */
+.scState {
+	padding: 48px 20px;
+	text-align: center;
+	color: var(--sc-text-weak);
+	font-size: 14px;
+}
+.scStateTitle {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--sc-text);
+	margin-bottom: 6px;
+}
+.scState .scBtn { margin-top: 14px; }
+.scNotice {
+	margin: 0 20px 12px;
+	padding: 8px 12px;
+	border-radius: var(--sc-radius);
+	background: #fdf6ec;
+	color: #b88230;
+	font-size: 13px;
+}
+
+/* ---------- 移动端 ---------- */
+@media (max-width: 768px) {
+	.scPlayer { border-radius: 0; }
+	.scPlayerHead { padding: 12px 14px 10px; border-radius: 0; }
+	.scPlayerBody { padding: 14px; }
+	.scPlayerFoot {
+		padding: 10px 14px;
+		border-radius: 0;
+		flex-wrap: wrap;
+	}
+	.scFootActions { width: 100%; }
+	.scFootActions .scBtn { flex: 1; }
+	.scStepTitle { font-size: 16px; }
+	.scScope { font-size: 14px; }
+}

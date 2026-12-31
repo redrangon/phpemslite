@@ -5,16 +5,23 @@
 	"version": "1.0.0",
 	"scripts": {
 		"dev": "vite",
-		"build": "vite build",
-		"preview": "vite preview"
+		"build": "vite build && node scripts/copy-pdfjs-assets.mjs",
+		"preview": "vite preview",
+		"sync:pdfjs": "node scripts/copy-pdfjs-assets.mjs",
+		"lint:js": "eslint frontend",
+		"lint:js:fix": "eslint frontend --fix",
+		"format": "prettier --write \"frontend/**/*.{js,vue,css}\"",
+		"format:check": "prettier --check \"frontend/**/*.{js,vue,css}\"",
+		"check:all": "npm run lint:js && npm run build"
 	},
 	"dependencies": {
-		"@layui/layui-vue": "^2.23.3",
-		"@vue-office/pdf": "^2.0.10",
+		"@element-plus/icons-vue": "^2.3.2",
 		"@wangeditor/editor": "^5.1.23",
 		"@wangeditor/editor-for-vue": "^5.1.12",
 		"axios": "1.15.0",
 		"crypto-js": "^4.2.0",
+		"element-plus": "^2.14.9",
+		"pdfjs-dist": "4.10.38",
 		"pinia": "^3.0.4",
 		"pinia-plugin-persistedstate": "^4.7.1",
 		"sortablejs": "^1.15.2",
@@ -27,7 +34,13 @@
 		"vue-router": "^4.6.4"
 	},
 	"devDependencies": {
+		"@eslint/js": "^9.39.5",
 		"@vitejs/plugin-vue": "^5.1.4",
+		"eslint": "^9.39.4",
+		"eslint-config-prettier": "^9.1.2",
+		"eslint-plugin-vue": "^9.33.0",
+		"globals": "^15.15.0",
+		"prettier": "^3.10.3",
 		"vite": "^5.4.11",
 		"vite-plugin-wasm": "^3.6.0"
 	}

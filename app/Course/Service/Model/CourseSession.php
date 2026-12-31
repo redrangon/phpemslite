@@ -4,6 +4,16 @@ namespace PHPEMS\App\Course\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * CourseSession 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $csnid
+ * @property string|null $csnpassport
+ * @property int|null $csncsid
+ * @property int|null $csnfadtime
+ */
 class CourseSession extends Model
 {
     protected static $dbName = 'mysql.default'; // 连接名

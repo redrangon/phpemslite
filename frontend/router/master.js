@@ -373,6 +373,18 @@ export default [
                 },
             },
             {
+                path: 'stats',
+                component: () => import('@/views/desktop/master/exam/Stats.vue'),
+                meta:{
+                    menu:"22",
+                    breadcrumb: (route) => [
+                        { title: '首页', path: '/desktop/master' },
+                        { title: '考试', path: '/desktop/master/exam' },
+                        { title: '考试统计', path: '/desktop/master/exam/stats' }
+                    ]
+                },
+            },
+            {
                 path: 'basic',
                 component: () => import('@/views/desktop/master/exam/Basic.vue'),
                 meta:{
@@ -734,6 +746,18 @@ export default [
                         { title: '订单管理', path: '/desktop/master/trade/order' }
                     ]
                 }
+            },
+            {
+                path: 'setting',
+                component: () => import('@/views/desktop/master/trade/Setting.vue'),
+                meta: {
+                    menu: "3",
+                    breadcrumb: (route) => [
+                        { title: '首页', path: '/desktop/master' },
+                        { title: '交易', path: '/desktop/master/trade' },
+                        { title: '支付设置', path: '/desktop/master/trade/setting' }
+                    ]
+                }
             }
         ]
     },
@@ -783,6 +807,223 @@ export default [
                     ]
                 },
             },
+        ]
+    },
+{
+        path: 'plugin',
+        component: () => import('@/views/desktop/master/plugin/Index.vue'),
+        meta: {
+            module: "plugin"
+        },
+        children: [
+            {
+                path: '',
+                component: () => import('@/views/desktop/master/plugin/Home.vue'),
+                meta: {
+                    menu: "1",
+                    breadcrumb: (route) => [
+                        { title: '首页', path: '/desktop/master' },
+                        { title: '插件管理', path: '/desktop/master/plugin' }
+                    ]
+                }
+            },
+            {
+                path: 'module',
+                component: () => import('@/views/desktop/master/plugin/Module.vue'),
+                meta: {
+                    menu: "2",
+                    breadcrumb: (route) => [
+                        { title: '首页', path: '/desktop/master' },
+                        { title: '插件管理', path: '/desktop/master/plugin' },
+                        { title: '插件列表', path: '/desktop/master/plugin/module' }
+                    ]
+                }
+            },
+            {
+                path: 'hook',
+                component: () => import('@/views/desktop/master/plugin/Hook.vue'),
+                meta: {
+                    menu: "3",
+                    breadcrumb: (route) => [
+                        { title: '首页', path: '/desktop/master' },
+                        { title: '插件管理', path: '/desktop/master/plugin' },
+                        { title: '钩滤清单', path: '/desktop/master/plugin/hook' }
+                    ]
+                }
+            }
+        ]
+    },
+    {
+        path: 'audit',
+        component: () => import('@/views/desktop/master/audit/Index.vue'),
+        meta: {
+            module: "audit"
+        },
+        children: [
+            {
+                path: '',
+                component: () => import('@/views/desktop/master/audit/Home.vue'),
+                meta: {
+                    menu: "1",
+                    breadcrumb: (route) => [
+                        { title: '首页', path: '/desktop/master' },
+                        { title: '安全审计', path: '/desktop/master/audit' }
+                    ]
+                }
+            },
+            {
+                path: 'log',
+                component: () => import('@/views/desktop/master/audit/Log.vue'),
+                meta: {
+                    menu: "2",
+                    breadcrumb: (route) => [
+                        { title: '首页', path: '/desktop/master' },
+                        { title: '安全审计', path: '/desktop/master/audit' },
+                        { title: '审计日志', path: '/desktop/master/audit/log' }
+                    ]
+                }
+            }
+        ]
+    },
+{
+        path: 'scriptcourse',
+        component: () => import('@/views/desktop/master/scriptcourse/Index.vue'),
+        meta: {
+            module: "scriptcourse"
+        },
+        children: [
+            {
+                path: '',
+                redirect: '/desktop/master/scriptcourse/library'
+            },
+            {
+                path: 'library',
+                component: () => import('@/views/desktop/master/scriptcourse/Library.vue'),
+                meta: {
+                    menu: "1",
+                    breadcrumb: (route) => [
+                        { title: '首页', path: '/desktop/master' },
+                        { title: '脚本课程库', path: '/desktop/master/scriptcourse/library' }
+                    ]
+                }
+            },
+            {
+                path: 'tts',
+                component: () => import('@/views/desktop/master/scriptcourse/Tts.vue'),
+                meta: {
+                    menu: "2",
+                    breadcrumb: (route) => [
+                        { title: '首页', path: '/desktop/master' },
+                        { title: '脚本课程库', path: '/desktop/master/scriptcourse/library' },
+                        { title: '语音 TTS 设置', path: '/desktop/master/scriptcourse/tts' }
+                    ]
+                }
+            }
+        ]
+    },
+{
+        path: 'discuss',
+        component: () => import('@/views/desktop/master/discuss/Index.vue'),
+        meta: {
+            module: "discuss"
+        },
+        children: [
+            {
+                path: '',
+                redirect: '/desktop/master/discuss/index'
+            },
+            {
+                path: 'index',
+                component: () => import('@/views/desktop/master/discuss/Home.vue'),
+                meta: {
+                    menu: "1",
+                    breadcrumb: (route) => [
+                        { title: '首页', path: '/desktop/master' },
+                        { title: '讨论审核', path: '/desktop/master/discuss/index' }
+                    ]
+                }
+            }
+        ]
+    },
+    {
+        path: 'coach',
+        component: () => import('@/views/desktop/master/coach/Index.vue'),
+        meta: {
+            module: "coach"
+        },
+        children: [
+            {
+                path: '',
+                redirect: '/desktop/master/coach/project'
+            },
+            {
+                path: 'project',
+                component: () => import('@/views/desktop/master/coach/Project.vue'),
+                meta: {
+                    menu: "1",
+                    breadcrumb: (route) => [
+                        { title: '首页', path: '/desktop/master' },
+                        { title: '辅导项目', path: '/desktop/master/coach/project' }
+                    ]
+                }
+            },
+            {
+                path: 'project/:projectId',
+                component: () => import('@/views/desktop/master/coach/ProjectDetail.vue'),
+                meta: {
+                    menu: "1"
+                },
+                children: [
+                    {
+                        path: '',
+                        redirect: (to) => `/desktop/master/coach/project/${to.params.projectId}/stage`
+                    },
+                    {
+                        path: 'stage',
+                        component: () => import('@/views/desktop/master/coach/Stage.vue'),
+                        meta: {
+                            menu: "1",
+                            breadcrumb: (route) => [
+                                { title: '首页', path: '/desktop/master' },
+                                { title: '辅导项目', path: '/desktop/master/coach/project' },
+                                { title: '阶段编排' }
+                            ]
+                        }
+                    },
+                    {
+                        path: 'member',
+                        component: () => import('@/views/desktop/master/coach/Member.vue'),
+                        meta: {
+                            menu: "1",
+                            breadcrumb: (route) => [
+                                { title: '首页', path: '/desktop/master' },
+                                { title: '辅导项目', path: '/desktop/master/coach/project' },
+                                { title: '学员进度' }
+                            ]
+                        }
+                    },
+                    {
+                        path: 'history',
+                        component: () => import('@/views/desktop/master/coach/History.vue'),
+                        meta: {
+                            menu: "1",
+                            breadcrumb: (route) => [
+                                { title: '首页', path: '/desktop/master' },
+                                { title: '辅导项目', path: '/desktop/master/coach/project' },
+                                { title: '成绩管理' }
+                            ]
+                        }
+                    }
+                ]
+            },
+            {
+                path: 'member',
+                redirect: '/desktop/master/coach/project'
+            },
+            {
+                path: 'history',
+                redirect: '/desktop/master/coach/project'
+            }
         ]
     },
 ];

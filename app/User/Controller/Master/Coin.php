@@ -25,12 +25,14 @@ class Coin extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -42,12 +44,13 @@ class Coin extends Controller implements ControllerInterface
         if($coin <= 0)error(['error' => '积分数不能小于0']);
         $user = $this->request->getUser();
         $userMoney = UserMoney::findByPassport($passport);
-        if(!$userMoney->uepassport)$userMoney->umpassport = $passport;
+        if(!$userMoney->umpassport)$userMoney->umpassport = $passport;
         $userMoney->umamount = $userMoney->umamount + $coin;
         $userMoney->save();
         $data = [
             'uepassport' => $passport,
             'ueamount' => -1 * $coin,
+            'uebalance' => $userMoney->umamount,
             'uetime' => TIME,
             'ueuserid' => $user->userid,
             'uedescribe' => '管理员'.$user->username.'积分充值'
@@ -69,8 +72,9 @@ class Coin extends Controller implements ControllerInterface
             ->orderBy('ueid', 'DESC');
         if($search['range']??false)
         {
-            $query->where('uetime', '>=', strtotime($search['range'][0])??0);
-            $query->where('uetime', '<=', strtotime($search['range'][1])??TIME);
+            // 日期非法时 strtotime() 返回 false，归一成 0（等价于不匹配任何记录）
+            $query->where('uetime', '>=', strtotime($search['range'][0]) ?: 0);
+            $query->where('uetime', '<=', strtotime($search['range'][1]) ?: 0);
         }
         $data = $query->paginate($page,$limit);
         array_walk($data['data'],function(&$item){

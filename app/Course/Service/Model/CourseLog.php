@@ -4,6 +4,21 @@ namespace PHPEMS\App\Course\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * CourseLog 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $logid
+ * @property string|null $logpassport
+ * @property int $logplanid
+ * @property int|null $logcourseid
+ * @property int|null $logtime
+ * @property int|null $logstatus
+ * @property int|null $logendtime
+ * @property int|null $logprogress
+ * @property string|null $logfaces
+ */
 class CourseLog extends Model
 {
     protected static $dbName = 'mysql.default'; // 连接名

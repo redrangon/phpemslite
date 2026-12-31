@@ -6,7 +6,7 @@
 		<div style="padding:10px">
 			<div v-if="question.parent" style="padding:10px 5px 10px 5px;" v-html="question.parent"></div>
 			<div style="padding:0 5px 10px 5px;" v-html="question.question"></div>
-			<van-space direction="vertical" style="width: 100%;">
+			<van-space direction="vertical" fill>
 				<template v-if="questionType.questsort === 1">
                     <template v-if="!disabled">
                         <label class="selectCard">
@@ -113,6 +113,7 @@ export default {
 
 
 .selectCard {
+	display: block;
 	line-height: 1.5;
 	cursor: pointer;
 	padding: 0;
@@ -131,8 +132,8 @@ export default {
 }
 
 input:checked + .selector {
-	background: #007aff;
-	border: 1px solid #007aff;
+	background: #667eea;
+	border: 1px solid #667eea;
 	color: #fff;
 }
 

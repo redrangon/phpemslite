@@ -1,64 +1,53 @@
 <template>
-	<lay-side class="mySide">		
+	<aside class="mySide">
 		<div class="mylogo">
-			<lay-avatar :src="user?user.userphoto:''" style="width:120px;height:168px;margin-top: 10px;" :autoFixSize="true"></lay-avatar>
-			<h1 class="title">{{user?user.username:''}}</h1>
+			<el-avatar :src="user ? user.userphoto : ''" :size="120" shape="square" class="userAvatar">
+				<el-icon :size="48"><User /></el-icon>
+			</el-avatar>
+			<h1 class="title">{{ user ? user.username : '' }}</h1>
 		</div>
-		<lay-menu :tree="true" class="myMenu" :selected-key="selectedKey" theme="light" @changeSelectedKey="changeSelectedKey">
-			<router-link to="/desktop/home/core/home">
-				<lay-menu-item id="1">
-					<lay-icon type="layui-icon-home"></lay-icon> 个人中心
-				</lay-menu-item>
-			</router-link>
-			<router-link to="/desktop/home/core/course">
-				<lay-menu-item id="2">
-					<lay-icon type="layui-icon-read"></lay-icon> 我的课程
-				</lay-menu-item>
-			</router-link>
-			<router-link to="/desktop/home/core/exam">
-				<lay-menu-item id="3">
-					<lay-icon type="layui-icon-form"></lay-icon> 我的考试
-				</lay-menu-item>
-			</router-link>
-			<router-link to="/desktop/home/core/cert">
-				<lay-menu-item id="4">
-					<lay-icon type="layui-icon-diamond"></lay-icon> 我的证书
-				</lay-menu-item>
-			</router-link>
-			<router-link to="/desktop/home/core/expense">
-				<lay-menu-item id="5">
-					<lay-icon type="layui-icon-rmb"></lay-icon> 消费记录
-				</lay-menu-item>
-			</router-link>
-			<router-link to="/desktop/home/core/profile">
-				<lay-menu-item id="6">
-					<lay-icon type="layui-icon-user"></lay-icon> 个人信息
-				</lay-menu-item>
-			</router-link>
-			<router-link to="/desktop/master" v-if="isMaster">
-				<lay-menu-item id="7">
-					<lay-icon type="layui-icon-auz"></lay-icon> 后台管理
-				</lay-menu-item>
-			</router-link>
-		</lay-menu>				
-	</lay-side>
+		<el-menu class="myMenu" :default-active="activePath" @select="go">
+			<el-menu-item index="/desktop/home/core/home">
+				<el-icon><HomeFilled /></el-icon><span>个人中心</span>
+			</el-menu-item>
+			<el-menu-item index="/desktop/home/core/course">
+				<el-icon><Reading /></el-icon><span>我的课程</span>
+			</el-menu-item>
+			<el-menu-item index="/desktop/home/core/exam">
+				<el-icon><Document /></el-icon><span>我的考试</span>
+			</el-menu-item>
+			<el-menu-item index="/desktop/home/core/cert">
+				<el-icon><IconDiamond /></el-icon><span>我的证书</span>
+			</el-menu-item>
+			<el-menu-item index="/desktop/home/core/expense">
+				<el-icon><Money /></el-icon><span>消费记录</span>
+			</el-menu-item>
+			<el-menu-item index="/desktop/home/core/profile">
+				<el-icon><User /></el-icon><span>个人信息</span>
+			</el-menu-item>
+			<el-menu-item v-if="isTeacher" index="/desktop/teach/dashboard">
+				<el-icon><EditPen /></el-icon><span>教师工作台</span>
+			</el-menu-item>
+			<el-menu-item v-if="isMaster" index="/desktop/master">
+				<el-icon><IconAuthBadge /></el-icon><span>后台管理</span>
+			</el-menu-item>
+		</el-menu>
+	</aside>
 </template>
 <script setup>
-	import {ref,onMounted,computed} from 'vue';
-    import { useAuthStore} from '@/stores/auth.js';
-	import { useRouter,useRoute } from 'vue-router';
-	const router = useRouter();
-	const route = useRoute();
-	const authStore = useAuthStore();
-	const selectedKey = ref("1");
+import { computed } from 'vue';
+import { useAuthStore } from '@/stores/auth.js';
+import { useRouter, useRoute } from 'vue-router';
 
-	const changeSelectedKey = function(val){
-		selectedKey.value = val;
-	}
-	const user = computed(() => authStore.userInfo);
-	const isMaster = authStore.isMaster;
-	onMounted(async function(){
-		if(route?.meta?.lm)selectedKey.value = route.meta.lm.toString();
-	})
+const router = useRouter();
+const route = useRoute();
+const authStore = useAuthStore();
+const user = computed(() => authStore.userInfo);
+const isMaster = computed(() => authStore.isMaster);
+const isTeacher = computed(() => Number(authStore.userInfo?.isteacher) === 1);
+const activePath = computed(() => route.path);
+const go = function (index) {
+	if (index !== route.path) router.push(index);
+};
 </script>
 <style src="@/assets/css/desktop/left.css"></style>

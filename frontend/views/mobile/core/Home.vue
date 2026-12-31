@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
 		<template v-if="activeBar === 1">
 			<van-nav-bar title="课程" placeholder fixed/>
 			<div class="card-container">
@@ -30,6 +30,11 @@
 				<div style="margin: 16px;">
 					<van-button block type="default" @click="$router.push('/mobile/exam')">
 						查看更多
+					</van-button>
+				</div>
+				<div style="margin: 0 16px 16px;">
+					<van-button block type="primary" plain @click="$router.push('/mobile/coach')">
+						我的辅导项目
 					</van-button>
 				</div>
 			</div>
@@ -83,7 +88,6 @@
 					<van-cell title="消费记录" is-link to="/mobile/core/expense" />
 					<van-cell title="个人信息" is-link to="/mobile/core/profile" />
 					<van-cell title="修改密码" is-link to="/mobile/core/password" />
-					<van-cell title="微信绑定/解绑" is-link @click="bindWechat" v-if="wechatEnv" to="/mobile/core/wechat"/>
 				</van-cell-group>
 				<div style="margin: 16px;">
 					<van-button block type="primary" @click="logout">
@@ -154,8 +158,7 @@
 </style>
 <script>
     import userApi from '@/framework/api/user.js';
-    import wechatApi from '@/framework/api/wechat.js';
-	import authApi from "@/framework/api/auth.js";
+    	import authApi from "@/framework/api/auth.js";
     import { useAuthStore} from '@/stores/auth.js';
     import { storeToRefs } from 'pinia'; // 必须引入
     import { useRouterStore } from '@/stores/router';
@@ -174,7 +177,6 @@
 		},
         data(){
             return{
-                wechatEnv:false,
 	            courses:[
 		            {
 						csid:1,

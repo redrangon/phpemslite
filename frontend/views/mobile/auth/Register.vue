@@ -139,7 +139,6 @@ import { showFailToast, showSuccessToast } from 'vant';
 import authApi from '@/framework/api/auth.js';
 import api from "@/framework/api/index.js";
 import userApi from "@/framework/api/user.js";
-import {layer} from "@layui/layui-vue";
 
 const router = useRouter();
 const loading = ref(false);
@@ -177,7 +176,7 @@ const onSubmit = async () => {
 			}
 			else
 			{
-				layer.msg('两次输入的密码不一致');
+				showFailToast('两次输入的密码不一致');
 			}
 		}
 		else

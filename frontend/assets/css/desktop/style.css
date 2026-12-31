@@ -1,5 +1,8 @@
 body{
-    background-color:#f6f6f8;
+    background-color: var(--el-bg-color-page);
+    /* 正文基线 14px，与 Element Plus 的 --el-font-size-base 对齐；
+       裸 span/div 不再吃浏览器默认的 16px（顶部导航右上角就是这么冒出来的） */
+    font-size: var(--pe-fs-base);
     font-weight: 400;
 }
 .text-center{

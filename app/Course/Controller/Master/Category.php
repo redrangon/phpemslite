@@ -27,12 +27,14 @@ class Category extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -53,7 +55,6 @@ class Category extends Controller implements ControllerInterface
             'catdes' => $this->request->catdes??""
         ];
 
-        // TODO: 实现添加逻辑
         // 示例：
         $model = CourseCategory::fillWithInit($data);
         if(!$model->save()) error(['error' => '添加失败']);
@@ -66,7 +67,6 @@ class Category extends Controller implements ControllerInterface
      */
     public function modify():array
     {
-        // TODO: 实现修改逻辑
         // 示例：
         $catid = $this->request->catid;
         $model = CourseCategory::find($catid);
@@ -96,7 +96,6 @@ class Category extends Controller implements ControllerInterface
      */
     public function delete():array
     {
-        // TODO: 实现删除逻辑
         // 示例：
         $ids = $this->request->ids;
         if(empty($ids)) error(['error' => '未选择要删除的记录']);
@@ -114,7 +113,6 @@ class Category extends Controller implements ControllerInterface
      */
     public function Data(): array
     {
-        // TODO: 实现数据查询逻辑
         // 示例：
         $query = CourseCategory::getQuery()->orderBy('catlite', 'DESC')->orderBy('catid', 'DESC');
         $parentId = intval($this->request->parentid);

@@ -133,6 +133,17 @@ class CertMaker
     }
 
     /**
+     * 证书图片的绝对路径。
+     *
+     * storage/cert 在站点根 .htaccess 中是被禁止外网直读的，
+     * App/小程序端需要拿到图片内容本身（base64），所以这里暴露绝对路径。
+     */
+    public function getCacheFilePath(): string
+    {
+        return $this->cacheFilePath;
+    }
+
+    /**
      * 创建证书图片
      *
      * @param string $backgroundPath 背景图片的绝对路径

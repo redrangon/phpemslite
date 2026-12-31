@@ -36,12 +36,14 @@ class Basic extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
-        return $flows[$action]??self::$publicFlows;
+        return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -170,7 +172,6 @@ prompt;
      */
     public function modify():array
     {
-        // TODO: 实现修改逻辑
         // 示例：
         $basicId = $this->request->basicid??false;
         $model = \PHPEMS\App\Exam\Service\Model\Basic::find($basicId);
@@ -219,7 +220,6 @@ prompt;
      */
     public function delete():array
     {
-        // TODO: 实现删除逻辑
         // 示例：
         $ids = $this->request->ids??[];
         if(empty($ids)) error('未选择要删除的记录');
@@ -233,7 +233,6 @@ prompt;
      */
     public function Data(): array
     {
-        // TODO: 实现数据查询逻辑
         // 示例：
         $query = \PHPEMS\App\Exam\Service\Model\Basic::getQuery()->select(['basicid','basic','basicfacetime','basicnumber','basiccatid','basicsubjectid','basicthumb','basicdescribe','basictext'])->orderBy('basicid', 'DESC');
         $page = $this->request->page ?? 1;

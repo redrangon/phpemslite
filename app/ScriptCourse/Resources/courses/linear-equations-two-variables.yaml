@@ -1,0 +1,272 @@
+schema: course/v1
+meta:
+  title: 二元一次方程组：从认识到消元
+  summary: 用代入消元法和加减消元法，学会解二元一次方程组。
+  subjectid: 0
+  tags: [数学, 方程, 消元, 入门]
+  locale: zh-CN
+  level: beginner
+  estimatedMinutes: 12
+scenes:
+  - id: scene-basics
+    title: 认识二元一次方程组
+    summary: 先判断什么是二元一次方程，再认识方程组的标准形式。
+    steps:
+      - id: step-welcome
+        title: 两个未知数的方程
+        narration: |
+          二元一次方程含有两个未知数，并且含未知数项的次数都是一次。
+          例如 x 加 y 等于七，就是一个二元一次方程。
+        blocks:
+          - type: markdown
+            content: |
+              ## 什么是二元一次方程
+
+              含有**两个未知数**，并且含未知数项的**次数都是 1** 的整式方程，叫做二元一次方程。
+
+              例如：
+
+              - x + y = 7
+              - 2x - y = 2
+              - 3x + 2y = 12
+
+              这三个方程都含有两个未知数，未知数项的次数都是一次。
+          - type: callout
+            variant: info
+            title: 判断要点
+            content: 两个未知数 + 含未知数项次数为 1 + 整式方程，三个条件要同时满足。
+        next: step-identify
+      - id: step-identify
+        title: 判断二元一次方程
+        narration: |
+          下面做一道判断题。注意，未知数的次数和未知数所在的位置都会影响判断。
+        blocks:
+          - id: quiz-binary-equation
+            type: quiz
+            question: 下面哪一个是二元一次方程？
+            options:
+              - id: option-x-plus-2y
+                text: x + 2y = 5
+              - id: option-x-square
+                text: x² + y = 3
+              - id: option-xy
+                text: xy = 6
+              - id: option-fraction
+                text: 1/x + y = 2
+            answer: option-x-plus-2y
+            explanation: x + 2y = 5 含有两个未知数，且未知数项的次数都是一次；其余选项分别出现二次项、乘积项或未知数在分母上。
+        next: step-standard-form
+      - id: step-standard-form
+        title: 方程组与标准形式
+        narration: |
+          两个二元一次方程合在一起，就组成二元一次方程组。
+          一般形式可以写成 a x 加 b y 等于 c，其中 a 和 b 不同时为零。
+        blocks:
+          - type: markdown
+            content: |
+              ## 二元一次方程组
+
+              把两个含有相同两个未知数的二元一次方程合在一起，就组成了一个**二元一次方程组**。
+
+              一般形式：
+          - type: code
+            language: text
+            content: |
+              a₁x + b₁y = c₁
+              a₂x + b₂y = c₂
+          - type: markdown
+            content: |
+              其中每个方程的未知数项次数都是一次，并且 a、b 不同时为零。
+          - type: table
+            caption: 判断下列式子是否属于二元一次方程
+            headers: [式子, 是否二元一次方程, 原因]
+            rows:
+              - [x + y = 5, 是, 两个未知数，次数都是一次]
+              - [x² + y = 4, 否, 含有二次项]
+              - [2x + 3y = 6, 是, 两个未知数，次数都是一次]
+              - [xy = 1, 否, 出现两个未知数的乘积]
+  - id: scene-substitution
+    title: 代入消元法
+    summary: 把一个未知数用另一个未知数表示，再代入另一个方程。
+    steps:
+      - id: step-substitution-method
+        title: 代入消元的基本步骤
+        narration: |
+          代入消元法的核心是消去一个未知数。
+          先从一个方程中表示出一个未知数，再把它代入另一个方程。
+        blocks:
+          - type: markdown
+            content: |
+              ## 代入消元法
+
+              解二元一次方程组的基本思路是**消元**：把两个未知数转化为一个未知数。
+
+              代入消元法的一般步骤：
+
+              1. 从一个方程中，把一个未知数用含另一个未知数的式子表示出来；
+              2. 把这个式子代入另一个方程；
+              3. 解得到的一元一次方程；
+              4. 把求出的值代回变形后的方程，求出另一个未知数；
+              5. 写出方程组的解。
+        next: step-substitution-example
+      - id: step-substitution-example
+        title: 代入法示例
+        narration: |
+          看一个具体例子。方程组是 x 加 y 等于七，二 x 减 y 等于二。
+          由第一个方程得到 y 等于七减 x，再代入第二个方程。
+        blocks:
+          - type: markdown
+            content: |
+              ## 例题：用代入法解方程组
+          - type: code
+            language: text
+            content: |
+              x + y = 7     ①
+              2x - y = 2     ②
+          - type: markdown
+            content: |
+              **第一步：变形**
+
+              由①得：
+          - type: code
+            language: text
+            content: |
+              y = 7 - x     ③
+          - type: markdown
+            content: |
+              **第二步：代入**
+
+              把③代入②：
+          - type: code
+            language: text
+            content: |
+              2x - (7 - x) = 2
+              2x - 7 + x = 2
+              3x = 9
+              x = 3
+          - type: markdown
+            content: |
+              **第三步：回代**
+
+              把 x = 3 代入③：
+          - type: code
+            language: text
+            content: |
+              y = 7 - 3 = 4
+          - type: markdown
+            content: |
+              所以原方程组的解是：
+          - type: code
+            language: text
+            content: |
+              x = 3
+              y = 4
+          - type: callout
+            variant: success
+            title: 检验
+            content: 把 x=3、y=4 代回两个原方程，左右两边都相等，说明解正确。
+        next: step-substitution-quiz
+      - id: step-substitution-quiz
+        title: 代入法检查
+        narration: |
+          下面检查一下代入消元法的第一步。选择正确的变形方式。
+        blocks:
+          - id: quiz-substitution-first-step
+            type: quiz
+            question: 用代入法解方程组 x + y = 5，2x - y = 4，第一步最合适的是？
+            options:
+              - id: option-y-equals
+                text: 由 x + y = 5 得 y = 5 - x
+              - id: option-x-equals
+                text: 由 2x - y = 4 得 2x = 4 + y
+              - id: option-add
+                text: 直接把两个方程相加
+              - id: option-guess
+                text: 直接猜 x = 1，y = 4
+            answer: option-y-equals
+            explanation: 从 x + y = 5 得到 y = 5 - x，形式简单，代入 2x - y = 4 后可以直接解出 x。
+  - id: scene-addition
+    title: 加减消元法
+    summary: 通过相加或相减，直接消去一个未知数。
+    steps:
+      - id: step-addition-method
+        title: 加减消元的基本思路
+        narration: |
+          当两个方程中同一个未知数的系数相同或相反时，可以通过相减或相加直接消元。
+        blocks:
+          - type: markdown
+            content: |
+              ## 加减消元法
+
+              当两个方程中同一个未知数的系数**相同**时，把两个方程相减；系数**相反**时，把两个方程相加，就可以消去这个未知数。
+
+              如果系数既不相同也不相反，可以先给方程两边乘以适当的数，使某个未知数的系数相同或相反，再进行加减。
+        next: step-addition-example
+      - id: step-addition-example
+        title: 加减法示例
+        narration: |
+          看这个例子：二 x 加三 y 等于十二，二 x 减 y 等于四。
+          两个方程中 x 的系数都是二，可以直接相减消去 x。
+        blocks:
+          - type: markdown
+            content: |
+              ## 例题：用加减法解方程组
+          - type: code
+            language: text
+            content: |
+              2x + 3y = 12     ①
+              2x - y = 4       ②
+          - type: markdown
+            content: |
+              两个方程中 x 的系数相同，用①减②：
+          - type: code
+            language: text
+            content: |
+              (2x + 3y) - (2x - y) = 12 - 4
+              4y = 8
+              y = 2
+          - type: markdown
+            content: |
+              把 y = 2 代入②：
+          - type: code
+            language: text
+            content: |
+              2x - 2 = 4
+              2x = 6
+              x = 3
+          - type: markdown
+            content: |
+              所以原方程组的解是：
+          - type: code
+            language: text
+            content: |
+              x = 3
+              y = 2
+        next: step-summary
+      - id: step-summary
+        title: 方法总结
+        narration: |
+          最后总结一下。解二元一次方程组的核心是消元，常用方法是代入消元法和加减消元法。
+          解完以后，要把解代回原方程检验。
+        blocks:
+          - type: callout
+            variant: success
+            title: 核心思路
+            content: 二元一次方程组 → 消元 → 一元一次方程 → 回代求另一个未知数 → 写出解并检验。
+          - id: quiz-methods
+            type: quiz
+            multiple: true
+            question: 下列哪些是解二元一次方程组的常用方法？
+            options:
+              - id: option-substitution
+                text: 代入消元法
+              - id: option-addition
+                text: 加减消元法
+              - id: option-guess
+                text: 直接猜测答案
+              - id: option-drawing
+                text: 只画一张图
+            answer:
+              - option-substitution
+              - option-addition
+            explanation: 代入消元法和加减消元法是解二元一次方程组最常用的两种方法；猜测和只画图不能保证得到准确解。

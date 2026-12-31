@@ -1,0 +1,70 @@
+schema: course/v1
+meta:
+  title: 脚本课程示例：认识变量
+  summary: 用两个场景演示课程规范：概念讲解、检查理解和动手练习。
+  subjectid: 1
+  cover: /assets/course/variable-cover.png
+  tags:
+    - 示例
+    - 入门
+  locale: zh-CN
+  level: beginner
+  estimatedMinutes: 8
+scenes:
+  - id: scene-intro
+    title: 开场
+    summary: 先建立变量概念，再完成一道检查题。
+    steps:
+      - id: step-welcome
+        title: 欢迎
+        narration: |
+          欢迎学习变量。变量可以理解为一个有名字的盒子，用来保存数据。
+          先记住两个要素：名字和值。
+        blocks:
+          - id: blk-variable-intro
+            type: markdown
+            content: |
+              ## 什么是变量
+
+              变量可以理解为一个**有名字的盒子**，用来保存数据。
+          - type: callout
+            variant: info
+            title: 学习提示
+            content: 先记住“名字 + 值”这两个要素。
+        next: step-check
+      - id: step-check
+        title: 检查理解
+        narration: |
+          现在做一道检查题：下面哪一项最接近变量的含义？
+          选好后提交答案，再查看解析。
+        blocks:
+          - id: q-variable-meaning
+            type: quiz
+            question: 下面哪一项最接近变量的含义？
+            options:
+              - id: fixed-text
+                text: 一段固定文字
+              - id: named-storage
+                text: 一个有名字的存储位置
+              - id: image
+                text: 一张图片
+            answer: named-storage
+            explanation: 变量有名字，并且可以保存和读取数据。
+  - id: scene-practice
+    title: 练习
+    summary: 观察代码，说出变量名和变量值。
+    steps:
+      - id: step-practice
+        title: 动手写一写
+        narration: |
+          请观察下面这段代码。age 是变量名，十八是变量值。
+          运行代码后，程序会输出变量 age 的值。
+        blocks:
+          - type: code
+            language: python
+            content: |
+              age = 18
+              print(age)
+          - type: markdown
+            content: |
+              运行后，程序会输出变量 `age` 的值。

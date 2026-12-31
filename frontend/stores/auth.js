@@ -24,6 +24,16 @@ export const useAuthStore = defineStore('auth', {
             this.user = null;
             localStorage.removeItem('user');
         },
+        /**
+         * 清掉登录票据。
+         * 会话失效（401）时和 clearUser 一起调用：只清 user 不清 token，
+         * 下次请求还会带着废 token 再吃一次 401；而 isLoggedIn 依据 user 判断，
+         * 两者不同步就会出现「已跳登录页但顶部还显示用户名」。
+         */
+        clearToken: function () {
+            this.token = '';
+            localStorage.removeItem('token');
+        },
         setBasic: async function () {
             try{
                 this.basic = await api.examApi.getExamBasic();

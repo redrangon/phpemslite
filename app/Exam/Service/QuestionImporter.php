@@ -8,6 +8,7 @@ use PHPEMS\App\Exam\Service\Model\Question;
 use PHPEMS\App\Exam\Service\Model\QuestionType;
 use PHPEMS\App\Exam\Service\Model\Relation;
 use PHPEMS\Lib\Config\Site\Attach;
+use PHPEMS\Lib\Rules\ApiException;
 use PHPEMS\Lib\Utils\Converter\PanDoc;
 use PHPEMS\Lib\Utils\ExcelProvider;
 
@@ -23,7 +24,7 @@ class QuestionImporter
     public function __construct(string $filePath)
     {
         $this->filePath = $filePath;
-        if(!file_exists($filePath))throw new \Exception('数据文件不存在');
+        if(!file_exists($filePath))error('数据文件不存在', 404, 'exam.import_file_missing');
         $this->fileType = pathinfo($filePath, PATHINFO_EXTENSION);
     }
 
@@ -41,18 +42,21 @@ class QuestionImporter
     {
         if($this->questionTypes[$typeName]??false)return $this->questionTypes[$typeName]['questid'];
         if($this->questionTypeNames[$typeName]?? false)return $this->questionTypeNames[$typeName]['questid'];
-        throw new \Exception("题型{$typeName}不存在");
+        error("题型{$typeName}不存在", 422, 'exam.import_invalid');
     }
     protected function importXlsxData():void
     {
         $this->questionData = ExcelProvider::importExcel($this->filePath);
-        if(empty($this->questionData))throw new \Exception('数据为空');
+        if(empty($this->questionData))error('数据为空', 422, 'exam.import_invalid');
     }
 
     protected function volidateXlsxData():void
     {
         $currentMaterialLineNum = 0;
         $materials = [];
+        // 与循环内的赋值保持同类型，避免「零数据时未定义」（末尾的材料题闭合检查会用到）
+        $hasMaterial = false;
+        $isChild = false;
         foreach ($this->questionData as $index => $row) {
             if(!$index)continue;
             $lineNum = $index + 1; // Excel 真实行号（假设第1行是表头）
@@ -70,12 +74,12 @@ class QuestionImporter
             $isChild = trim($row[8] ?? false);
 
             // 1. 基础必填项校验
-            if (empty($typeName))throw new \Exception("第 {$lineNum} 行：【题型】不能为空。");
+            if (empty($typeName))error("第 {$lineNum} 行：【题型】不能为空。", 422, 'exam.import_invalid');
             $typeName = $this->parseQuestionType($typeName);
-            if(!isset($this->questionTypes[$typeName]))throw new \Exception("第 {$lineNum} 行：【题型】不存在。");
-            if (empty($stem))throw new \Exception("第 {$lineNum} 行：【题干】不能为空。");
-            if (empty($answer) && !($isMaterial && !$isChild))throw new \Exception("第 {$lineNum} 行：【答案】不能为空。");
-            if(!$point && !$isChild)throw new \Exception("第 {$lineNum} 行：【知识点ID】不能为空。");
+            if(!isset($this->questionTypes[$typeName]))error("第 {$lineNum} 行：【题型】不存在。", 422, 'exam.import_invalid');
+            if (empty($stem))error("第 {$lineNum} 行：【题干】不能为空。", 422, 'exam.import_invalid');
+            if (empty($answer) && !($isMaterial && !$isChild))error("第 {$lineNum} 行：【答案】不能为空。", 422, 'exam.import_invalid');
+            if(!$point && !$isChild)error("第 {$lineNum} 行：【知识点ID】不能为空。", 422, 'exam.import_invalid');
 
             // 2. 选项格式校验（单选多选必须有选项，判断题自动生成选项）
             if ($isMaterial) {
@@ -85,7 +89,7 @@ class QuestionImporter
                 }
                 else
                 {
-                    if ($optionsStr)throw new \Exception("第 {$lineNum} 行：【题帽题】材料不能包含选项。");
+                    if ($optionsStr)error("第 {$lineNum} 行：【题帽题】材料不能包含选项。", 422, 'exam.import_invalid');
                     $hasMaterial = true;
                 }
             }
@@ -109,7 +113,7 @@ class QuestionImporter
         }
         // 4. 检查末尾是否遗留了未闭合的材料题
         if ($hasMaterial && !$isChild) {
-            throw new \Exception("第 {$currentMaterialLineNum} 行：检测到【材料】行，但后面没有跟随任何【子题】。");
+            error("第 {$currentMaterialLineNum} 行：检测到【材料】行，但后面没有跟随任何【子题】。", 422, 'exam.import_invalid');
         }
         $this->questionData = $materials;
     }
@@ -141,9 +145,9 @@ class QuestionImporter
                             'questionisparent'       => 0,
                         ];
                         $model = Question::fillWithInit($data);
-                        if(!$model->save())throw new \Exception("第 {$lineNum} 行：子题保存失败。");;
+                        if(!$model->save())error("第 {$lineNum} 行：子题保存失败。", 422, 'exam.import_invalid');;
                     }
-                    else throw new \Exception("第 {$lineNum} 行：【子题】行，但前面没有跟随任何【材料】行。");
+                    else error("第 {$lineNum} 行：【子题】行，但前面没有跟随任何【材料】行。", 422, 'exam.import_invalid');
                 }
                 else
                 {
@@ -167,7 +171,7 @@ class QuestionImporter
                         'questionisparent'       => 1,
                     ];
                     $model = Question::fillWithInit($data);
-                    if(!$model->save())throw new \Exception("第 {$lineNum} 行：题帽题保存失败。");;
+                    if(!$model->save())error("第 {$lineNum} 行：题帽题保存失败。", 422, 'exam.import_invalid');;
                     $parentId = $model->questionId;
                     if(!empty($points))
                     {
@@ -205,7 +209,7 @@ class QuestionImporter
                     'questionisparent'       => 0,
                 ];
                 $model = Question::fillWithInit($data);
-                if(!$model->save())throw new \Exception("第 {$lineNum} 行：普通试题保存失败。");;
+                if(!$model->save())error("第 {$lineNum} 行：普通试题保存失败。", 422, 'exam.import_invalid');;
                 if(!empty($points))
                 {
                     foreach($points as $point)
@@ -240,8 +244,8 @@ class QuestionImporter
     {
         if (!$this->questionTypes[$typeName]['questsort']) {
             if ($this->questionTypes[$typeName]['questchoice'] <= 3) {
-                if (!$optionsStr) throw new \Exception("第 {$lineNum} 行：【选项】不能为空。");
-                if (!str_contains($optionsStr, '|--|')) throw new \Exception("第 {$lineNum} 行：【选项】格式错误，请使用 |--| 分隔。");
+                if (!$optionsStr) error("第 {$lineNum} 行：【选项】不能为空。", 422, 'exam.import_invalid');
+                if (!str_contains($optionsStr, '|--|')) error("第 {$lineNum} 行：【选项】格式错误，请使用 |--| 分隔。", 422, 'exam.import_invalid');
             } elseif ($this->questionTypes[$typeName]['questchoice'] == 4) {
                 $optionsStr = "正确|--|错误";
             }
@@ -314,7 +318,7 @@ class QuestionImporter
             // 1. 识别题冒题组的开始
             if (preg_match('/【题冒题开始】/u', $paragraphHtml)) {
                 if ($isInQuestionGroup) {
-                    throw new \Exception("试题解析失败：检测到【题冒题开始】标签嵌套！请在第 {$expectedQuestionNumber} 题附近检查。");
+                    error("试题解析失败：检测到【题冒题开始】标签嵌套！请在第 {$expectedQuestionNumber} 题附近检查。", 422, 'exam.import_invalid');
                 }
                 if ($currentQuestion !== null) {
                     $questions[] = $currentQuestion;
@@ -335,7 +339,7 @@ class QuestionImporter
             // 2. 识别题冒题组的结束
             if (preg_match('/【题冒题结束】/u', $text)) {
                 if (!$isInQuestionGroup) {
-                    throw new \Exception("试题解析失败：检测到孤立的【题冒题结束】标签！");
+                    error("试题解析失败：检测到孤立的【题冒题结束】标签！", 422, 'exam.import_invalid');
                 }
                 if ($currentQuestion !== null) {
                     $currentGroup['sub_questions'][] = $currentQuestion;
@@ -354,7 +358,7 @@ class QuestionImporter
                 $currentQuestionNumber = (int)$matches[1];
 
                 if ($currentQuestionNumber !== $expectedQuestionNumber) {
-                    throw new \Exception("试题解析失败：检测到题号不连续！期望 [{$expectedQuestionNumber}]，实际 [{$currentQuestionNumber}]。");
+                    error("试题解析失败：检测到题号不连续！期望 [{$expectedQuestionNumber}]，实际 [{$currentQuestionNumber}]。", 422, 'exam.import_invalid');
                 }
 
                 // 保存上一题
@@ -484,7 +488,7 @@ class QuestionImporter
 
         // 检查题冒题标签是否闭合
         if ($isInQuestionGroup) {
-            throw new \Exception("试题解析失败：文档解析完毕，但【题冒题开始】标签未闭合！");
+            error("试题解析失败：文档解析完毕，但【题冒题开始】标签未闭合！", 422, 'exam.import_invalid');
         }
 
         // 完整性检测
@@ -552,7 +556,7 @@ class QuestionImporter
         $cleanIds = [];
         foreach ($ids as $id) {
             if (!ctype_digit($id)) {
-                throw new \Exception("试题解析失败：检测到非法的知识点ID [{$id}]！必须为纯数字。");
+                error("试题解析失败：检测到非法的知识点ID [{$id}]！必须为纯数字。", 422, 'exam.import_invalid');
             }
             $cleanIds[] = (string)intval($id);
         }
@@ -570,29 +574,29 @@ class QuestionImporter
             if (array_key_exists('sub_questions', $item)) {
                 // === 题冒题父级校验 ===
                 if (empty(trim($item['questiontype']))) {
-                    throw new \Exception("试题完整性校验失败：序号 {$globalQuestionNumber}的题冒题组缺少【题型】（如：材料题、阅读理解），请检查Word排版。");
+                    error("试题完整性校验失败：序号 {$globalQuestionNumber}的题冒题组缺少【题型】（如：材料题、阅读理解），请检查Word排版。", 422, 'exam.import_invalid');
                 }
                 if (empty(trim($item['material']))) {
-                    throw new \Exception("试题完整性校验失败：序号 {$globalQuestionNumber}的题冒题组缺少【材料内容】，请检查Word排版。");
+                    error("试题完整性校验失败：序号 {$globalQuestionNumber}的题冒题组缺少【材料内容】，请检查Word排版。", 422, 'exam.import_invalid');
                 }
                 if (empty(trim($item['point']))) {
-                    throw new \Exception("试题完整性校验失败：序号 {$globalQuestionNumber}的题冒题组缺少【知识点ID】，请检查Word排版。");
+                    error("试题完整性校验失败：序号 {$globalQuestionNumber}的题冒题组缺少【知识点ID】，请检查Word排版。", 422, 'exam.import_invalid');
                 }
 
                 // === 题冒题子题校验 ===
                 if (empty($item['sub_questions'])) {
-                    throw new \Exception("试题完整性校验失败：序号 {$globalQuestionNumber} 的题冒题组内没有任何子题，请检查Word排版。");
+                    error("试题完整性校验失败：序号 {$globalQuestionNumber} 的题冒题组内没有任何子题，请检查Word排版。", 422, 'exam.import_invalid');
                 }
                 foreach ($item['sub_questions'] as $subIndex => $subItem) {
                     $subQNum = $subIndex + 1;
                     if (empty(trim($subItem['questiontype']))) {
-                        throw new \Exception("试题完整性校验失败：序号 {$globalQuestionNumber} 的题冒题组内的第 {$subQNum} 道子题缺少【题型】，请检查Word排版。");
+                        error("试题完整性校验失败：序号 {$globalQuestionNumber} 的题冒题组内的第 {$subQNum} 道子题缺少【题型】，请检查Word排版。", 422, 'exam.import_invalid');
                     }
                     if (empty(trim($subItem['question']))) {
-                        throw new \Exception("试题完整性校验失败：序号 {$globalQuestionNumber} 的题冒题组内的第 {$subQNum} 道子题缺少【题干】，请检查Word排版。");
+                        error("试题完整性校验失败：序号 {$globalQuestionNumber} 的题冒题组内的第 {$subQNum} 道子题缺少【题干】，请检查Word排版。", 422, 'exam.import_invalid');
                     }
                     if (empty(trim($subItem['questionanswer']))) {
-                        throw new \Exception("试题完整性校验失败：序号 {$globalQuestionNumber} 的题冒题组内的第 {$subQNum} 道子题缺少【答案】，请检查Word排版。");
+                        error("试题完整性校验失败：序号 {$globalQuestionNumber} 的题冒题组内的第 {$subQNum} 道子题缺少【答案】，请检查Word排版。", 422, 'exam.import_invalid');
                     }
                     // 【注意】：子题不需要校验 point，直接跳过
                     $globalQuestionNumber ++;
@@ -600,16 +604,16 @@ class QuestionImporter
             } else {
                 // === 普通试题校验 ===
                 if (empty(trim($item['questiontype']))) {
-                    throw new \Exception("试题完整性校验失败：序号 {$globalQuestionNumber}的普通试题缺少【题型】，请检查Word排版。");
+                    error("试题完整性校验失败：序号 {$globalQuestionNumber}的普通试题缺少【题型】，请检查Word排版。", 422, 'exam.import_invalid');
                 }
                 if (empty(trim($item['question']))) {
-                    throw new \Exception("试题完整性校验失败：序号 {$globalQuestionNumber}的普通试题缺少【题干】，请检查Word排版。");
+                    error("试题完整性校验失败：序号 {$globalQuestionNumber}的普通试题缺少【题干】，请检查Word排版。", 422, 'exam.import_invalid');
                 }
                 if (empty(trim($item['point']))) {
-                    throw new \Exception("试题完整性校验失败：序号 {$globalQuestionNumber}的普通试题缺少【知识点ID】，请检查Word排版。");
+                    error("试题完整性校验失败：序号 {$globalQuestionNumber}的普通试题缺少【知识点ID】，请检查Word排版。", 422, 'exam.import_invalid');
                 }
                 if (empty(trim($item['questionanswer']))) {
-                    throw new \Exception("试题完整性校验失败：序号 {$globalQuestionNumber}的普通试题缺少【答案】，请检查Word排版。");
+                    error("试题完整性校验失败：序号 {$globalQuestionNumber}的普通试题缺少【答案】，请检查Word排版。", 422, 'exam.import_invalid');
                 }
                 $globalQuestionNumber ++;
             }
@@ -643,7 +647,7 @@ class QuestionImporter
                     'questionchildnumber' => count($row['sub_questions']),
                 ];
                 $model = Question::fillWithInit($data);
-                if (!$model->save()) throw new \Exception("第 {$lineNum} 行：题帽题保存失败。");;
+                if (!$model->save()) error("第 {$lineNum} 行：题帽题保存失败。", 422, 'exam.import_invalid');;
                 $parentId = $model->questionId;
                 foreach ($row['sub_questions'] as $subIndex => $subRow) {
                     $data = [
@@ -657,7 +661,7 @@ class QuestionImporter
                         'questionparent' => $parentId,
                     ];
                     $subModel = Question::fillWithInit($data);
-                    if (!$subModel->save()) throw new \Exception("序号 {$lineNum} 试题保存失败。");
+                    if (!$subModel->save()) error("序号 {$lineNum} 试题保存失败。", 422, 'exam.import_invalid');
                     $lineNum ++;
                 }
                 if (!empty($points)) {
@@ -685,7 +689,7 @@ class QuestionImporter
                     'questionisparent'       => 0,
                 ];
                 $model = Question::fillWithInit($data);
-                if(!$model->save())throw new \Exception("序号 {$lineNum} 普通试题保存失败。");;
+                if(!$model->save())error("序号 {$lineNum} 普通试题保存失败。", 422, 'exam.import_invalid');;
                 if(!empty($points))
                 {
                     foreach($points as $point)
@@ -718,7 +722,7 @@ class QuestionImporter
     }
 
     /**
-     * @throws \Exception
+     * @throws \PHPEMS\Lib\Rules\ApiException
      */
     public function importQuestion():void
     {
@@ -729,11 +733,15 @@ class QuestionImporter
                 'xlsx' => $this->importXlsxQuestion(),
                 'docx' => $this->importDocxQuestion(),
                 'json' => $this->importJSONQuestion(),
-                default => throw new \Exception('不支持的文件格式'),
+                default => error('不支持的文件格式，请上传 xlsx / docx / json', 422, 'exam.import_invalid'),
             };
+        } catch (ApiException $e) {
+            // 业务异常（422/404）原样透传，不要在这里重新包装，否则 code 与 errcode 会被丢掉
+            $this->cleanFailConvertFiles();
+            throw $e;
         } catch (\Exception $e) {
             $this->cleanFailConvertFiles();
-            throw new \Exception($e->getMessage());
+            error($e->getMessage(), 422, 'exam.import_invalid');
         } finally {
             unlink($this->filePath);
         }
@@ -743,20 +751,20 @@ class QuestionImporter
     {
         $JSON = file_get_contents($this->filePath);
         $JSON = json_decode($JSON,true,512,JSON_THROW_ON_ERROR);
-        if(empty($JSON))throw new \Exception('JSON文件格式错误');
+        if(empty($JSON))error('JSON文件格式错误', 422, 'exam.import_invalid');
         foreach($JSON as $index => $question)
         {
-            if(!$question['questiontype'])throw new \Exception('第'.($index + 1).'题题型不能为空');
-            if (!$question['question'])throw new \Exception('第'.($index + 1).'题题干不能为空');
-            if(!$question['questionlevel'])throw new \Exception('第'.($index + 1).'题难度不能为空');
-            if(!$question['questionpoint'])throw new \Exception('第'.($index + 1).'题知识点ID不能为空');
+            if(!$question['questiontype'])error('第'.($index + 1).'题题型不能为空', 422, 'exam.import_invalid');
+            if (!$question['question'])error('第'.($index + 1).'题题干不能为空', 422, 'exam.import_invalid');
+            if(!$question['questionlevel'])error('第'.($index + 1).'题难度不能为空', 422, 'exam.import_invalid');
+            if(!$question['questionpoint'])error('第'.($index + 1).'题知识点ID不能为空', 422, 'exam.import_invalid');
             if($question['children']??false){
-                if(empty($question['children']))throw new \Exception('第'.($index + 1).'题子题不能为空');
+                if(empty($question['children']))error('第'.($index + 1).'题子题不能为空', 422, 'exam.import_invalid');
                 foreach($question['children'] as $childIndex => $childQuestion)
                 {
-                    if(!$childQuestion['questiontype'])throw new \Exception('第'.($index + 1).'题子题'.($childIndex + 1).'题题型不能为空');
-                    if (!$childQuestion['question'])throw new \Exception('第'.($index + 1).'题子题'.($childIndex + 1).'题题干不能为空');
-                    if(!$childQuestion['questionanswer'])throw new \Exception('第'.($index + 1).'题子题'.($childIndex + 1).'题答案不能为空');
+                    if(!$childQuestion['questiontype'])error('第'.($index + 1).'题子题'.($childIndex + 1).'题题型不能为空', 422, 'exam.import_invalid');
+                    if (!$childQuestion['question'])error('第'.($index + 1).'题子题'.($childIndex + 1).'题题干不能为空', 422, 'exam.import_invalid');
+                    if(!$childQuestion['questionanswer'])error('第'.($index + 1).'题子题'.($childIndex + 1).'题答案不能为空', 422, 'exam.import_invalid');
                     $questionType = $this->parseQuestionType($childQuestion['questiontype']);
                     if(!$this->questionTypes[$questionType]['questsort'])
                     {
@@ -764,7 +772,7 @@ class QuestionImporter
                         {
                             if(!is_array($childQuestion['questionselect']??null) && empty($childQuestion['questionselect']))
                             {
-                                throw new \Exception('第'.($index + 1).'题子题'.($childIndex + 1).'题选项不能为空');
+                                error('第'.($index + 1).'题子题'.($childIndex + 1).'题选项不能为空', 422, 'exam.import_invalid');
                             }
                         }
                     }
@@ -772,7 +780,7 @@ class QuestionImporter
             }
             else
             {
-                if(!$question['questionanswer'])throw new \Exception('第'.($index + 1).'题答案不能为空');
+                if(!$question['questionanswer'])error('第'.($index + 1).'题答案不能为空', 422, 'exam.import_invalid');
                 $questionType = $this->parseQuestionType($question['questiontype']);
                 if(!$this->questionTypes[$questionType]['questsort'])
                 {
@@ -780,7 +788,7 @@ class QuestionImporter
                     {
                         if(!is_array($question['questionselect']??null) && empty($question['questionselect']))
                         {
-                            throw new \Exception('第'.($index + 1).'题选项不能为空');
+                            error('第'.($index + 1).'题选项不能为空', 422, 'exam.import_invalid');
                         }
                     }
                 }

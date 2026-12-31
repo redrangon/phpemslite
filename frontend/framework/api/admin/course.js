@@ -1,4 +1,6 @@
 import http from '@/framework/http'
+const teachMode = () => typeof window !== 'undefined' && window.location.hash.startsWith('#/desktop/teach');
+const mb = (p) => teachMode() ? p.replace('/course/master/', '/course/teach/') : p;
 const courseApi = {
     getCategoryList: (params) => http.post('/course/master/category/data',params),
     getCategory: (catid) => http.post('/course/master/category',{catid}),
@@ -6,12 +8,12 @@ const courseApi = {
     delCategory: (ids) => http.post('/course/master/category/delete', {ids}),
     modifyCategory: (category) => http.post('/course/master/category/modify', category),
     addCategory: (category) => http.post('/course/master/category/add', category),
-	getCourseList: (params) => http.post('/course/master/course/data',params),
-    getAllCourse: (csid) => http.post('/course/master/course/all',{csid}),
-    getCourse: (courseid) => http.post('/course/master/course',{courseid}),
-    delCourse: (ids) => http.post('/course/master/course/delete', {ids}),
-    modifyCourse: (course) => http.post('/course/master/course/modify', course),
-    addCourse: (course) => http.post('/course/master/course/add', course),
+	getCourseList: (params) => http.post(mb('/course/master/course/data'),params),
+    getAllCourse: (csid) => http.post(mb('/course/master/course/all'),{csid}),
+    getCourse: (courseid) => http.post(mb('/course/master/course'),{courseid}),
+    delCourse: (ids) => http.post(mb('/course/master/course/delete'), {ids}),
+    modifyCourse: (course) => http.post(mb('/course/master/course/modify'), course),
+    addCourse: (course) => http.post(mb('/course/master/course/add'), course),
     buildCourseTree: (data) => {
         const items = data.map(item =>{
             return {
@@ -62,22 +64,24 @@ const courseApi = {
         });
         return roots;
     },
-	getSubjectList: (params) => http.post('/course/master/subject/data',params),
-    getSubject: (csid) => http.post('/course/master/subject',{csid}),
-    delSubject: (ids) => http.post('/course/master/subject/delete', {ids}),
-    modifySubject: (subject) => http.post('/course/master/subject/modify', subject),
-    addSubject: (subject) => http.post('/course/master/subject/add', subject),
-    getSubjectPrice: (csId) => http.post('/course/master/price/data',{csId}),
-    addSubjectPrice: (params) => http.post('/course/master/price/add',params),
-    modifySubjectPrice: (params) => http.post('/course/master/price/modify',params),
-    delSubjectPrice: (ids) => http.post('/course/master/price/delete',{ids}),
-    getMemberList: (params) => http.post('/course/master/member/data',params),
-    addMember: (params) => http.post('/course/master/member/add',params),
-    addMemberByPassport: (params) => http.post('/course/master/member/addbypassport',params),
-    modifyMember: (params) => http.post('/course/master/member/modify',params),
-    deleteMember: (ids) => http.post('/course/master/member/delete',{ids}),
-    refreshNumber: (csId) => http.post('/course/master/member/refresh',{csId}),
-    refreshMemberStats: (params) => http.post('/course/master/member/stats',params),
-    getCourseProgress: (params) => http.post('/course/master/member/progress',params),
+	getSubjectList: (params) => http.post(mb('/course/master/subject/data'),params),
+    getSubject: (csid) => http.post(mb('/course/master/subject'),{csid}),
+    delSubject: (ids) => http.post(mb('/course/master/subject/delete'), {ids}),
+    modifySubject: (subject) => http.post(mb('/course/master/subject/modify'), subject),
+    addSubject: (subject) => http.post(mb('/course/master/subject/add'), subject),
+    getSubjectPrice: (csId) => http.post(mb('/course/master/price/data'),{csId}),
+    addSubjectPrice: (params) => http.post(mb('/course/master/price/add'),params),
+    modifySubjectPrice: (params) => http.post(mb('/course/master/price/modify'),params),
+    delSubjectPrice: (ids) => http.post(mb('/course/master/price/delete'),{ids}),
+    getMemberList: (params) => http.post(mb('/course/master/member/data'),params),
+    addMember: (params) => http.post(mb('/course/master/member/add'),params),
+    addMemberByPassport: (params) => http.post(mb('/course/master/member/addbypassport'),params),
+    modifyMember: (params) => http.post(mb('/course/master/member/modify'),params),
+    deleteMember: (ids) => http.post(mb('/course/master/member/delete'),{ids}),
+    refreshNumber: (csId) => http.post(mb('/course/master/member/refresh'),{csId}),
+    refreshMemberStats: (params) => http.post(mb('/course/master/member/stats'),params),
+    getCourseProgress: (params) => http.post(mb('/course/master/member/progress'),params),
+    // 课件表单功能开关：scriptcourse 启用时才下发「脚本课程」类型
+    getFeatures: () => http.post(mb('/course/master/course/features')),
 };
 export default courseApi;

@@ -53,6 +53,12 @@ class RedisDriver extends Driver implements DriverInterface
         return $this->db->get("session:{$sessionId}:auth_salt");
     }
 
+    public function hasOtherSession(int $userId, string $sessionId): bool
+    {
+        $owner = (string)($this->db->get("user:{$userId}:current_session") ?? '');
+        return $owner !== '' && $owner !== $sessionId;
+    }
+
     protected function saveGraceToken(string $sessionId, string $oldToken): void
     {
         $this->db->setex("session:{$sessionId}:auth_token:grace", self::GRACE_PERIOD, $oldToken);

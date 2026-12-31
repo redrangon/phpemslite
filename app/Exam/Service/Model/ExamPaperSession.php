@@ -4,6 +4,31 @@ namespace PHPEMS\App\Exam\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * ExamPaperSession 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $esid
+ * @property string $examsessionid
+ * @property int $examsessionplanid
+ * @property string $examsessionpassport
+ * @property string $examsession
+ * @property string $examsessionsetting
+ * @property string $examsessionsign
+ * @property int $examsessionbasicid
+ * @property int $examsessiontype
+ * @property int $examsessionpaperid
+ * @property string $examsessionquestion
+ * @property string $examsessionuseranswer
+ * @property int $examsessionstarttime
+ * @property int $examsessiontime
+ * @property string $examsessiontimelist
+ * @property string|null $examsessiontoken
+ * @property string|null $examsessionfacelist
+ * @property string|null $examsessionip
+ * @property string|null $examsessionclient
+ */
 class ExamPaperSession extends Model
 {
     protected static $dbName = 'mysql.default'; // 连接名

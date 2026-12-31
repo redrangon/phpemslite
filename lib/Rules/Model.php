@@ -5,8 +5,17 @@ namespace PHPEMS\Lib\Rules;
 use Exception;
 use PHPEMS\Lib\DataBase\DB;
 use PHPEMS\Lib\DataBase\QueryBuilder;
+use PHPEMS\Lib\Plugin\Hook\Hook;
 use PHPEMS\Lib\Utils\Validator;
 
+/**
+ * 模型基类：属性袋 + 查询转发 + 校验 + 持久化。
+ *
+ * `fillWithInit()` 与 `find()` 都用 `new static(...)` 返回子类实例，
+ * 因此子类不得改动构造函数签名（统一 `__construct(array $properties = [])`）。
+ *
+ * @phpstan-consistent-constructor
+ */
 abstract class Model
 {
     protected static $dbName = 'mysql.default';
@@ -42,14 +51,14 @@ abstract class Model
     }
 
     /**
-     * @throws Exception
+     * @throws ApiException
      */
     public static function validate(array $data): bool
     {
         $validator = new Validator( $data, static::$rules, static::$ruleMessages);
         if($validator->fails())
         {
-            throw new Exception($validator->firstError());
+            throw new ApiException($validator->firstError(), 422, 'model.validation_failed');
         }
         else return true;
     }
@@ -101,12 +110,31 @@ abstract class Model
     // ===== 持久化 =====
     public function save(): bool
     {
+        $isUpdate = $this->exists;
+        $data = Hook::applyFilters('model.save.before', $this->properties, $this, $isUpdate);
+        if (is_array($data)) {
+            $this->properties = $data;
+        }
         $query = $this->getInstanceQuery();
         $pk = $this->getKeyName();
         if ($this->exists) {
             // 更新：使用主键
-            $query->where($pk, $this->properties[$pk]);
-            $result = $query->update($this->properties);
+            if (!isset($this->properties[$pk])) {
+                Hook::doAction('model.save.after', $this, false, $isUpdate);
+                return false;
+            }
+            // 只保留主键时无法生成合法 SET 子句，视为无需写入
+            $fields = array_diff(array_keys($this->properties), [$pk]);
+            if (empty($fields)) {
+                $result = true;
+            } else {
+                // 以主键定位更新。这里不能用 rowCount 判定成败：
+                // 新旧值完全一致时 MySQL 返回影响行数 0，属于正常情况。
+                // 真正的写失败会由 DB(ERRMODE_EXCEPTION) 抛异常，不会走到这里。
+                $query->where($pk, $this->properties[$pk]);
+                $query->update($this->properties);
+                $result = true;
+            }
         } else {
             // 插入
             $id = $query->insert($this->properties);
@@ -116,14 +144,18 @@ abstract class Model
             $this->exists = true;
             $result = true;
         }
+        Hook::doAction('model.save.after', $this, (bool)$result, $isUpdate);
         return (bool)$result;
     }
 
     public function delete(): bool
     {
         if (!$this->exists) return false;
+        Hook::doAction('model.delete.before', $this);
         $pk = $this->getKeyName();
-        return (bool)$this->getInstanceQuery()->where($pk, $this->properties[$pk])->delete();
+        $result = (bool)$this->getInstanceQuery()->where($pk, $this->properties[$pk])->delete();
+        Hook::doAction('model.delete.after', $this, $result);
+        return $result;
     }
 
     public static function getPrimaryKey()
@@ -148,7 +180,9 @@ abstract class Model
     {
         $query = static::getQuery($dbName);
         $result = $query->where(static::getPrimaryKey(), $id)->first();
-        return (new static($result ?? []))->withDataBase($dbName);
+        $model = (new static($result ?? []))->withDataBase($dbName);
+        Hook::doAction('model.found', $model, $id, $dbName);
+        return $model;
     }
 
 

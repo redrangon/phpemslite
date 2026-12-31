@@ -35,12 +35,14 @@ class History extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
-        return $flows[$action]??self::$publicFlows;
+        return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -95,19 +97,26 @@ class History extends Controller implements ControllerInterface
         $face = $face->ehdFaceList?json_decode($face->ehdFaceList,true):[];
         $planId = $history->ehPlanId;
         $passport = $history->ehPassport;
-        $member = Member::getQuery()->select(['mname','mphoto'])
+        $member = Member::getQuery()->select(['mname','mphoto','mphotokey'])
             ->where('mpassport',$passport)
             ->first();
         if(!$member)error(['error' => '未找到相关用户信息']);
+        // 抓拍列表与证件照统一转成带鉴权的下载地址（私有附件不允许直链）
+        $faces = array_values(array_filter(array_map(
+            static fn($item) => \PHPEMS\App\Attach\Service\AttachService::refToUrl((string)$item),
+            (array)($face ?? [])
+        )));
         return [
             'pmpassport' => $passport,
             'pmname' => $member['mname'],
-            'pmphoto' => $member['mphoto'],
+            'pmphoto' => \PHPEMS\App\Attach\Service\AttachService::refToUrl(
+                (string)($member['mphotokey'] ?: $member['mphoto'])
+            ),
             'ehstartip' => $history->ehStartIp,
             'ehendip' => $history->ehEndIp,
             'ehstartclient' => $history->ehStartClient,
             'ehendclient' => $history->ehEndClient,
-            'ehfaces' => $face
+            'ehfaces' => $faces
         ];
     }
 
@@ -131,9 +140,31 @@ class History extends Controller implements ControllerInterface
             ...$histories
         ];
         $writer = new Writer();
+        $watermark = self::watermark();
+        if ($watermark !== '') {
+            // 文档属性水印：文件流出后可在属性面板/自动化比对中溯源
+            $writer->setCompany($watermark);
+            $writer->setDescription($watermark);
+        }
         $writer->writeSheet($histories,'考试记录');
         $writer->writeToStdOut();
         exit();
+    }
+
+    /**
+     * 导出水印：商业版内核存在时取客户名 + 副本编号；开源版没有该类，返回空串。
+     */
+    private static function watermark(): string
+    {
+        $class = 'PHPEMS\\Lib\\Private\\BuildMeta';
+        if (!class_exists($class)) {
+            return '';
+        }
+        try {
+            return (string)(new $class())->watermark();
+        } catch (\Throwable) {
+            return '';
+        }
     }
 
     public function Delete():array
@@ -236,6 +267,7 @@ class History extends Controller implements ControllerInterface
 
     public function Index(): array
     {
-        return $basic??[];
+        // 答题记录列表由 Data() 提供，Index 仅作为路由占位返回空
+        return [];
     }
 }

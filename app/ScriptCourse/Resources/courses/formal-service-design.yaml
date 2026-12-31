@@ -1,0 +1,286 @@
+schema: course/v1
+meta:
+  title: 服务设计实战：从用户抱怨到改进方案
+  summary: 用三层拆解、用户旅程、服务蓝图和指标验证，把一句抱怨变成可落地的改进方案。
+  subjectid: 0
+  tags: [服务设计, 用户研究, 流程改进, 实战]
+  locale: zh-CN
+  level: intermediate
+  estimatedMinutes: 18
+scenes:
+  - id: scene-listen
+    title: 看见问题
+    summary: 先把情绪和事实分开，再判断问题发生在哪一段旅程。
+    steps:
+      - id: step-voc
+        title: 抱怨不是噪音，是线索
+        narration: 欢迎来到服务设计实战。第一件事不是急着解释，而是把用户的原话拆成三层：发生了什么，他受到了什么影响，他希望接下来怎样。抱怨往往带着情绪，但也常常藏着最真实的使用场景。
+        blocks:
+          - type: markdown
+            content: |
+              用户说“你们这个流程太难用了”，这是一句结论，不是一条可执行的信息。
+
+              先别急着辩解，把原话拆成三层：
+
+              - **事件**：他具体做了什么，系统发生了什么
+              - **影响**：这件事让他付出了什么代价
+              - **诉求**：他希望下一次变成什么样
+          - type: callout
+            variant: info
+            title: 先记录原话
+            content: 不要一上来就总结成“体验不好”。保留用户的原词、动作和场景，后面才找得到真正的原因。
+          - type: table
+            caption: 把一句抱怨拆成三层
+            headers: [层级, 要问的问题, 记录示例]
+            rows:
+              - [事件, 当时你在做什么？, 点击提交后页面一直转圈]
+              - [影响, 这让你多花了多少时间？, 重填了三遍，差点错过截止时间]
+              - [诉求, 你希望下一次怎样？, 失败时保留已填内容并告诉我原因]
+          - type: quiz
+            id: quiz-voc-layer
+            question: 用户说“每次提交都卡住，我只好重填三遍”。下面哪一项最接近“影响”层？
+            options:
+              - id: impact-repeat
+                text: 他被迫重复填写，时间被浪费
+              - id: event-submit
+                text: 提交按钮出现了卡顿
+              - id: wish-fast
+                text: 他希望系统更快
+              - id: cause-network
+                text: 可能是网络问题
+            answer: impact-repeat
+            explanation: 影响是问题对人的直接后果；卡顿是现象，希望更快是诉求，网络问题只是推测。
+      - id: step-journey
+        title: 把碎片放回旅程
+        narration: 单条抱怨很容易被当成偶发事件。把它放回用户旅程，你会看到问题发生在哪个阶段、前后有哪些动作，以及用户在哪一步开始失去信心。
+        blocks:
+          - type: markdown
+            content: |
+              一条抱怨只是一帧画面。用户旅程把前后动作连起来，帮助你判断：
+
+              - 问题发生在进入、填写、提交还是等待阶段
+              - 用户在哪个环节开始焦虑或反复操作
+              - 哪个断点最值得优先修复
+          - type: table
+            caption: 一次活动报名旅程
+            headers: [阶段, 用户动作, 典型情绪, 可能断点]
+            rows:
+              - [进入, 打开活动页, 期待, 找不到报名入口]
+              - [填写, 输入个人信息, 焦虑, 字段太多且不知道为什么要填]
+              - [提交, 点击提交, 受挫, 卡住、无提示、内容丢失]
+              - [等待, 刷新页面或查消息, 不确定, 不知道是否报名成功]
+          - type: callout
+            variant: warning
+            title: 不要把断点当成原因
+            content: “提交卡住”是断点，不是原因。原因可能来自接口超时、校验失败、网络环境或提示缺失，需要再验证。
+      - id: step-segment
+        title: 先分清谁在为什么买单
+        narration: 服务设计不是让所有人都满意，而是先分清关键用户、影响者和决策者。不同角色对同一件事的感受和优先级并不一样。
+        blocks:
+          - type: markdown
+            content: |
+              同一个流程，至少有三类角色：
+
+              - **关键用户**：直接完成任务、承受结果的人
+              - **影响者**：会影响关键用户选择或体验的人
+              - **决策者**：决定预算、规则和优先级的人
+          - type: flashcard
+            id: card-key-user
+            front: 什么是“关键用户”？
+            back: 对结果有直接影响，同时又愿意提供真实反馈的那群用户。他们不是“所有人”，而是最能让问题暴露出来的人。
+            hint: 想一想：谁的损失最直接？
+          - type: callout
+            variant: success
+            title: 先选一个关键用户
+            content: 第一轮改进不要试图覆盖所有角色。先选一个最典型的用户，把一个人的完整旅程走通，再逐步扩展。
+  - id: scene-define
+    title: 定义与设计
+    summary: 把模糊感受改写成可验证的问题，再选择成本合适的方案。
+    steps:
+      - id: step-problem
+        title: 写一句可验证的问题陈述
+        narration: 好的问题陈述不是“体验不好”，而是说清楚谁在什么场景下遇到了什么阻碍，导致了什么结果。它应该能被观察、被验证，也能被推翻。
+        blocks:
+          - type: markdown
+            content: |
+              一个可验证的问题陈述通常包含四个部分：
+
+              1. **谁**：哪一类关键用户
+              2. **场景**：在什么任务、什么时间、什么条件下
+              3. **阻碍**：具体卡在哪一步
+              4. **结果**：造成了什么可观察的后果
+
+              例如：第一次参加活动的用户在提交报名表时，因为失败后没有提示且内容被清空，不得不重复填写，导致部分用户放弃报名。
+          - type: fill
+            id: fill-problem
+            question: 用一句话写出“谁在什么场景下遇到什么阻碍，导致了什么结果”，这种句式通常叫什么？
+            answers:
+              - 问题陈述
+              - problem statement
+            caseSensitive: false
+            placeholder: 填写一个概念
+            explanation: 问题陈述把模糊感受转成可验证的事实，是后续设计和复盘的起点。
+          - type: callout
+            variant: success
+            title: 自查标准
+            content: 如果一句话里只有“不好用”“要优化”，它还不是问题陈述；至少要有具体场景和可观察结果。
+      - id: step-options
+        title: 方案不是越多越好
+        narration: 面对同一个断点，团队很容易直接跳到“重做系统”。更稳妥的做法是先把方案按成本和影响面排开，优先选择能立刻降低用户损失、同时能收集证据的动作。
+        blocks:
+          - type: markdown
+            content: |
+              方案比较至少看四个维度：
+
+              - 成本：人力、时间、依赖
+              - 影响面：能帮到多少用户
+              - 证据价值：能不能帮助验证原因
+              - 风险：是否引入新的隐私、合规或维护问题
+          - type: table
+            caption: 三个候选方案
+            headers: [方案, 成本, 影响面, 主要风险]
+            rows:
+              - [失败时保留已填内容并给出提示, 低, 中, 需要处理草稿存储和隐私]
+              - [自动保存草稿, 中, 中, 需要额外的存储与清理机制]
+              - [重做整个提交流程, 高, 大, 周期长，跨团队依赖多]
+          - type: quiz
+            id: quiz-options
+            question: 如果只能先做一个动作，哪个更合适？
+            options:
+              - id: quick-feedback
+                text: 先在失败时给出明确提示并保留已填内容，同时记录失败日志
+              - id: full-redesign
+                text: 立即重做整个提交流程
+              - id: more-ads
+                text: 增加活动说明和宣传素材
+              - id: wait
+                text: 等用户投诉更多再处理
+            answer: quick-feedback
+            explanation: 这个动作成本低、能立刻降低用户损失，又能收集失败证据，为后续是否重做提供依据。
+      - id: step-blueprint
+        title: 用服务蓝图找断点
+        narration: 用户看到的只是前台页面，真正决定体验的往往是后台支撑。服务蓝图把用户动作、前台接触点和后台支撑放在同一张图上，帮助团队看到断点背后的协作问题。
+        blocks:
+          - type: markdown
+            content: |
+              服务蓝图至少画出四层：
+
+              - 用户动作
+              - 前台接触点
+              - 后台流程
+              - 支撑系统与协作角色
+          - type: table
+            caption: 报名服务的简化蓝图
+            headers: [阶段, 用户看到, 前台动作, 后台支撑, 常见断点]
+            rows:
+              - [进入, 活动介绍页, 展示报名入口, 内容配置与发布, 入口被折叠或文案不清]
+              - [填写, 表单, 校验必填项, 表单配置与字段规则, 字段过多、说明缺失]
+              - [提交, 加载状态, 接收提交结果, 接口、队列、数据库, 超时、失败无提示]
+              - [确认, 成功页或消息, 发送确认, 消息服务与订单状态, 状态不同步]
+          - type: callout
+            variant: info
+            title: 先找跨层断点
+            content: 如果用户看到“提交失败”，但后台其实已经成功，问题就在状态同步和提示设计，而不是单纯的前端按钮。
+  - id: scene-prove
+    title: 验证与落地
+    summary: 用低成本原型和清晰指标验证改进，再把一次项目变成可复用方法。
+    steps:
+      - id: step-prototype
+        title: 先做低成本原型
+        narration: 不要等到完整系统上线才验证。先用可点击原型、人工协助或小范围灰度，把最关键的假设跑一遍。原型的目的不是好看，而是尽快暴露理解偏差。
+        blocks:
+          - type: markdown
+            content: |
+              原型阶段只验证最关键的假设：
+
+              - 用户是否看得懂失败提示
+              - 保留内容是否真的能降低重复填写
+              - 后台能否拿到足够的失败信息
+          - type: table
+            caption: 三种低成本验证方式
+            headers: [方式, 适合验证, 成本, 注意点]
+            rows:
+              - [可点击原型, 文案与流程理解, 低, 不要只问“你喜欢吗”，要让用户完成任务]
+              - [人工协助, 真实操作中的卡点, 低, 记录用户原话，不要替用户解释]
+              - [小范围灰度, 真实成功率与投诉变化, 中, 先设定观察周期和回滚条件]
+          - type: callout
+            variant: warning
+            title: 原型不是演示
+            content: 如果用户只是在旁边看，你得到的是评价；让用户亲自完成任务，你得到的才是行为证据。
+      - id: step-metrics
+        title: 选一个能证明有效的指标
+        narration: 改进是否有效，不能靠感觉。先选一个与问题直接相关的指标，再约定基线、目标和观察周期。指标不需要多，但必须能解释变化。
+        blocks:
+          - type: markdown
+            content: |
+              指标要回答一个具体问题：这次改进到底改变了什么？
+
+              - 结果指标：报名成功率、放弃率、重复提交次数
+              - 过程指标：失败提示曝光率、草稿恢复率、平均完成时长
+              - 体验指标：投诉量、客服工单量、用户主观评分
+          - type: quiz
+            id: quiz-metrics
+            question: 哪个指标最能直接证明“提交卡顿造成的影响”被改善？
+            options:
+              - id: submit-success
+                text: 报名提交成功率与重复填写次数
+              - id: page-views
+                text: 活动页浏览量
+              - id: reply-speed
+                text: 客服平均回复速度
+              - id: shares
+                text: 活动分享次数
+            answer: submit-success
+            explanation: 提交成功率直接对应任务是否完成，重复填写次数对应用户付出的额外代价；浏览量和分享数不能直接证明断点被修复。
+          - type: table
+            caption: 指标卡示例
+            headers: [指标, 基线, 目标, 观察周期]
+            rows:
+              - [提交成功率, 72%, 85%, 两周]
+              - [平均重复填写次数, 1.8 次, 0.6 次, 两周]
+              - [提交相关工单, 每天 12 单, 每天 5 单, 一个月]
+      - id: step-review
+        title: 复盘：把一次改进变成方法
+        narration: 复盘不是写一份“项目总结”，而是把这次判断、动作和结果连起来，提炼出下一次能更早发现问题的信号。
+        blocks:
+          - type: markdown
+            content: |
+              复盘至少回答三个问题：
+
+              1. 发生了什么，和最初的判断有什么差异？
+              2. 哪个动作真正起了作用，哪个动作只是看起来热闹？
+              3. 下次在更早的阶段，能看到什么信号？
+          - type: flashcard
+            id: card-review
+            front: 复盘时先问哪三个问题？
+            back: 发生了什么？为什么发生？下次如何更早发现？三个问题分别对应事实、原因和预警信号。
+            hint: 不要从“谁做错了”开始。
+          - type: fill
+            id: fill-baseline
+            question: 用来对比改进前后变化的那组数据，通常叫____。
+            answers:
+              - 基线
+              - baseline
+            caseSensitive: false
+            placeholder: 填写一个词
+            explanation: 没有基线，就无法判断变化是改进带来的，还是季节、渠道或样本变化带来的。
+      - id: step-action
+        title: 带走一张行动清单
+        narration: 最后，把方法压缩成一张可以带走的行动清单。下一次再遇到用户抱怨时，先拆事实和影响，再放回旅程，写清问题，比较方案，最后用一个指标验证。
+        blocks:
+          - type: markdown
+            content: |
+              下次处理用户抱怨时，按这个顺序走：
+
+              - 记录原话，不急着总结
+              - 拆成事件、影响、诉求
+              - 放回用户旅程，找断点
+              - 写一句可验证的问题陈述
+              - 选成本低、能收集证据的动作
+              - 约定基线、目标和观察周期
+              - 复盘并沉淀预警信号
+          - type: callout
+            variant: success
+            title: 一张纸原则
+            content: 如果一页纸写不清“谁、在什么场景、遇到什么阻碍、造成什么结果、用什么指标验证”，说明问题还没有定义清楚。
+          - type: divider

@@ -31,12 +31,14 @@ class Subject extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -55,15 +57,22 @@ class Subject extends Controller implements ControllerInterface
                 {
                     try{
                         $course = CourseSubject::find($price->cpcsid);
-                        if(!$course->csId)throw new \Exception('课程记录不存在');
-                        CourseMember::getDB()->transaction(function() use ($price, $user,$course){
-                            UserMoney::getQuery()->update([
-                                'umamount' => function() use ($price){
-                                    return "umamount - {$price->cpamount}";
-                                }
-                            ]);
+                        if(!$course->csId)error('课程记录不存在', 404, 'course.record_not_found');
+                        // 变动后余额：流水留痕，便于事后对账
+                        $balanceAfter = $userMoney->umamount - $price->cpamount;
+                        CourseMember::getDB()->transaction(function() use ($price, $user,$course,$balanceAfter){
+                            // 必须按当前学员的通行证定位：UserMoney 模型无全局作用域，
+                            // 漏掉 where 会把全表余额一起扣掉
+                            UserMoney::getQuery()
+                                ->where('umpassport', $user->userpassport)
+                                ->update([
+                                    'umamount' => function() use ($price){
+                                        return "umamount - {$price->cpamount}";
+                                    }
+                                ]);
                             UserExpense::getQuery()->insert([
                                 'ueamount' => $price->cpamount,
+                                'uebalance' => $balanceAfter,
                                 'uepassport' => $user->userpassport,
                                 'uetime' => TIME,
                                 'uedescribe' => '购买课程'.$course->cstitle,
@@ -115,7 +124,6 @@ class Subject extends Controller implements ControllerInterface
 
     public function Detail(): array
     {
-        // TODO: 实现数据查询逻辑
         // 示例：
         $csId = $this->request->csId??null;
         if($csId)
@@ -126,14 +134,13 @@ class Subject extends Controller implements ControllerInterface
                 ->orderBy('courseid', 'DESC');
             return $query->where('coursecsid', $csId)->get();
         }
-        return $data??[];
+        return [];
     }
     /**
      * 获取数据列表
      */
     public function Data(): array
     {
-        // TODO: 实现数据查询逻辑
         // 示例：
         $query = CourseSubject::getQuery()->orderBy('cssequence','desc')->orderBy('csid', 'DESC');
         $page = $this->request->page ?? 1;

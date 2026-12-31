@@ -2,6 +2,14 @@
 
 namespace PHPEMS\Lib\Config;
 
+/**
+ * 配置基类。
+ *
+ * `getConfig()` 里用了 `new static()`，因此要求所有子类构造函数与基类兼容
+ * （不得在子类里加必填参数或改变签名），由 PHPStan 注解固化这条约定。
+ *
+ * @phpstan-consistent-constructor
+ */
 abstract class Config
 {
     protected array $config = array();

@@ -1,188 +1,223 @@
 <template>
-	<lay-card>
-		<template v-slot:title>
-			<span style="font-size: 18px;">{{model.basic}}</span>
+	<el-card shadow="never" class="pagecontent">
+		<template #header>
+			<span style="font-size:16px;font-weight:600">{{ model.basic }}</span>
 		</template>
-		<lay-form :model="model" :pane="false" size="md" labelWidth="180" class="form" ref="addPageFrom">
-			<lay-field title="考试范围设定">
-				<lay-form-item :label="section.section" prop="basicknows[section.sectionid]" v-for="section,sid in sections">
-					<lay-select v-model="model.basicknows[section.sectionid]" multiple allow-clear placeholder="请选择" style="width:90%">
-						<lay-select-option :value="knows.knowsid" :label="knows.knows" v-for="knows,kid in knowses[section.sectionid]" :key="kid"></lay-select-option>
-					</lay-select>
-				</lay-form-item>
-			</lay-field>
-			<lay-field title="考场配置">
-				<lay-form-item label="配比设定" prop="basicexam.rulemodel" required>
-					<lay-radio v-model="model.basicexam.rulemodel" name="rulemodel" :value="0" label="考试范围约束题型配比"></lay-radio>
-					<lay-radio v-model="model.basicexam.rulemodel" name="rulemodel" :value="1" label="考试范围不约束题型配比"></lay-radio>
-				</lay-form-item>
-				<lay-form-item label="考场模式" prop="basicexam.model" required>
-					<lay-radio v-model="model.basicexam.model" name="model" :value="0" label="全功能模式【显示试题库】"></lay-radio>
-					<lay-radio v-model="model.basicexam.model" name="model" :value="1" label="练习模式【不显示试题库】"></lay-radio>
-					<lay-radio v-model="model.basicexam.model" name="model" :value="2" label="考试模式"></lay-radio>
-				</lay-form-item>
-				<lay-form-item label="试题排序" prop="basicexam.changesequence" required>
-					<lay-radio v-model="model.basicexam.changesequence" name="changesequence" :value="0" label="正式考试不打乱试题"></lay-radio>
-					<lay-radio v-model="model.basicexam.changesequence" name="changesequence" :value="1" label="正式考试打乱试题"></lay-radio>
-				</lay-form-item>
-				<lay-form-item label="模拟考试试卷" prop="basicexam.auto" required>
-					<lay-select v-model="model.basicexam.auto" multiple allow-clear placeholder="请选择" style="width:90%">
-						<lay-select-option :value="paper.examid" :label="paper.exam" v-for="paper,pid in papers" :key="pid"></lay-select-option>
-					</lay-select>
-				</lay-form-item>
-				<lay-form-item label="模拟考试试卷模板" prop="basicexam.autotemplate" required>
-					<lay-select v-model="model.basicexam.autotemplate" placeholder="请选择">
-						<lay-select-option value="0" label="整页显示"></lay-select-option>
-						<lay-select-option value="1" label="一页一题"></lay-select-option>
-					</lay-select>
-				</lay-form-item>
-				<lay-form-item label="正式考试试卷" prop="basicexam.self" required>
-					<lay-select v-model="model.basicexam.self" multiple allow-clear placeholder="请选择" style="width:90%">
-						<lay-select-option :value="paper.examid" :label="paper.exam" v-for="paper,pid in papers" :key="pid"></lay-select-option>
-					</lay-select>
-				</lay-form-item>
-				<lay-form-item label="正式考试试卷模板" prop="basicexam.selftemplate" required>
-					<lay-select v-model="model.basicexam.selftemplate" placeholder="请选择">
-						<lay-select-option value="0" label="整页显示"></lay-select-option>
-						<lay-select-option value="1" label="一页一题"></lay-select-option>
-					</lay-select>
-				</lay-form-item>
-				<lay-form-item label="正式考试开始时间" prop="basicexam.opentime">
-					<lay-space><lay-date-picker v-model="model.basicexam.opentime" type="datetime"></lay-date-picker></lay-space>
-					<lay-space>不填写为不限制开始时间</lay-space>
-				</lay-form-item>
-				<lay-form-item label="正式考试结束时间" prop="basicexam.closetime">
-					<lay-space><lay-date-picker v-model="model.basicexam.closetime" type="datetime"></lay-date-picker></lay-space>
-					<lay-space>不填写为不限制结束时间</lay-space>
-				</lay-form-item>
-				<lay-form-item label="正式考试抽卷规则" prop="basicexam.selectrule" required>
-					<lay-radio v-model="model.basicexam.selectrule" name="selectrule" :value="0" label="系统随机抽卷"></lay-radio>
-					<lay-radio v-model="model.basicexam.selectrule" name="selectrule" :value="1" label="用户手动选卷"></lay-radio>
-				</lay-form-item>
-				<lay-form-item label="未答完题禁止交卷" prop="basicexam.fullsubmit" required>
-					<lay-radio v-model="model.basicexam.fullsubmit" name="fullsubmit" :value="0" label="关闭"></lay-radio>
-					<lay-radio v-model="model.basicexam.fullsubmit" name="fullsubmit" :value="1" label="开启"></lay-radio>
-				</lay-form-item>
-				<lay-form-item label="开考限制" prop="basicexam.unjointime" required>
-					<lay-space><lay-input v-model="model.basicexam.unjointime" placeholder=""></lay-input></lay-space>
-					<lay-space>（填写分钟数，开考经过设定分钟时间后禁止抽卷，不限请填写0）</lay-space>
-				</lay-form-item>
-				<lay-form-item label="限考次数" prop="basicexam.examnumber" required>
-					<lay-space><lay-input v-model="model.basicexam.examnumber" placeholder=""></lay-input></lay-space>
-					<lay-space>（正式考试最多考试次数，不限请填写0）</lay-space>
-				</lay-form-item>
-				<lay-form-item label="切屏次数" prop="basicexam.screennumber" required>
-					<lay-space><lay-input v-model="model.basicexam.screennumber" placeholder=""></lay-input></lay-space>
-					<lay-space>（考试时允许的切屏次数，不限请填写0）</lay-space>
-				</lay-form-item>
-				<lay-form-item label="考场经纬度" prop="basicexam.examarea" required>
-					<lay-space><lay-input v-model="model.basicexam.examarea" placeholder=""></lay-input></lay-space>
-					<lay-space>（考场经纬度，不限请填写0，经度、纬度使用用英文逗号隔开，如：“113.923453,35.281846”）</lay-space>
-				</lay-form-item>
-				<lay-form-item label="经纬度容差" prop="basicexam.areatolerance" required>
-					<lay-space><lay-input v-model="model.basicexam.areatolerance" placeholder=""></lay-input></lay-space>
-					<lay-space>（考试经纬度容差范围，不限请填写0）</lay-space>
-				</lay-form-item>
-				<lay-form-item label="交卷后" prop="basicexam.notviewscore" required>
-					<lay-radio v-model="model.basicexam.notviewscore" name="notviewscore" :value="0" label="直接显示分数"></lay-radio>
-					<lay-radio v-model="model.basicexam.notviewscore" name="notviewscore" :value="1" label="暂不显示分数"></lay-radio>
-				</lay-form-item>
-			</lay-field>
-			<lay-form-item label="">
-				<lay-button type="primary" @click="submitConfig">提交</lay-button>
-				<lay-button type="default" @click="">重置</lay-button>
-			</lay-form-item>
-		</lay-form>
-	</lay-card>
+		<el-form :model="model" label-width="180px">
+			<div class="groupTitle">考试范围设定</div>
+			<el-form-item v-for="(section, sid) in sections" :key="sid" :label="section.section">
+				<el-select v-model="model.basicknows[section.sectionid]" multiple clearable placeholder="请选择"
+					style="width:90%">
+					<el-option v-for="(knows, kid) in knowses[section.sectionid]" :key="kid" :label="knows.knows"
+						:value="knows.knowsid" />
+				</el-select>
+			</el-form-item>
+
+			<div class="groupTitle">考场配置</div>
+			<el-form-item label="配比设定">
+				<el-radio-group v-model="model.basicexam.rulemodel">
+					<el-radio :value="0">考试范围约束题型配比</el-radio>
+					<el-radio :value="1">考试范围不约束题型配比</el-radio>
+				</el-radio-group>
+			</el-form-item>
+			<el-form-item label="考场模式">
+				<el-radio-group v-model="model.basicexam.model">
+					<el-radio :value="0">全功能模式【显示试题库】</el-radio>
+					<el-radio :value="1">练习模式【不显示试题库】</el-radio>
+					<el-radio :value="2">考试模式</el-radio>
+				</el-radio-group>
+			</el-form-item>
+			<el-form-item label="试题排序">
+				<el-radio-group v-model="model.basicexam.changesequence">
+					<el-radio :value="0">正式考试不打乱试题</el-radio>
+					<el-radio :value="1">正式考试打乱试题</el-radio>
+				</el-radio-group>
+			</el-form-item>
+			<el-form-item label="模拟考试试卷">
+				<el-select v-model="model.basicexam.auto" multiple clearable placeholder="请选择" style="width:90%">
+					<el-option v-for="(paper, pid) in papers" :key="pid" :label="paper.exam" :value="paper.examid" />
+				</el-select>
+			</el-form-item>
+			<el-form-item label="模拟考试试卷模板">
+				<el-select v-model="model.basicexam.autotemplate" placeholder="请选择" class="w240">
+					<el-option value="0" label="整页显示" />
+					<el-option value="1" label="一页一题" />
+				</el-select>
+			</el-form-item>
+			<el-form-item label="正式考试试卷">
+				<el-select v-model="model.basicexam.self" multiple clearable placeholder="请选择" style="width:90%">
+					<el-option v-for="(paper, pid) in papers" :key="pid" :label="paper.exam" :value="paper.examid" />
+				</el-select>
+			</el-form-item>
+			<el-form-item label="正式考试试卷模板">
+				<el-select v-model="model.basicexam.selftemplate" placeholder="请选择" class="w240">
+					<el-option value="0" label="整页显示" />
+					<el-option value="1" label="一页一题" />
+				</el-select>
+			</el-form-item>
+			<el-form-item label="正式考试开始时间">
+				<el-space>
+					<el-date-picker v-model="model.basicexam.opentime" type="datetime" placeholder="选择时间"
+						value-format="YYYY-MM-DD HH:mm:ss" />
+					<span class="hint">不填写为不限制开始时间</span>
+				</el-space>
+			</el-form-item>
+			<el-form-item label="正式考试结束时间">
+				<el-space>
+					<el-date-picker v-model="model.basicexam.closetime" type="datetime" placeholder="选择时间"
+						value-format="YYYY-MM-DD HH:mm:ss" />
+					<span class="hint">不填写为不限制结束时间</span>
+				</el-space>
+			</el-form-item>
+			<el-form-item label="正式考试抽卷规则">
+				<el-radio-group v-model="model.basicexam.selectrule">
+					<el-radio :value="0">系统随机抽卷</el-radio>
+					<el-radio :value="1">用户手动选卷</el-radio>
+				</el-radio-group>
+			</el-form-item>
+			<el-form-item label="未答完题禁止交卷">
+				<el-radio-group v-model="model.basicexam.fullsubmit">
+					<el-radio :value="0">关闭</el-radio>
+					<el-radio :value="1">开启</el-radio>
+				</el-radio-group>
+			</el-form-item>
+			<el-form-item label="开考限制">
+				<el-space>
+					<el-input v-model="model.basicexam.unjointime" class="w100" />
+					<span class="hint">（填写分钟数，开考经过设定分钟时间后禁止抽卷，不限请填写0）</span>
+				</el-space>
+			</el-form-item>
+			<el-form-item label="限考次数">
+				<el-space>
+					<el-input v-model="model.basicexam.examnumber" class="w100" />
+					<span class="hint">（正式考试最多考试次数，不限请填写0）</span>
+				</el-space>
+			</el-form-item>
+			<el-form-item label="切屏次数">
+				<el-space>
+					<el-input v-model="model.basicexam.screennumber" class="w100" />
+					<span class="hint">（考试时允许的切屏次数，不限请填写0）</span>
+				</el-space>
+			</el-form-item>
+			<el-form-item label="考场经纬度">
+				<el-space>
+					<el-input v-model="model.basicexam.examarea" class="w200" />
+					<span class="hint">（考场经纬度，不限请填写0，经度、纬度使用英文逗号隔开，如："113.923453,35.281846"）</span>
+				</el-space>
+			</el-form-item>
+			<el-form-item label="经纬度容差">
+				<el-space>
+					<el-input v-model="model.basicexam.areatolerance" class="w100" />
+					<span class="hint">（考试经纬度容差范围，不限请填写0）</span>
+				</el-space>
+			</el-form-item>
+			<el-form-item label="交卷后">
+				<el-radio-group v-model="model.basicexam.notviewscore">
+					<el-radio :value="0">直接显示分数</el-radio>
+					<el-radio :value="1">暂不显示分数</el-radio>
+				</el-radio-group>
+			</el-form-item>
+			<el-form-item label="">
+				<el-button type="primary" @click="submitConfig">提交</el-button>
+				<el-button @click="getBasic">重置</el-button>
+			</el-form-item>
+		</el-form>
+	</el-card>
 </template>
-<style scoped></style>
+<style scoped>
+.groupTitle {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--el-text-color-primary);
+	border-left: 3px solid var(--el-color-primary);
+	padding-left: 8px;
+	margin: 6px 0 16px;
+}
+.hint {
+	color: var(--el-text-color-secondary);
+	font-size: 13px;
+}
+</style>
 <script>
 import exam from '@/framework/api/exam.js';
-import {layer} from '@layui/layui-vue';
-import {ref} from 'vue';
+import baseMixin from "@/framework/mixins/baseMixin.js";
+
 export default {
+	mixins: [baseMixin],
 	data() {
 		return {
-			basic:ref({}),
-			model:ref({basicexam:ref({})}),
-			subject:ref(),
-			papers:ref(),
-			basicid:ref(),
-			sections:ref({}),
-			knowses:ref({})
-		}
+			model: { basicexam: {}, basicknows: {} },
+			subject: null,
+			papers: [],
+			basicid: 0,
+			sections: [],
+			knowses: {}
+		};
 	},
 	emits: ['setVal'],
 	async created() {
-		this.$emit('setVal',{bcmus:[{
-			title:'首页',
-			path:'/'
-		},{
-			title:'考试',
-			path:'/exam'
-		},{
-			title:'考场管理',
-			path:'/exam/basic'
-		},{
-			title:'考场配置'
-		}]});
+		this.$emit('setVal', {
+			bcmus: [
+				{ title: '首页', path: '/' },
+				{ title: '考试', path: '/exam' },
+				{ title: '考场管理', path: '/exam/basic' },
+				{ title: '考场配置' }
+			]
+		});
 		this.basicid = this.$route.params.basicid;
 		await this.getBasic();
 		await this.getSections();
 		await this.getknowes();
 		await this.getPapers();
 	},
-	methods:{
-		getBasic:async function(){
-			const id = layer.load(0);
-			const data = await exam.getBasic(this.basicid);
-			this.model = data;
-			layer.close(id);
+	methods: {
+		getBasic: async function () {
+			await this.execute(async () => {
+				const data = await exam.getBasic(this.basicid);
+				if (!data.basicknows) data.basicknows = {};
+				if (!data.basicexam) data.basicexam = {};
+				this.model = data;
+			}, null, null);
 		},
-		getPapers:async function(){
-			const id = layer.load(0);
-			const data = await exam.getAllPapers({
-				search:{
-					subjectid:this.model.basicsubjectid
-				}
-			});
-			this.papers = data;
-			layer.close(id);
-		},
-		getSections:async function(){
-			if(this.model.basicsubjectid > 0)
-			{
-				this.sections = await exam.getAllSections({
-					subjectid:this.model.basicsubjectid
+		getPapers: async function () {
+			await this.execute(async () => {
+				const data = await exam.getAllPapers({
+					search: { subjectid: this.model.basicsubjectid }
 				});
+				this.papers = data;
+			}, null, null);
+		},
+		getSections: async function () {
+			if (this.model.basicsubjectid > 0) {
+				this.sections = await exam.getAllSections({ subjectid: this.model.basicsubjectid });
+			} else {
+				this.sections = [];
 			}
-			else this.sections = [];
 		},
-		getknowes:async function(){
-			if(this.model.basicsubjectid > 0)
-			{
-				const res = await exam.getAllKnows({
-					subjectid:this.model.basicsubjectid
-				});
-				let knowses = {};
-				for(let x in res)
-				{
-					if(!knowses[res[x].sectionid])knowses[res[x].sectionid] = [];
+		getknowes: async function () {
+			if (this.model.basicsubjectid > 0) {
+				const res = await exam.getAllKnows({ subjectid: this.model.basicsubjectid });
+				const knowses = {};
+				for (let x in res) {
+					if (!knowses[res[x].sectionid]) knowses[res[x].sectionid] = [];
 					knowses[res[x].sectionid].push(res[x]);
 				}
 				this.knowses = knowses;
+			} else {
+				this.knowses = {};
 			}
-			else this.knowses = {};
 		},
-		submitConfig:async function(){
-			await exam.modifyBasic({
-				basic:{
-					basicid:this.model.basicid,
-					basicknows:this.model.basicknows,
-					basicexam:this.model.basicexam
-				}
-			});
-			this.getBasic();
+		submitConfig: function () {
+			this.execute(async () => {
+				await exam.modifyBasic({
+					basic: {
+						basicid: this.model.basicid,
+						basicknows: this.model.basicknows,
+						basicexam: this.model.basicexam
+					}
+				});
+				await this.getBasic();
+			}, '保存成功');
 		}
 	}
 }

@@ -9,16 +9,21 @@ use ReflectionParameter;
 use ReflectionType;
 use ReflectionUnionType;
 
+/**
+ * 极简依赖注入容器。
+ *
+ * 单例固定为自身的实例（`new self()`）：容器不做继承扩展，子类请用 bind() 组合。
+ */
 class DI
 {
     protected $instances = [];
     protected $bindings = [];
     protected static $instance = null;
 
-    public static function getInstance(): static
+    public static function getInstance(): self
     {
         if (self::$instance === null) {
-            self::$instance = new static();
+            self::$instance = new self();
         }
         return self::$instance;
     }

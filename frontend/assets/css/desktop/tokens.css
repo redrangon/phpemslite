@@ -1,0 +1,55 @@
+/**
+ * 设计令牌（不依赖 Element Plus 命名，供页面与组件共用）
+ * 只放：间距 / 圆角 / 阴影 / 品牌渐变 / 关键尺寸
+ * 组件皮肤在 components.css，EP 变量皮肤在 theme.css
+ */
+:root {
+    /* 间距：全站只用这 7 档，页面不再写 10/14/18/20 之类的散值 */
+    --pe-space-1: 4px;
+    --pe-space-2: 8px;
+    --pe-space-3: 12px;
+    --pe-space-4: 16px;
+    --pe-space-5: 24px;
+    --pe-space-6: 32px;
+    --pe-space-7: 40px;
+
+    /* 圆角：只留 4 档；按钮单独一档，对齐 compe12 的 --pe-border-radius: 6px */
+    --pe-radius-sm: 2px;
+    --pe-radius-md: 4px;
+    --pe-radius-lg: 8px;
+    --pe-radius-xl: 12px;
+    --pe-radius-btn: 6px;
+
+    /* 阴影 */
+    --pe-shadow-1: 0 1px 2px rgba(0, 0, 0, .04);
+    --pe-shadow-2: 0 2px 8px rgba(0, 0, 0, .06);
+    --pe-shadow-3: 0 6px 20px rgba(0, 0, 0, .08);
+    /* 后台内容卡片：对齐 compe12 master/layout.css 的 .section */
+    --pe-shadow-card: 0 1px 3px rgba(0, 0, 0, .1);
+
+    /* 品牌渐变：替代原来的紫蓝 #667eea→#764ba2 */
+    --pe-nav-bg: #117bcb;
+    --pe-brand-gradient: linear-gradient(135deg, #1e9fff 0%, #117bcb 100%);
+    --pe-brand-gradient-soft: linear-gradient(135deg, #e9f5ff 0%, #f0f8ff 100%);
+
+    /* 字号：以 14px 为正文基线，只保留这 7 档；15px 这类非标值一律归到相邻档 */
+    --pe-fs-xs: 12px;
+    --pe-fs-sm: 13px;
+    --pe-fs-base: 14px;
+    --pe-fs-lg: 16px;
+    --pe-fs-xl: 18px;
+    --pe-fs-2xl: 20px;
+    --pe-fs-3xl: 28px;
+
+    /* 关键尺寸：后台内容区与控件规格对齐 compe12（pe-main / .section / pe-button）
+       注意：控件与按钮高度分前台/后台两套 —— 这里给的是前台（及全局兜底）值，
+       后台在 master.css 的 .masterLayOut 上覆盖成 compe12 的 42px。 */
+    --pe-header-h: 60px;
+    --pe-aside-w: 220px;
+    --pe-space-gutter: 20px;
+    --pe-control-h: 32px;
+    --pe-btn-h-lg: 40px;
+    --pe-btn-h: 32px;
+    --pe-btn-h-sm: 28px;
+    --pe-table-row-h: 48px;
+}

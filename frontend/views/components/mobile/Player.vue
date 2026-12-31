@@ -16,6 +16,20 @@ import cn from 'video.js/dist/lang/zh-CN.json';
 
 videoJs.addLanguage('zh-CN', cn);
 
+/**
+ * 按地址后缀推断源类型。m3u8 交给 video.js 8 内置的 VHS（http-streaming）走 MSE 播放，
+ * 依赖包已随 video.js 提供，无需额外引 hls.js。
+ * 地址不带后缀时按 mp4 兜底，可在 settings.type 里显式覆盖。
+ */
+function inferSourceType(src) {
+    const path = String(src || '').split('#')[0].split('?')[0].toLowerCase();
+    if (path.endsWith('.m3u8')) return 'application/x-mpegURL';
+    if (path.endsWith('.webm')) return 'video/webm';
+    if (path.endsWith('.ogv') || path.endsWith('.ogg')) return 'video/ogg';
+    return 'video/mp4';
+}
+
+
 export default {
     name: 'VideoPlayer',
     props: {
@@ -154,13 +168,14 @@ export default {
                 options[x] = setting[x];
             }
 
-            // 处理视频源
+            // 处理视频源（type 显式指定优先，其次按后缀推断：mp4 / m3u8 / webm / ogg）
             if (options.source) {
                 options.sources = [{
                     src: options.source,
-                    type: 'video/mp4'
+                    type: options.type || inferSourceType(options.source)
                 }];
                 delete options.source;
+                delete options.type;
             }
 
             // 清空 video 元素
@@ -230,10 +245,12 @@ export default {
 
         /**
          * 更新视频源（不重新初始化）
+         * @param {string} src - 视频地址
+         * @param {string} [type] - 可选，显式指定 MIME；不传按后缀推断
          */
-        updateSource(src) {
+        updateSource(src, type) {
             if (this.player) {
-                this.player.src({ src, type: 'video/mp4' });
+                this.player.src({ src, type: type || inferSourceType(src) });
                 this.player.load();
             }
         },

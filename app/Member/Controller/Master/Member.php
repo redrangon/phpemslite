@@ -2,6 +2,7 @@
 
 namespace PHPEMS\App\Member\Controller\Master;
 
+use PHPEMS\App\Attach\Service\AttachService;
 use PHPEMS\Lib\Config\Site\Site;
 use PHPEMS\Lib\Core\Request\Json;
 use PHPEMS\Lib\Rules\Controller;
@@ -31,12 +32,14 @@ class Member extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -90,11 +93,21 @@ class Member extends Controller implements ControllerInterface
                             $args['mjobtime'] = (string) $data[13];
                             if($zip)
                             {
+                                // 导入的证件照同样落私有目录，避免以直链形式暴露
+                                $keyMap = ['mphoto' => 'mphotokey', 'mpassportimg' => 'mpassportimgkey'];
                                 foreach($imgs as $key => $img)
                                 {
                                     foreach(glob($path.'/'.$passport['passport'].$img.".*") as $p)
                                     {
-                                        $args[$key] = (new FileProvider())->transfer($p);
+                                        $adopted = AttachService::adopt(
+                                            $p,
+                                            'private',
+                                            $passport['passport'],
+                                            'member.photo',
+                                            ''
+                                        );
+                                        $args[$keyMap[$key]] = $adopted['key'];
+                                        $args[$key] = '';
                                     }
                                 }
                             }
@@ -102,8 +115,7 @@ class Member extends Controller implements ControllerInterface
                             if(!$member->mid)
                             {
                                 $member = \PHPEMS\App\Member\Service\Model\Member::fillWithInit($args);
-                                $result = $member->toValidate();
-                                if($result !== true)return $result;
+                                $member->toValidate();
                             }
                             else
                             {
@@ -133,13 +145,17 @@ class Member extends Controller implements ControllerInterface
      */
     public function Add():array
     {
+        $photo = AttachService::parseRef($this->request->mphoto ?? '');
+        $passportImg = AttachService::parseRef($this->request->mpassportimg ?? '');
         $data = [
             'mname' => $this->request->mname??'',
-            'mphoto' => $this->request->mphoto??'',
+            'mphoto' => $photo['path'],
+            'mphotokey' => $photo['key'],
             'mphone' => $this->request->mphone??'',
             'maddress' => $this->request->maddress??'',
             'mpassport' => $this->request->mpassport??'',
-            'mpassportimg' => $this->request->mpassportimg??'',
+            'mpassportimg' => $passportImg['path'],
+            'mpassportimgkey' => $passportImg['key'],
             'msex' => $this->request->msex??'',
             'mbirthday' => $this->request->mbirthday??'',
             'mpolitic' => $this->request->mpolitic??'',
@@ -168,13 +184,13 @@ class Member extends Controller implements ControllerInterface
         $mid = $this->request->mid;
         $model = \PHPEMS\App\Member\Service\Model\Member::find($mid);
         if(!$model->mid) error(['error' => '记录不存在']);
+        $photoRaw = $this->request->mphoto ?? null;
+        $passportImgRaw = $this->request->mpassportimg ?? null;
         $data = [
             'mname' => $this->request->mname??null,
-            'mphoto' => $this->request->mphoto??null,
             'mphone' => $this->request->mphone??null,
             'maddress' => $this->request->maddress??null,
             'mpassport' => $this->request->mpassport??null,
-            'mpassportimg' => $this->request->mpassportimg??null,
             'msex' => $this->request->msex??null,
             'mbirthday' => $this->request->mbirthday??null,
             'mpolitic' => $this->request->mpolitic??null,
@@ -188,6 +204,20 @@ class Member extends Controller implements ControllerInterface
             'mtext' => $this->request->mtext??null,
             'mresume' => $this->request->mresume??null,
         ];
+
+        // 只有前端确实提交了图片字段才覆盖，避免未传时把已有照片清空
+        if(!is_null($photoRaw))
+        {
+            $photo = AttachService::parseRef((string)$photoRaw);
+            $data['mphoto'] = $photo['path'];
+            $data['mphotokey'] = $photo['key'];
+        }
+        if(!is_null($passportImgRaw))
+        {
+            $passportImg = AttachService::parseRef((string)$passportImgRaw);
+            $data['mpassportimg'] = $passportImg['path'];
+            $data['mpassportimgkey'] = $passportImg['key'];
+        }
 
         $data = array_filter($data, function ($item) {
             return !is_null($item);
@@ -257,6 +287,9 @@ class Member extends Controller implements ControllerInterface
                 $item['mtime'] = $item['mtime'] > 0 ? date('Y-m-d H:i:s', $item['mtime']) : '';
                 $item['mbirthday'] = $item['mbirthday'] ?: '';
                 $item['mjobtime'] = $item['mjobtime'] ?: '';
+                // 证件照只输出带鉴权的下载地址（私有附件），不回传服务器路径
+                $item['mphoto'] = AttachService::refToUrl((string)($item['mphotokey'] ?: $item['mphoto']));
+                $item['mpassportimg'] = AttachService::refToUrl((string)($item['mpassportimgkey'] ?: $item['mpassportimg']));
             });
         }
 
@@ -270,6 +303,7 @@ class Member extends Controller implements ControllerInterface
     {
         $mid = $this->request->mid??null;
         $passport = $this->request->passport??null;
+        $data = [];
         if($mid) {
             $data = \PHPEMS\App\Member\Service\Model\Member::find($mid)->getRaw();
         }
@@ -281,6 +315,8 @@ class Member extends Controller implements ControllerInterface
             $data['mtime'] = $data['mtime'] > 0 ? date('Y-m-d H:i:s', $data['mtime']) : '';
             $data['mbirthday'] = $data['mbirthday'] ?: '';
             $data['mjobtime'] = $data['mjobtime'] ?: '';
+            $data['mphoto'] = AttachService::refToUrl((string)(($data['mphotokey'] ?? '') ?: ($data['mphoto'] ?? '')));
+            $data['mpassportimg'] = AttachService::refToUrl((string)(($data['mpassportimgkey'] ?? '') ?: ($data['mpassportimg'] ?? '')));
             return $data;
         }
 

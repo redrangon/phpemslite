@@ -1,7 +1,7 @@
 <template>
     <div ref="sortContainer">
 	    <template v-for="did in modelValue" :key="did">
-            <lay-button type="primary" :value="did" v-if="datas[did]">{{datas[did]}}</lay-button>
+            <el-button type="primary" v-if="datas[did]">{{datas[did]}}</el-button>
         </template>
         
     </div>

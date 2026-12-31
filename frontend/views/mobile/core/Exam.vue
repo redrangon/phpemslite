@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
 		<!-- 导航条 -->
         <van-nav-bar title="我的考试" fixed left-arrow  placeholder @click-left="$router.go(-1)"/>
 		<div class="card-container">
@@ -52,7 +52,7 @@ import examApi from '@/framework/api/exam.js';
 import {useAuthStore} from "@/stores/auth.js";
 import baseMixin from "@/framework/mixins/baseMixin.js";
 export default {
-    name: 'MobilePlanDetail',
+    name: 'MobileCoreExam',
 	mixins: [baseMixin],
 	setup() {
 		const store = useAuthStore();

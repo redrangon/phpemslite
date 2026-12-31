@@ -1,26 +1,90 @@
-.masterLayOut{
-    min-height: 100vh;
+/**
+ * 后台主框架样式（Element Plus 版）
+ * 说明：只负责"骨架"（限高、滚动归属、间距），组件外观交给 components.css 与 theme.css
+ *
+ * 历史问题：`.masterLayOut { min-height: 100vh }` 不限高，el-main 的 overflow:auto
+ * 拿不到确定高度，滚动落到 <body>（实测 main 3126px / document 3186px），
+ * 结果顶部导航与左侧菜单跟着滚走，fixed 列也失去定位基准。
+ * 现在把高度锁在 100vh，滚动只发生在 el-main 内部。
+ */
+.masterLayOut {
+    height: 100vh;
     width: 100%;
-    position: absolute;
-    left: 0px;
-    top:0px;
-    background: #FFFFFF;
+    overflow: hidden;
+    background: var(--el-bg-color-page);
+
+    /* 后台控件与按钮统一到 compe12 的 42px（前台沿用 tokens 里的 32px） */
+    --pe-control-h: 42px;
+    --pe-btn-h: 42px;
+    --pe-btn-h-lg: 48px;
+    --el-component-size: var(--pe-control-h);
 }
-.masterLayOut .layui-footer,.masterLayOut .layui-header {
-    line-height: 60px;
-    background: #CCCCCC;
+
+/* 外层（侧栏 + 主区）与内层（头部 + 内容）都要撑满并允许收缩 */
+.masterLayOut > .el-container {
+    height: 100%;
+    min-height: 0;
 }
-.masterLayOut .layui-side {
+
+.masterLayOut > .el-aside {
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* 顶部导航条：主色底，内容由 Top.vue 内部撑开 */
+.masterHeader {
+    flex-shrink: 0;
+    padding: 0;
+    height: var(--pe-header-h);
+    background: var(--el-color-primary);
+}
+
+/* 内容区：唯一滚动容器
+   内边距 20px、底色 #f0f2f5，对齐 compe12 pe-layout.js 里的 pe-main */
+.masterLayOut .el-main {
+    padding: var(--pe-space-gutter);
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: #f0f2f5;
+}
+
+/* wangEditor 全屏层级 */
+.w-e-full-screen-container {
+    z-index: 9;
+}
+
+/* ===== 列表页通用版式 ===== */
+/* 搜索条：行内表单不要底部留白 */
+.searchbar .el-form-item {
+    margin-bottom: 0;
+    margin-right: var(--pe-space-4);
+}
+
+/* 表格上方工具栏 */
+.tableToolbar {
     display: flex;
-    font-size: 16px;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pe-space-3);
+    margin-bottom: var(--pe-space-3);
 }
-.masterLayOut .layui-nav-child{
-    padding:0px;
+
+/* 工具栏里只有列设置按钮时靠右（任务队列、意见反馈这类没有左侧操作按钮的页） */
+.tableToolbar.isRight {
+    justify-content: flex-end;
 }
-.masterLayOut .layui-layer-content{
-    max-height: 86vh;
+
+/* 表格下方：左侧操作按钮 + 右侧分页 */
+.tablefooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pe-space-3);
+    flex-wrap: wrap;
+    margin-top: var(--pe-space-4);
 }
-/** 编辑器 **/
-.w-e-full-screen-container{
-    z-index:9
-}
+
+/* 表格横向滚动条：交给 Element Plus 默认行为（悬停时出现）。
+   历史的 `display:block !important` 常显补丁已去掉——它会让没有溢出的表格也拖着一条灰条。
+   窄视口下真正的问题是操作列 float 在内容上，这个由 responsive.js 取消 fixed 解决。 */

@@ -22,7 +22,6 @@
 import '@wangeditor/editor/dist/css/style.css' // 引入 css
 import { onBeforeUnmount, ref, shallowRef, onMounted } from 'vue'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
-import {layer} from "@layui/layui-vue";
 import attachApi from "@/framework/api/attach.js";
 import {withLayer} from "@/framework/utils/decorators.js";
 const content = defineModel('content',{ default: '',type: String })

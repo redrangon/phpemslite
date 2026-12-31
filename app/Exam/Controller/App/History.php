@@ -38,12 +38,14 @@ class History extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -64,7 +66,7 @@ class History extends Controller implements ControllerInterface
 
     public function Detail(): array
     {
-        if($this->basic->basicexam['model'] == 2){
+        if($this->basic->examConfig()['model'] == 2){
             error(['error' => '错误的考场模式']);
         }
         $ehid = $this->request->ehid;

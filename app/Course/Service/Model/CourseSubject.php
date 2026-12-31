@@ -4,6 +4,24 @@ namespace PHPEMS\App\Course\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * CourseSubject 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $csid
+ * @property string|null $cstitle
+ * @property int|null $cscatid
+ * @property int|null $csuserid
+ * @property int|null $cstime
+ * @property string|null $csthumb
+ * @property int|null $cssequence
+ * @property int|null $csnumber
+ * @property int|null $csprogress
+ * @property int|null $csfacetime
+ * @property string|null $csdescribe
+ * @property string|null $cstext
+ */
 class CourseSubject extends Model
 {
     protected static $dbName = 'mysql.default'; // 连接名

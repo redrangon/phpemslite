@@ -1,165 +1,134 @@
 <template>
-	<lay-card class="pagecontent">
-		<lay-card>
-			<lay-tab v-model="tabCurrent" type="brief">
-				<lay-tab-item id="1">
-					<template #title>
-						<span class="tabtitle">订单支付</span>
-					</template>
-					<lay-container>
-						<lay-card>
-							<table class="table">
-								<thead>
-									<tr>
-										<th>订单号</th>
-										<th>订单信息</th>
-										<th>订单金额</th>
-										<th style="width: 100px;">下单时间</th>
-										<th>支付状态</th>
-									</tr>
-								</thead>
-								<tbody>
-									<tr>
-										<td>{{ order.ordersn }}</td>
-										<td>{{ order.ordertitle }}</td>
-										<td>{{ order.orderprice }}</td>
-										<td>{{ order.ordercreatetime }}</td>
-										<td>
-											<span v-if="order.orderstatus === 1" style="color:#FF5722">待支付</span>
-											<span v-else-if="order.orderstatus === 2" style="color:#16baaa">已支付</span>
-											<span v-else-if="order.orderstatus === 99" style="color:#999999">已取消</span>
-											<span v-else>-</span>
-										</td>
-									</tr>
-								</tbody>
-							</table>
-						</lay-card>
-						<lay-card style="padding:20px;text-align: center;">
-							<lay-space size="lg" v-if="order.orderstatus === 1">
-								<lay-space><lay-button type="primary" @click="wechatPay()" v-if="payInfo.wechatPay">微信支付</lay-button></lay-space>
-								<lay-space><lay-button type="normal" @click="aliPay()" v-if="payInfo.aliPay">支付宝支付</lay-button></lay-space>
-							</lay-space>							
-						</lay-card>
-					</lay-container>
-				</lay-tab-item>
-			</lay-tab>
-		</lay-card>
-		<lay-layer v-model="showCodePage" :area="['400px']" title="支付二维码">
-			<lay-space direction="vertical" fill wrap style="padding: 20px;text-align: center;">
-				<img :src="paycode" v-if="result && result.code_url">
-				<lay-space v-else>{{ result.return_msg }}</lay-space>
-				<lay-space><lay-button type="primary" @click="wxpay" v-if="payinfo.wxpay">更新支付二维码</lay-button></lay-space>
-			</lay-space>
-		</lay-layer>
-	</lay-card>
+	<div class="pagecontent">
+		<el-card shadow="never" class="blockCard">
+			<el-tabs v-model="tabCurrent">
+				<el-tab-pane label="订单支付" name="1">
+					<el-table :data="orderRows" border class="w-full">
+						<el-table-column prop="ordersn" label="订单号" min-width="200" show-overflow-tooltip></el-table-column>
+						<el-table-column prop="ordertitle" label="订单信息" min-width="220" show-overflow-tooltip></el-table-column>
+						<el-table-column prop="orderprice" label="订单金额" width="110" align="center"></el-table-column>
+						<el-table-column prop="ordercreatetime" label="下单时间" width="180"></el-table-column>
+						<el-table-column label="支付状态" width="110" align="center">
+							<template #default="{ row }">
+								<el-tag v-if="row.orderstatus === 1" type="warning">待支付</el-tag>
+								<el-tag v-else-if="row.orderstatus === 2" type="success">已支付</el-tag>
+								<el-tag v-else-if="row.orderstatus === 99" type="info">已取消</el-tag>
+								<span v-else>-</span>
+							</template>
+						</el-table-column>
+					</el-table>
+
+					<div class="payAction" v-if="order.orderstatus === 1">
+						<el-button type="success" size="large" @click="wechatPay()" v-if="payInfo.wechatPay">
+							<el-icon><ChatDotRound /></el-icon><span>微信支付</span>
+						</el-button>
+						<el-button type="primary" size="large" @click="aliPay()" v-if="payInfo.aliPay">
+							<el-icon><Wallet /></el-icon><span>支付宝支付</span>
+						</el-button>
+					</div>
+					<el-alert v-else-if="order.orderstatus === 2" type="success" :closable="false" show-icon title="该订单已支付完成" style="margin-top:16px"></el-alert>
+					<el-alert v-else-if="order.orderstatus === 99" type="info" :closable="false" show-icon title="该订单已取消" style="margin-top:16px"></el-alert>
+				</el-tab-pane>
+			</el-tabs>
+		</el-card>
+
+		<el-dialog v-model="showCodePage" title="支付二维码" width="400px">
+			<div class="codeBox">
+				<img :src="paycode" v-if="paycode" class="codeImg" />
+				<div v-else class="codeTip">{{ result && result.return_msg ? result.return_msg : '二维码获取中…' }}</div>
+				<el-button type="primary" @click="wechatPay()" v-if="payInfo.wechatPay">更新支付二维码</el-button>
+			</div>
+		</el-dialog>
+	</div>
 </template>
 <script>
 import tradeApi from '@/framework/api/trade.js';
-import {layer} from '@layui/layui-vue';
-import baseMixin from "@/framework/mixins/baseMixin.js";
+import baseMixin from '@/framework/mixins/baseMixin.js';
+
 export default {
 	mixins: [baseMixin],
 	data() {
 		return {
-			tabCurrent:"1",
-			orderSn:"",
-			order:{},
-			payInfo:{},
-			payCode:{},
-			result:{},
-			showCodePage:false
+			tabCurrent: '1',
+			orderSn: '',
+			order: {},
+			payInfo: {},
+			paycode: '',
+			result: {},
+			showCodePage: false
+		};
+	},
+	computed: {
+		orderRows() {
+			return this.order && this.order.ordersn ? [this.order] : [];
 		}
 	},
 	async mounted() {
 		this.orderSn = this.$route.params.ordersn;
 		await this.getData();
 	},
-	methods:{
-		getData:async function(){
+	methods: {
+		getData: async function () {
 			await this.execute(async () => {
 				const data = await tradeApi.getOrder(this.orderSn);
-				this.order = data.order??{};
-				this.payInfo = data.info??{};
-			},null,null);
+				this.order = data.order ?? {};
+				this.payInfo = data.info ?? {};
+			}, null, null);
 		},
-		wechatPay:async function(){
+		wechatPay: async function () {
 			await this.execute(async () => {
 				const data = await tradeApi.payOrder({
-					orderSn:this.orderSn,
-					type:'wechatpay'
+					orderSn: this.orderSn,
+					type: 'wechatpay'
 				});
-				this.paycode = data.paycode
-				this.result = data.result
+				this.paycode = data.paycode;
+				this.result = data.result;
 				this.showCodePage = true;
-			},null,null);
+			}, null, null);
 		},
-		aliPay:async function(){
+		aliPay: async function () {
 			await this.execute(async () => {
 				const data = await tradeApi.payOrder({
-					orderSn:this.orderSn,
-					type:'alipay'
+					orderSn: this.orderSn,
+					type: 'alipay'
 				});
 				const formHtml = data.data;
-                const parser = new DOMParser()
-                const doc = parser.parseFromString(formHtml, 'text/html')
-                const form = doc.querySelector('form')
-
-                // 插入页面并提交
-                document.body.appendChild(form)
-                form.submit()
-			},null,null);
+				const parser = new DOMParser();
+				const doc = parser.parseFromString(formHtml, 'text/html');
+				const form = doc.querySelector('form');
+				document.body.appendChild(form);
+				form.submit();
+			}, null, null);
 		}
 	}
-}
+};
 </script>
 <style scoped>
-
-.layui-card.shadow{
-	box-shadow: none;
+.blockCard {
+	margin-bottom: 12px;
+	border-radius: 10px;
 }
-.plandetailbox{
-	width: 100%;
-	background-color: #FFFFFF;
-	height: 210px;
-	border-radius: 5px;
+.payAction {
+	display: flex;
+	justify-content: center;
+	gap: 20px;
+	padding: 26px 0 10px;
 }
-.plandetailbox img{
-	width: 100%;
-	height:190px;
-	border-radius: 5px;
+.codeBox {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 14px;
+	padding: 6px 0 10px;
 }
-.plandetailbox h3,.plandetailbox p{
-	line-height: 30px;
+.codeImg {
+	width: 240px;
+	height: 240px;
+	object-fit: contain;
 }
-.plandetailbox .desc{
-	line-height: 20px;
-	color:#999999;
-}
-.layui-loading-spinning{
-	background-color:unset;
-}
-.table {
-	border-collapse:collapse;
-	border:1px solid #aaa;
-	width:100%;
+.codeTip {
+	color: #999;
+	padding: 30px 0;
 	text-align: center;
-	margin-bottom:20px;
-}
-.table thead{
-	background-color: #fafafa;
-	font-weight: bold;
-}
-.table th {
-	border:1px solid #ddd;
-	padding:10px;
-	width:80px;
-}
-.table td {
-	padding:10px;
-	border:1px solid #ddd;
-	min-width:80px;
-}
-.table .left{
-	text-align: left;
 }
 </style>

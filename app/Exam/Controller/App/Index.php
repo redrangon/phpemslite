@@ -31,12 +31,14 @@ class Index extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
-        return $flows[$action]??self::$publicFlows;
+        return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -55,15 +57,22 @@ class Index extends Controller implements ControllerInterface
                 {
                     try{
                         $basic = Basic::find($price->epbasicid);
-                        if(!$basic->basicId)throw new \Exception('考场记录不存在');
-                        ExamMember::getDB()->transaction(function() use ($price, $user,$basic){
-                            UserMoney::getQuery()->update([
-                                'umamount' => function() use ($price){
-                                    return "umamount - {$price->epamount}";
-                                }
-                            ]);
+                        if(!$basic->basicId)error('考场记录不存在', 404, 'exam.basic_not_found');
+                        // 变动后余额：流水留痕，便于事后对账
+                        $balanceAfter = $userMoney->umamount - $price->epamount;
+                        ExamMember::getDB()->transaction(function() use ($price, $user,$basic,$balanceAfter){
+                            // 必须按当前学员的通行证定位：UserMoney 模型无全局作用域，
+                            // 漏掉 where 会把全表余额一起扣掉
+                            UserMoney::getQuery()
+                                ->where('umpassport', $user->userpassport)
+                                ->update([
+                                    'umamount' => function() use ($price){
+                                        return "umamount - {$price->epamount}";
+                                    }
+                                ]);
                             UserExpense::getQuery()->insert([
                                 'ueamount' => $price->epamount,
+                                'uebalance' => $balanceAfter,
                                 'uepassport' => $user->userpassport,
                                 'uetime' => TIME,
                                 'uedescribe' => '购买考场'.$basic->basic,

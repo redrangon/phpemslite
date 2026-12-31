@@ -6,11 +6,13 @@
     display: none;
 }
 :root {
+    --van-primary-color: #667eea;
     --van-nav-bar-height: 60px;
     --van-action-bar-height: 60px;
     --van-nav-bar-background:linear-gradient(135deg, #667eea 0%, #6663cd 100%);
     --van-nav-bar-title-text-color: white;
     --van-nav-bar-icon-color: white;
+    --van-nav-bar-text-color: white;
     --van-action-bar-background:transparent;
 }
 .scroll-container {
@@ -47,11 +49,8 @@ html,body{
 }
 .page-container {
     position: relative;
-    overflow: hidden;
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    padding: 10px 10px;
+    padding: 10px;
+    overflow-x: hidden;
     overflow-y: auto;
 }
 
@@ -144,14 +143,40 @@ html,body{
         opacity: 0.15;
     }
 }
-/* 表单卡片 */
+/* 表单卡片
+ * 2026-12-30 T1：去掉 backdrop-filter: blur(10px)。
+ * 背景 #F5F6F7 不透明，毛玻璃本来就看不出效果，只会白占一个合成层、每帧重算模糊，
+ * 还会让容器成为后代 position:fixed 的包含块（nav 内缩的根因）。
+ * 注意：毛玻璃顺带给容器建了层叠上下文，去掉后容器会被框架层 .bg-decoration
+ * （position:absolute; z-index:0 的紫色装饰带）盖住上半屏，故显式声明
+ * position:relative + z-index:1 复现层叠关系；position:relative 不会成为
+ * position:fixed 的包含块，nav 放里放外都不受影响。
+ * overflow 由 auto 改 hidden：容器高度随内容自适应（实测各页 scrollHeight 恒等于
+ * clientHeight），改 hidden 只为裁掉圆角外的溢出；若某页需要容器内横向滚动，
+ * 在该页局部覆写 overflow-x: auto。
+ */
 .card-container {
-    background: #FBFBFB;
-    backdrop-filter: blur(10px);
+    background: #F5F6F7;
+    position: relative;
+    z-index: 1;
     border-radius: 5px;
     border: 1px solid #F0F0F0;
-    overflow: auto;
+    overflow: hidden;
     /**min-height:calc(100vh - 320px);**/
+}
+/* 首个子元素的外边距不能让它在卡片顶部"透出来"。
+ * 典型：内容详情页把裸 <h2> 当 .van-cell-group 的第一个子元素，h2 的浏览器默认
+ * margin-top(.83em≈15px) 与没有 border/padding 的 cell-group 发生外边距折叠，
+ * 白底被下推 15px，露出 .card-container 的灰纸面，看着就是卡片上方一条灰带。
+ * 纸面从 #FBFBFB 调深到 #F5F6F7 后色差变大，这条灰带才显形。
+ * 只清"第一个"和"最后一个"子元素，不动卡片内部的正常间距。 */
+.card-container > :first-child,
+.card-container > .van-cell-group > :first-child {
+    margin-top: 0;
+}
+.card-container > :last-child,
+.card-container > .van-cell-group > :last-child {
+    margin-bottom: 0;
 }
 .van-hairline--bottom:after{
     border-bottom-color: #577277;
@@ -162,4 +187,106 @@ html,body{
 .van-action-bar .van-button{
     height: 48px;
     line-height: 2!important;
+}
+
+/* ==========================================================
+   移动端统一布局 token（与 .card-container 配套使用）
+   - 只新增类，不修改上面既有的公共类（34 个页面在用）
+   - 用法：<div class="card-container"><div class="listWrap m-list">
+             <div class="projCard m-card pad">…</div></div></div>
+   - 面板圆角 5px 归 .card-container，卡片圆角 8px 归 .m-card，
+     与 vant van-cell-group 的 8px 对齐
+   - 刻意不提供 .m-card-pad / .m-fill 这类同义 token：组合写法 .m-card.pad
+     已经够用，再堆同义类只会出现「定义了没人用」的死约定
+   ========================================================== */
+.m-body {
+    padding: 12px;
+}
+.m-list {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.m-card {
+    background: #fff;
+    border-radius: 8px;
+}
+.m-card.pad {
+    padding: 12px 14px;
+}
+
+/* ==========================================================
+   分组卡片（2026-12-30 定稿，coach 六页起用，后续模块复用）
+   - .m-cards 页面容器：与 .card-container 同用时只补卡片流内衬与间距
+   - .m-group 一张卡（白底 8px 圆角 + 细描边 + 极轻投影）
+   - .m-group-head 卡头：标题 + 右侧计数；标题一律进卡头，不裸放纸面
+   - 卡内行（课时行/记录行/解析行）用 .m-group + .m-card 齐边、无圆角，
+     行间 1px 线；不再一行一张小卡
+   - 纸面已调深到 #F5F6F7（见 .card-container），否则白卡与纸面只差 4 级色阶，
+     圆角与卡片边界在视觉上等于不存在
+   ========================================================== */
+.m-cards .m-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.m-cards .m-list {
+    padding: 12px;
+    gap: 12px;
+}
+.m-cards .m-card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #eceef0;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+.m-group {
+    padding: 0;
+    overflow: hidden;
+}
+.m-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #323233;
+}
+.m-group-meta {
+    font-size: 12px;
+    font-weight: 400;
+    color: #969799;
+}
+/* 卡内行：白卡里的"行"不做第二层卡片 */
+.m-cards .m-group .m-list {
+    padding: 0;
+    gap: 0;
+}
+.m-cards .m-group .m-card {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    border-top: 1px solid #f2f3f5;
+}
+.m-cards .m-group .m-card:first-child {
+    border-top: none;
+}
+/* 空态也当成一个块：列表为 0 时独立成卡，纸面上不会留一块裸空白 */
+.m-cards .van-empty {
+    padding: 8px 0 18px;
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #eceef0;
+}
+/* 已经在卡/组里的空态不再套第二层卡 */
+.m-cards .m-group .van-empty,
+.m-cards .m-card .van-empty {
+    background: transparent;
+    border: none;
+    padding: 6px 0 16px;
 }

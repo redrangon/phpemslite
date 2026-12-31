@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
 		<!-- 导航条 -->
         <van-nav-bar :title="currentCategory?.catname??'新闻列表'" fixed left-arrow  placeholder @click-left="$router.go(-1)">
             <template #right v-if="categories?.length > 0">
@@ -60,7 +60,7 @@ import contentApi from '@/framework/api/content.js';
 import {useAuthStore} from "@/stores/auth.js";
 import baseMixin from "@/framework/mixins/baseMixin.js";
 export default {
-    name: 'MobilePlanDetail',
+    name: 'MobileContentCategory',
 	mixins: [baseMixin],
 	setup() {
 		const store = useAuthStore();

@@ -1,0 +1,85 @@
+/*
+ * 脚本课程播放器：设计变量与跨块公用样式。
+ *
+ * `.scScope` 是变量宿主——播放器根节点、后台分块预览容器都套这一层，
+ * 块组件只要位于 `.scScope` 之内就拿到完整配色，不依赖具体在哪个页面。
+ * 其余按块归属拆到各块组件的 <style> 里（不带 scoped，靠 sc- 前缀隔离）。
+ */
+
+.scScope {
+	--sc-primary: #02756e;
+	--sc-primary-soft: #e6f4f2;
+	--sc-radius: 8px;
+	--sc-border: #e4e7ed;
+	--sc-text: #303133;
+	--sc-text-weak: #909399;
+	--sc-bg-soft: #fafbfc;
+	color: var(--sc-text);
+	font-size: 15px;
+	line-height: 1.75;
+}
+
+/* 块容器：所有内容块的公共外壳 */
+.scBlock { min-width: 0; }
+
+/* ---------- 按钮（quiz / fill / 播放器底栏共用） ---------- */
+.scBtn {
+	padding: 7px 16px;
+	border-radius: var(--sc-radius);
+	border: 1px solid var(--sc-border);
+	background: #fff;
+	color: var(--sc-text);
+	font-size: 14px;
+	cursor: pointer;
+}
+.scBtn:hover:not(:disabled) { border-color: var(--sc-primary); color: var(--sc-primary); }
+.scBtn:focus-visible {
+	outline: 2px solid var(--sc-primary);
+	outline-offset: 2px;
+}
+.scBtn:focus:not(:focus-visible) { outline: none; }
+.scBtn.primary {
+	background: var(--sc-primary);
+	border-color: var(--sc-primary);
+	color: #fff;
+}
+.scBtn.primary:hover:not(:disabled) { opacity: 0.9; color: #fff; }
+.scBtn:disabled { cursor: not-allowed; opacity: 0.5; }
+
+/* ---------- 媒体标题（video / audio 共用） ---------- */
+.scMediaTitle {
+	margin-bottom: 8px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+/* ---------- 答题公共（quiz / fill 共用） ---------- */
+.scQuizHead {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+.scQuizBadge {
+	flex: none;
+	font-size: 11px;
+	padding: 1px 7px;
+	border-radius: 10px;
+	background: var(--sc-primary-soft);
+	color: var(--sc-primary);
+}
+.scQuizQuestion { font-weight: 600; }
+.scQuizResult {
+	margin-top: 12px;
+	padding: 10px 12px;
+	border-radius: var(--sc-radius);
+	font-size: 13px;
+}
+.scQuizResult.is-right { background: #f0f9eb; color: #529b2e; }
+.scQuizResult.is-wrong { background: #fef0f0; color: #c45656; }
+.scQuizVerdict { font-weight: 600; }
+.scQuizExplanation {
+	margin-top: 4px;
+	color: var(--sc-text);
+	font-weight: 400;
+}

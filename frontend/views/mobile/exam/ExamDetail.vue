@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
 		<!-- 页面头部导航 -->
 		<van-nav-bar :title="basic.basic || '考场详情'" left-arrow @click-left="$router.go(-1)" fixed placeholder />
         <div class="card-container">
@@ -94,10 +94,8 @@ export default {
 				this.basic = await examApi.getBasic(this.basicId);
 				this.isPurchased = this.basic.isPurchased ?? false;
 				this.prices = await examApi.getBasicPrice(this.basicId);
-				// 默认选择第一个价格选项
-				if (this.prices.length > 0) {
-					this.selectedPrice = this.prices[0].cpid;
-				}
+				// 默认选择第一个价格选项（字段是 epid，不是课程价格表的 cpid）
+				this.selectedPrice = this.prices.length > 0 ? this.prices[0].epid : null;
 			}, null, '获取考场详情失败');
 		},
 		// 购买课程
@@ -173,7 +171,7 @@ export default {
 }
 
 .describe-content {
-	font-size: 15px;
+	font-size: var(--pe-fs-base);
 	line-height: 1.8;
 	color: #666;
 	padding: 10px 16px 20px;
@@ -191,7 +189,7 @@ export default {
 }
 
 .detail-content {
-	font-size: 15px;
+	font-size: var(--pe-fs-base);
 	line-height: 1.8;
 	color: #333;
 	padding: 10px 16px 20px;

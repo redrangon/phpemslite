@@ -9,8 +9,10 @@ use PHPEMS\App\Exam\Service\Model\ExamSession;
 use PHPEMS\App\Exam\Service\Model\Point;
 use PHPEMS\App\Exam\Service\Model\Question;
 use PHPEMS\App\Exam\Service\Model\QuestionType;
+use PHPEMS\App\Exam\Service\Model\Relation;
 use PHPEMS\App\Exam\Service\Model\Section;
 use PHPEMS\App\Exam\Service\Model\Subject;
+use PHPEMS\App\Exam\Service\RenderService;
 use PHPEMS\App\User\Service\Model\UserExpense;
 use PHPEMS\App\User\Service\Model\UserMoney;
 use PHPEMS\Lib\Core\Request\Json;
@@ -48,14 +50,16 @@ class Basic extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [
             'current' => ['Auth','Exam','Json']
         ];
-        return $flows[$action]??self::$publicFlows;
+        return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -64,7 +68,7 @@ class Basic extends Controller implements ControllerInterface
 
     public function Subject(): array
     {
-        $subject = Subject::find($this->basic->basicsubject);
+        $subject = Subject::find($this->basic->basicsubjectid);
         return $subject->getRaw();
     }
 
@@ -94,18 +98,20 @@ class Basic extends Controller implements ControllerInterface
 
     public function Data(): array
     {
-        if($this->basic->basicexam['model'])
+        if($this->basic->examConfig()['model'])
         {
             error(['error' => '错误的模式']);
         }
-        $points = array_merge(...$this->basic->basicpoint);
+        // basicpoint 正常情况下已被 Exam 流程解码成数组；套一层空数组避免绑定为 null 时 spread 报错
+        $points = array_merge([], ...($this->basic->basicpoint ?: []));
         $query = ExamService::getQuestionQueryWithRelation()->select(['DISTINCT questionid','question','questiontype','questionlevel','questionisparent'])
             ->whereIn('qkpointid',$points)
             ->where('questionparent',0)
             ->orderBy('questionid','ASC');
         $search = $this->request->search;
-        $page = intval($this->request->page)??1;
-        $limit = intval($this->request->limit)??20;
+        // ?? 必须写在 intval() 里面：intval(null) 是 0，写在外面默认值永远不生效
+        $page = intval($this->request->page ?? 1);
+        $limit = intval($this->request->limit ?? 20);
         if($search['questionid']??false)$query->where('questionid',$search['questionid']);
         if($search['keyword']??false)$query->where('question','like','%'.$search['keyword'].'%');
         if($search['questiontype']??false)$query->where('questiontype',$search['questiontype']);
@@ -122,27 +128,44 @@ class Basic extends Controller implements ControllerInterface
             }
             $query->whereIn('qkpointid',$points);
         }
-        return $query->paginate($page,$limit);
+        $result = $query->paginate($page,$limit);
+        array_walk($result['data'],function(&$item){
+            $item['levelName'] = RenderService::levelName(intval($item['questionlevel'] ?? 1));
+        });
+        return $result;
     }
 
     public function QuestionDetail(): array
     {
-        if($this->basic->basicexam['model'])
+        if($this->basic->examConfig()['model'])
         {
             error(['error' => '错误的模式']);
         }
-        $questionId = $this->request->questionid??null;
-        if(!$questionId)error(['error' => '记录不存在']);
+        $questionId = intval($this->request->questionid ?? 0);
+        if(!$questionId)error(['error' => '试题不存在或不在当前考场范围内','code' => 404,'errcode' => 'exam.question_not_found']);
         $question = Question::find($questionId)->getRaw();
-        if(!$question['questionid'])error(['error' => '记录不存在']);
+        if(!($question['questionid'] ?? false))error(['error' => '试题不存在或不在当前考场范围内','code' => 404,'errcode' => 'exam.question_not_found']);
+
+        // 越权防护：只允许看本考场 basicpoint 范围内的题；子题跟随父题校验
+        $points = array_merge([], ...($this->basic->basicpoint ?: []));
+        $scopeId = intval($question['questionparent'] ?? 0) ?: $questionId;
+        $inRange = $points && Relation::getQuery()
+            ->where('qkquestionid',$scopeId)
+            ->whereIn('qkpointid',$points)
+            ->count();
+        if(!$inRange)error(['error' => '试题不存在或不在当前考场范围内','code' => 404,'errcode' => 'exam.question_not_found']);
+
+        $question['levelName'] = RenderService::levelName(intval($question['questionlevel'] ?? 1));
         if($question['questionisparent'])
         {
-            $children = Question::getQuery()->orderBy('questionsequence','desc')->groupBy('questionid','ASC')
+            // 子题按录入顺序展示：questionsequence 正序，未录入时按 id 兜底
+            $children = Question::getQuery()->orderBy('questionsequence','ASC')->orderBy('questionid','ASC')
                 ->select(['questionid','questiontype','question','questionselect','questionselectnumber','questionselecttype','questionanswer','questiondescribe','questionsequence','questionlevel','questionhtml'])
                 ->where('questionparent', '=', $questionId)
                 ->get();
             array_walk($children,function(&$item){
                 $item['questionhtml'] = json_decode($item['questionhtml'],true)??[];
+                $item['levelName'] = RenderService::levelName(intval($item['questionlevel'] ?? 1));
             });
             $question['data'] = $children;
         }

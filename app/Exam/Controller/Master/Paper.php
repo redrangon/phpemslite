@@ -35,12 +35,14 @@ class Paper extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
-        return $flows[$action]??self::$publicFlows;
+        return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -69,7 +71,7 @@ class Paper extends Controller implements ControllerInterface
             if($row['rowsQuestions']??false)
             {
                 foreach($row['rowsQuestions'] as $rows){
-                    $paperHtml .= "<div>{$question['question']}</div>\n";
+                    $paperHtml .= "<div>{$rows['question']}</div>\n";
                     foreach($rows['children'] as $question){
                         $paperHtml .= "<p>第{$questionIndex}题 【{$questionTypes[$question['questiontype']]}】</p><div>{$question['question']}</div>\n";
                         foreach($question['questionhtml'] as $selector){
@@ -287,13 +289,11 @@ class Paper extends Controller implements ControllerInterface
             'examauthor' => $user->username??null
         ];
 
-        // TODO: 实现添加逻辑
         // 示例：
         $model = ExamPaper::fillWithInit($data);
         $model->examsetting = is_array($data['examsetting'])?json_encode($data['examsetting'],JSON_UNESCAPED_UNICODE):'';
         $model->examquestions = is_array($data['examquestions'])?json_encode($data['examquestions'],JSON_UNESCAPED_UNICODE):'';
-        $result = $model->toValidate();
-        if($result !== true)return $result;
+        $model->toValidate();
         if(!$model->save()) error(['error' => '添加失败']);
         return ['msg' => '添加成功'];
     }
@@ -303,7 +303,6 @@ class Paper extends Controller implements ControllerInterface
      */
     public function modify():array
     {
-        // TODO: 实现修改逻辑
         // 示例：
         $id = $this->request->examid;
         $model = ExamPaper::find($id);
@@ -337,7 +336,6 @@ class Paper extends Controller implements ControllerInterface
      */
     public function Delete():array
     {
-        // TODO: 实现删除逻辑
         // 示例：
         $ids = $this->request->ids;
         if(empty($ids)) error(['error' => '未选择要删除的记录']);
@@ -378,7 +376,7 @@ class Paper extends Controller implements ControllerInterface
                 foreach ($questions[$key]['rowsquestions'] as $id => $row)
                 {
                     $children = \PHPEMS\App\Exam\Service\Model\Question::getQuery()->select(['questionid','question','questiontype'])
-                        ->orderBy('questionsequence','ASC')->orderBy('questionid','DESC')
+                        ->orderBy('questionsequence','ASC')->orderBy('questionid','ASC')
                         ->where('questionparent',$row['questionid'])
                         ->get();
                     $questions[$key]['rowsquestions'][$id]['data'] = $children;
@@ -422,7 +420,6 @@ class Paper extends Controller implements ControllerInterface
      */
     public function Data(): array
     {
-        // TODO: 实现数据查询逻辑
         // 示例：
         $query = ExamService::getPaperQueryWithSubject()->select(['examid', 'exam','examtotalscore','examsubject','examtype','examtime','subject']);
         $page = $this->request->page ?? 1;

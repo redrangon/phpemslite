@@ -4,6 +4,20 @@ namespace PHPEMS\App\Course\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * CourseCategory 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $catid
+ * @property string $catname
+ * @property string $catthumb
+ * @property int|null $catparent
+ * @property int $catlite
+ * @property string $caturl
+ * @property int $catuseurl
+ * @property string $catdes
+ */
 class CourseCategory extends Model
 {
     protected static $dbName = 'mysql.default';

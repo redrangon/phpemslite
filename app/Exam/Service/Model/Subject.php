@@ -8,6 +8,15 @@ use PHPEMS\Lib\Rules\Model;
  * Subject 模型
  * 表名: x2_subject
  */
+/**
+ * Subject 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $subjectid
+ * @property string $subject
+ * @property string $subjectsetting
+ */
 class Subject extends Model
 {
     protected static $dbName = 'mysql.default';

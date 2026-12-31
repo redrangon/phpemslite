@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
         <!-- 页面导航栏 -->
         <van-nav-bar title="用户信息修改" left-arrow @click-left="$router.back()" placeholder fixed/>
 		<div class="card-container">

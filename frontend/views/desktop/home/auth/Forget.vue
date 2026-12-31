@@ -1,65 +1,82 @@
 <template>
-	<lay-space direction="vertical" fill wrap class="login_box">
-		<h2 style="text-align: center;color:#FFFFFF;font-size:18px;">找回密码</h2>
-		<lay-form :model="model" :pane="false" size="md" labelWidth="80" class="form" ref="forgetForm">
+	<div class="login_box">
+		<h2 class="login_caption">找回密码</h2>
+		<el-form ref="forgetForm" :model="model" :rules="rules" size="large" class="form" @submit.prevent>
 			<template v-if="hasCode">
-				<lay-form-item class="formitem" required error-message="请输入验证码" prop="verifycode">
-					<lay-row space="5">
-						<lay-col sm="14" xs="14"><lay-input prefix-icon="layui-icon-chat" size="lg"  v-model="model.verifycode" placeholder="请输入验证码" autocomplete="off"></lay-input></lay-col>
-						<lay-col sm="10" xs="10">
-							<lay-button type="primary" fluid style="height: 44px;" v-if="outTime > 0" disabled="">{{outTime}}秒后重发</lay-button>
-							<lay-button type="primary" fluid style="height: 44px;" @click="reSendPhoneCode" v-else>重新发送</lay-button>
-						</lay-col>
-					</lay-row>
-				</lay-form-item>
-				<lay-form-item class="formitem" required prop="userpassword" :rules="{type:'string',min:6,max:16}" error-message="密码必须为8-16个字符串">
-					<lay-input prefix-icon="layui-icon-password" size="lg"  v-model="model.userpassword" type="password" password placeholder="请输入密码" autocomplete="new-password"></lay-input>
-				</lay-form-item>
-				<lay-form-item class="formitem" required prop="userpassword2" :rules="{type:'string',min:6,max:16}" error-message="密码必须为8-16个字符串">
-					<lay-input prefix-icon="layui-icon-password" size="lg"  v-model="model.userpassword2" type="password" password placeholder="请再次输入密码" autocomplete="new-password"></lay-input>
-				</lay-form-item>
-				<lay-form-item>
-					<lay-space direction="vertical" fill wrap size="md">
-						<lay-button type="normal" fluid @click="submit">找回密码</lay-button>
-						<p style="text-align: center;">
-							<router-link style="color:#ffffff;" to="/desktop/home/auth/login">已有密码，立即登录</router-link>
+				<el-form-item prop="verifycode">
+					<el-row :gutter="10" class="fullRow">
+						<el-col :span="14">
+							<el-input v-model="model.verifycode" placeholder="请输入验证码" autocomplete="off">
+								<template #prefix><el-icon><ChatDotRound /></el-icon></template>
+							</el-input>
+						</el-col>
+						<el-col :span="10">
+							<el-button type="primary" class="blockBtn h40" :disabled="outTime > 0"
+								@click="reSendPhoneCode">{{ outTime > 0 ? outTime + '秒后重发' : '重新发送' }}</el-button>
+						</el-col>
+					</el-row>
+				</el-form-item>
+				<el-form-item prop="userpassword">
+					<el-input v-model="model.userpassword" type="password" show-password placeholder="请输入密码"
+						autocomplete="new-password">
+						<template #prefix><el-icon><Lock /></el-icon></template>
+					</el-input>
+				</el-form-item>
+				<el-form-item prop="userpassword2">
+					<el-input v-model="model.userpassword2" type="password" show-password placeholder="请再次输入密码"
+						autocomplete="new-password">
+						<template #prefix><el-icon><Lock /></el-icon></template>
+					</el-input>
+				</el-form-item>
+				<el-form-item>
+					<div class="btns">
+						<el-button type="primary" class="blockBtn" @click="submit">找回密码</el-button>
+						<p class="linkline">
+							<router-link to="/desktop/home/auth/login">已有密码，立即登录</router-link>
 						</p>
-					</lay-space>
-				</lay-form-item>
+					</div>
+				</el-form-item>
 			</template>
 			<template v-else>
-				<lay-form-item class="formitem" :rules="{type:'string',min:6}" prop="username" required error-message="用户名至少要6位">
-					<lay-input prefix-icon="layui-icon-username" size="lg"  v-model="model.username" placeholder="请输入用户名" autocomplete="username"></lay-input>
-				</lay-form-item>
-				<lay-form-item class="formitem" :rules="{type:'email'}" prop="useremail" required error-message="请输入邮箱">
-					<lay-input prefix-icon="layui-icon-email" size="lg"  v-model="model.useremail" placeholder="请输入邮箱" autocomplete="useremail"></lay-input>
-				</lay-form-item>
-				<lay-form-item required error-message="请输入验证码" prop="randcode">
-					<lay-row space="5">
-						<lay-col sm="14" xs="14">
-							<lay-input prefix-icon="layui-icon-chat" size="lg" v-model="model.randcode" placeholder="请输入验证码" autocomplete="off"></lay-input>
-						</lay-col>
-						<lay-col sm="10" xs="10">
-							<img style="width:120px;height:42px;" :src="randImage" @click="getRandCode" />
-						</lay-col>
-					</lay-row>
-				</lay-form-item>
-				<lay-form-item>
-					<lay-space direction="vertical" fill wrap size="md">
-						<lay-button type="normal" fluid @click="submit">获取邮箱验证码</lay-button>
-						<p style="text-align: center;">
-							<router-link style="color:#ffffff;" to="/desktop/home/auth/login">已有密码，立即登录</router-link>
+				<el-form-item prop="username">
+					<el-input v-model="model.username" placeholder="请输入用户名" autocomplete="username">
+						<template #prefix><el-icon><User /></el-icon></template>
+					</el-input>
+				</el-form-item>
+				<el-form-item prop="useremail">
+					<el-input v-model="model.useremail" placeholder="请输入邮箱" autocomplete="useremail">
+						<template #prefix><el-icon><Message /></el-icon></template>
+					</el-input>
+				</el-form-item>
+				<el-form-item prop="randcode">
+					<el-row :gutter="10" class="fullRow">
+						<el-col :span="14">
+							<el-input v-model="model.randcode" placeholder="请输入验证码" autocomplete="off">
+								<template #prefix><el-icon><ChatDotRound /></el-icon></template>
+							</el-input>
+						</el-col>
+						<el-col :span="10">
+							<img class="randImg" :src="randImage" alt="验证码" @click="getRandCode" />
+						</el-col>
+					</el-row>
+				</el-form-item>
+				<el-form-item>
+					<div class="btns">
+						<el-button type="primary" class="blockBtn" @click="submit">获取邮箱验证码</el-button>
+						<p class="linkline">
+							<router-link to="/desktop/home/auth/login">已有密码，立即登录</router-link>
 						</p>
-					</lay-space>
-				</lay-form-item>
+					</div>
+				</el-form-item>
 			</template>
-		</lay-form>
-	</lay-space>
+		</el-form>
+	</div>
 </template>
 <script setup>
 import {onMounted, ref} from 'vue';
 import {useRouter} from "vue-router";
-import {layer} from "@layui/layui-vue";
+import {ElMessage, ElMessageBox} from "element-plus";
+import {describeError} from "@/framework/http";
 import utilsApi from "@/framework/api/utils.js";
 import authApi from "@/framework/api/auth.js";
 const router = useRouter();
@@ -69,62 +86,81 @@ const model = ref({
 	username: '',
 	useremail: '',
 	userpassword: '',
+	userpassword2: '',
 	randcode: '',
+	verifycode: '',
 	randid:''
 });
+const rules = {
+	username: [
+		{required: true, message: '请输入用户名', trigger: 'blur'},
+		{min: 6, message: '用户名至少要6位', trigger: 'blur'}
+	],
+	useremail: [
+		{required: true, message: '请输入邮箱', trigger: 'blur'},
+		{type: 'email', message: '邮箱格式不正确', trigger: 'blur'}
+	],
+	randcode: [{required: true, message: '请输入验证码', trigger: 'blur'}],
+	verifycode: [{required: true, message: '请输入验证码', trigger: 'blur'}],
+	userpassword: [
+		{required: true, message: '请输入密码', trigger: 'blur'},
+		{min: 6, max: 16, message: '密码必须为6-16个字符串', trigger: 'blur'}
+	],
+	userpassword2: [
+		{required: true, message: '请再次输入密码', trigger: 'blur'},
+		{min: 6, max: 16, message: '密码必须为6-16个字符串', trigger: 'blur'}
+	]
+};
 const outTime = ref(0);
 const intervalHandle = ref(null);
 const forgetForm = ref(null);
 const submit = async function () {
-	forgetForm.value.validate().then(async (res) => {
-		try{
-			if(hasCode.value)
+	const valid = await forgetForm.value.validate().catch(() => false);
+	if (!valid) return;
+	try{
+		if(hasCode.value)
+		{
+			if(model.value.userpassword === model.value.userpassword2)
 			{
-				if(model.value.userpassword === model.value.userpassword2)
-				{
-					await authApi.findpassword({
-						username:model.value.username,
-						useremail:model.value.useremail,
-						userpassword:model.value.userpassword,
-						randcode:model.value.verifycode,
-					});
-					layer.confirm('密码设置成功',{
-						title:'操作提示',
-						close: () => {
-							router.push('/desktop/home/auth/login');
-						}
-					});
-				}
-				else
-				{
-					layer.msg('两次输入的密码不一致');
-				}
+				await authApi.findpassword({
+					username:model.value.username,
+					useremail:model.value.useremail,
+					userpassword:model.value.userpassword,
+					randcode:model.value.verifycode,
+				});
+				await ElMessageBox.alert('密码设置成功', '操作提示', {confirmButtonText: '去登录'}).catch(() => {});
+				await router.push('/desktop/home/auth/login');
 			}
 			else
 			{
-				await authApi.getFindPasswordCode({
-					username:model.value.username,
-					useremail:model.value.useremail,
-					captcha: model.value.randcode,
-					captchaId: model.value.randid
-				});
-				layer.confirm("短信已发送，有效时间为5分钟。",{title:'发送提示'})
-				hasCode.value = true;
-				outTime.value = 120;
-				intervalHandle.value = setInterval(() => {
-					outTime.value --;
-					if(outTime.value <= 0)
-					{
-						clearInterval(intervalHandle.value);
-					}
-				},1000)
+				ElMessage.warning('两次输入的密码不一致');
 			}
 		}
-		catch(e){
-			layer.msg(e.message || '操作失败');
-			await getRandCode();
+		else
+		{
+			await authApi.getFindPasswordCode({
+				username:model.value.username,
+				useremail:model.value.useremail,
+				captcha: model.value.randcode,
+				captchaId: model.value.randid
+			});
+			ElMessageBox.alert('验证码已发送，有效时间为5分钟。', '发送提示', {confirmButtonText: '知道了'}).catch(() => {});
+			hasCode.value = true;
+			outTime.value = 120;
+			intervalHandle.value = setInterval(() => {
+				outTime.value --;
+				if(outTime.value <= 0)
+				{
+					clearInterval(intervalHandle.value);
+					outTime.value = 0;
+				}
+			},1000)
 		}
-	})
+	}
+	catch(e){
+		if (!e?.silent) ElMessage.error(describeError(e, '操作失败'));
+		await getRandCode();
+	}
 };
 const getRandCode = async () => {
 	try{
@@ -133,17 +169,20 @@ const getRandCode = async () => {
 		model.value.randid = res.id;
 	}
 	catch (e) {
-		layer.msg(e.msg??'获取验证码失败');
+		ElMessage.error(e.error ?? e.msg ?? '获取验证码失败');
 	}
 };
 
 const reSendPhoneCode = async() => {
+	if(outTime.value > 0) return;
 	clearInterval(intervalHandle.value);
 	model.value = {
 		username: '',
 		useremail: '',
 		userpassword: '',
+		userpassword2: '',
 		randcode: '',
+		verifycode: '',
 		randid:''
 	};
 	await getRandCode();
@@ -154,10 +193,46 @@ onMounted(async() => {
 </script>
 <style scoped>
 @import "@/assets/css/desktop/auth.css";
-.textinfo{
-	padding:10px 0px;
-	background-color: rgba(0,0,0,0.3);
-	color:#FFFFFF;
+.login_caption{
+	margin:0 0 8px;
 	text-align: center;
+	color:#FFFFFF;
+	font-size:18px;
+    line-height: 3;
+}
+.form :deep(.el-form-item){
+	margin-bottom:22px;
+}
+.fullRow{
+	width:100%;
+}
+.randImg{
+	width:100%;
+	height:40px;
+	border-radius:3px;
+	cursor:pointer;
+	display:block;
+	object-fit:cover;
+}
+.btns{
+	width:100%;
+}
+.blockBtn{
+	width:100%;
+}
+.h40{
+	height:40px;
+}
+.linkline{
+	margin:14px 0 0;
+	text-align:center;
+}
+.linkline a{
+	color:#FFFFFF;
+	font-size:13px;
+	text-decoration:none;
+}
+.linkline a:hover{
+	text-decoration:underline;
 }
 </style>

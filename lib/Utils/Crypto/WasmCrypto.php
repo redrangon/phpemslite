@@ -2,8 +2,8 @@
 
 namespace PHPEMS\Lib\Utils\Crypto;
 
-use Exception;
 use PHPEMS\Lib\Config\Site\Site;
+use PHPEMS\Lib\Rules\ApiException;
 
 class WasmCrypto
 {
@@ -15,12 +15,12 @@ class WasmCrypto
     {
         if(!$keyFilePath)$keyFilePath = (new Site())->wasmKeyFile;
         if (!file_exists($keyFilePath)) {
-            throw new Exception("密钥文件不存在: {$keyFilePath}");
+            throw new ApiException('加密密钥不可用', 500, 'crypto.key_missing');
         }
         $this->keys = include $keyFilePath;
 
         if (!is_array($this->keys)) {
-            throw new Exception("密钥文件格式错误，必须返回一个数组");
+            throw new ApiException('加密密钥不可用', 500, 'crypto.key_invalid');
         }
     }
 
@@ -34,19 +34,19 @@ class WasmCrypto
     {
         // 1. 校验 key_id 是否存在
         if (!isset($this->keys[$keyId])) {
-            throw new Exception("无效的密钥 ID: {$keyId}");
+            throw new ApiException('数据解密失败，请刷新页面后重试', 400, 'crypto.key_id');
         }
 
         // 2. Base64 解码，获取原始二进制数据
         $rawData = base64_decode($base64Payload, true); // 第二个参数 true 表示严格模式
         if ($rawData === false) {
-            throw new Exception("Base64 解码失败，数据可能已损坏");
+            throw new ApiException('数据解密失败，请刷新页面后重试', 400, 'crypto.invalid');
         }
 
         // 3. 提取 IV 和密文 (AES-256-CBC 的 IV 长度固定为 16 字节)
         $ivLength = openssl_cipher_iv_length($this->cipher);
         if (strlen($rawData) < $ivLength) {
-            throw new Exception("密文数据长度不足，缺少 IV");
+            throw new ApiException('数据解密失败，请刷新页面后重试', 400, 'crypto.invalid');
         }
 
         $iv = substr($rawData, 0, $ivLength);
@@ -65,7 +65,7 @@ class WasmCrypto
         );
 
         if ($decrypted === false) {
-            throw new Exception("解密失败，请检查密钥、IV 或密文完整性");
+            throw new ApiException('数据解密失败，请刷新页面后重试', 400, 'crypto.invalid');
         }
 
         return $decrypted;
@@ -81,7 +81,7 @@ class WasmCrypto
     {
         // 1. 校验 key_id
         if (!isset($this->keys[$keyId])) {
-            throw new Exception("无效的密钥 ID: {$keyId}");
+            throw new ApiException('数据加密失败', 500, 'crypto.key_id');
         }
 
         // 2. 生成随机的 16 字节 IV
@@ -101,7 +101,7 @@ class WasmCrypto
         );
 
         if ($ciphertext === false) {
-            throw new Exception("加密失败");
+            throw new ApiException('数据加密失败', 500, 'crypto.failed');
         }
 
         // 5. 将 IV 和密文拼接后，进行 Base64 编码以便网络传输

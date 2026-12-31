@@ -5,6 +5,29 @@ namespace PHPEMS\App\Exam\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * ExamPaper 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $examid
+ * @property int $examsubject
+ * @property string $exam
+ * @property int|null $examtotalscore
+ * @property int|null $examtotaltime
+ * @property float|null $exampassmark
+ * @property int|null $examscalemodel
+ * @property string $examsetting
+ * @property string $examquestions
+ * @property string $examscore
+ * @property int $examstatus
+ * @property int $examtype
+ * @property int $examauthorid
+ * @property string $examauthor
+ * @property int $examtime
+ * @property string $examkeyword
+ * @property int $examdecide
+ */
 class ExamPaper extends Model
 {
     protected static $dbName = 'mysql.default'; // 连接名

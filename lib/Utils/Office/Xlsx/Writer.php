@@ -2,6 +2,13 @@
 
 namespace PHPEMS\Lib\Utils\Office\Xlsx;
 
+/**
+ * XLSX 写入器。
+ *
+ * 每张工作表在 $sheets 里是 Sheet 对象（addSheet() 创建），
+ * 不要退回 `(object)array(...)`：那样类型不可见，finalizeSheet() 等处的
+ * `$sheet->file_writer` 会被静态分析报 undefined property。
+ */
 class Writer
 {
     const EXCEL_2007_MAX_ROW = 1048576;
@@ -17,6 +24,8 @@ class Writer
     protected ?string $tempdir = null;
 
     protected ?string $current_sheet = null;
+
+    /** @var array<string, Sheet> */
     protected array $sheets = [];
     protected array $temp_files = [];
     protected array $cell_styles = [];
@@ -131,25 +140,19 @@ class Writer
 
         $sheet_filename = $this->tempFilename();
         $sheet_xmlname = 'sheet' . (count($this->sheets) + 1).".xml";
-        $this->sheets[$sheet_name] = (object)array(
-            'filename' => $sheet_filename,
-            'sheetname' => $sheet_name,
-            'xmlname' => $sheet_xmlname,
-            'row_count' => 0,
-            'file_writer' => new Buffer($sheet_filename),
-            'columns' => array(),
-            'merge_cells' => array(),
-            'max_cell_tag_start' => 0,
-            'max_cell_tag_end' => 0,
-            'auto_filter' => $auto_filter,
-            'freeze_rows' => $freeze_rows,
-            'freeze_columns' => $freeze_columns,
-            'finalized' => false,
+        $this->sheets[$sheet_name] = new Sheet(
+            $sheet_filename,
+            (string)$sheet_name,
+            $sheet_xmlname,
+            new Buffer($sheet_filename),
+            (bool)$auto_filter,
+            (int)$freeze_rows,
+            (int)$freeze_columns
         );
         $rightToLeftValue = $this->isRightToLeft ? 'true' : 'false';
         $sheet = &$this->sheets[$sheet_name];
         $tabselected = count($this->sheets) == 1 ? 'true' : 'false';//only first sheet is selected
-        $max_cell = writer::xlsCell(self::EXCEL_2007_MAX_ROW, self::EXCEL_2007_MAX_COL);//XFE1048577
+        $max_cell = self::xlsCell(self::EXCEL_2007_MAX_ROW, self::EXCEL_2007_MAX_COL);//XFE1048577
         $sheet->file_writer->write('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n");
         $sheet->file_writer->write('<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">');
         $sheet->file_writer->write(  '<sheetPr filterMode="false">');
@@ -493,7 +496,7 @@ class Writer
         $style_indexes = $r['styles'];
 
         $temporary_filename = $this->tempFilename();
-        $file = new buffer($temporary_filename);
+        $file = new Buffer($temporary_filename);
         $file->write('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'."\n");
         $file->write('<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">');
         $file->write('<numFmts count="'.count($this->number_formats).'">');

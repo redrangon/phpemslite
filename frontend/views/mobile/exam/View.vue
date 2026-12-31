@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
         <!-- 导航栏 -->
         <van-nav-bar :title="title" fixed left-arrow placeholder @click-left="$router.go(-1)"/>
 		<div v-if="isReady" class="card-container">
@@ -41,7 +41,7 @@
 		</div>
 		<van-popup v-model:show="showPopup" closeable destroy-on-close position="bottom" round>
             <div style="padding: 20px;margin-top: 20px;">
-                <van-space v-for="(question,qid) in questions" v:key="qid">
+                <van-space v-for="(question,qid) in questions" :key="qid">
                     <van-button v-if="setting.questionScore[question.questionid] !== scores[question.questionid]" class="qindex" type="danger" @click="toCard(qid)">
                         {{ Number(qid) + 1 }}
                     </van-button>

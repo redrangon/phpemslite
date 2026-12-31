@@ -1,132 +1,168 @@
 <template>
-	<lay-card class="pagecontent">
-		<lay-card style="position: relative;">
-			<lay-page-header :content="basic.basic" class="planbread" @back="$router.go(-1)"></lay-page-header>
-			<lay-tab v-model="tabCurrent" type="brief">
-				<lay-tab-item id="1">
-					<template #title>
-						<span class="tabtitle">习题收藏</span>
-					</template>
-					<lay-card class="favorpage">
-						<template v-for="(question,qid) in favorQuestions" :key="qid">
-							<div class="title">
-								第{{page.current}}题 【{{questionTypes[question.questiontype].questype}}】
-								<lay-space style="float:right">
-									<lay-button type="primary" @click="unFavor(question.questionid)">
-										<lay-icon size="18px" style="font-weight: 600;" type="layui-icon-rate"></lay-icon>
-										取消收藏
-									</lay-button>
-								</lay-space>
-							</div>
-							<question v-model:userAnswer="question.questionanswer" :childIndex="0" :disabled="true" :index="page.current - 1" :question="question" :questionType="questionTypes[question.questiontype]" childindex="0"></question>
-							<div style="display: block;clear:both;margin:10px;">&nbsp;</div>
-							<lay-field title="正确答案">
-								<template #title>
-									<span class="legend">正确答案</span>
-								</template>
-								<div class="question" v-html="question.questionanswer"></div>
-							</lay-field>
-							<div style="display: block;clear:both;margin:10px;">&nbsp;</div>
-							<lay-field v-if="question.questiondescribe" title="试题解析">
-								<template #title>
-									<span class="legend">试题解析</span>
-								</template>
-								<div v-html="question.questiondescribe"></div>
-							</lay-field>
-						</template>
-					</lay-card>
-					<lay-page v-if="page.total > page.limit && page.current > 0" v-model="page.current" :layout="layout" :limit="page.limit" :total="page.total" style="float:right;margin-top:20px;" theme="blue" @change="changePage">
-						<template #prev>上一题</template>
-						<template #next>下一题</template>
-					</lay-page>
-				</lay-tab-item>
-			</lay-tab>
-		</lay-card>		
-	</lay-card>
+	<main class="frontLayBody">
+		<frontBread tail="习题收藏" back />
+		<el-card shadow="never" class="pagecontent pagecard-white">
+			<el-tabs v-model="tabCurrent">
+			<el-tab-pane name="1">
+				<template #label><span class="tabtitle">习题收藏</span></template>
+
+				<div class="favorpage" v-if="favorQuestions.length > 0">
+					<div v-for="(item, qid) in favorQuestions" :key="qid" class="qItem">
+						<div class="qTitle">
+							<span>第{{ page.current }}题 【{{ questionTypes[item.questiontype]?.questype }}】</span>
+							<el-button type="primary" size="small" @click="unFavor(item.questionid)">
+								<el-icon style="margin-right:4px;"><Star /></el-icon>
+								取消收藏
+							</el-button>
+						</div>
+
+						<question
+							v-model:userAnswer="item.questionanswer"
+							:childIndex="0"
+							:disabled="true"
+							:index="page.current - 1"
+							:question="item"
+							:questionType="questionTypes[item.questiontype]"
+						></question>
+
+						<div class="quoteLabel">正确答案</div>
+						<div class="question" v-html="item.questionanswer"></div>
+
+						<div class="quoteLabel" v-if="item.questiondescribe">试题解析</div>
+						<div class="question" v-if="item.questiondescribe" v-html="item.questiondescribe"></div>
+					</div>
+				</div>
+				<el-empty v-else description="暂无收藏的试题"></el-empty>
+
+				<div class="tablefooter" v-if="page.total > page.limit">
+					<el-pagination
+						v-model:current-page="page.current"
+						:page-size="page.limit"
+						:total="page.total"
+						layout="total, prev, pager, next"
+						background
+						prev-text="上一题"
+						next-text="下一题"
+						@current-change="changePage"
+					></el-pagination>
+				</div>
+			</el-tab-pane>
+		</el-tabs>
+		</el-card>
+	</main>
 </template>
 <script>
 import examApi from '@/framework/api/exam.js';
-import {layer} from '@layui/layui-vue';
-import baseMixin from "@/framework/mixins/baseMixin.js";
-import {ref} from 'vue';
-import {useAuthStore} from "@/stores/auth.js";
+import baseMixin from '@/framework/mixins/baseMixin.js';
+import arrowNav from '@/framework/mixins/arrowNav.js';
+import { ref } from 'vue';
+import { useAuthStore } from '@/stores/auth.js';
 import question from '@/views/components/desktop/Question.vue';
+import frontBread from '@/views/components/desktop/menu/Bread.vue';
+
 export default {
-	mixins: [baseMixin],
+	mixins: [baseMixin, arrowNav],
 	setup() {
 		const basic = ref({});
 		basic.value = useAuthStore().basic;
-		return {basic}
+		return { basic };
 	},
 	data() {
 		return {
-			tabCurrent:"1",
-			page:{current:1,limit:1,total:1},
-			layout:['count', 'prev', 'next', 'refresh', 'skip'],
-			favorQuestions:[],
-			questionTypes:{}
-		}
+			tabCurrent: '1',
+			page: { current: 1, limit: 1, total: 1 },
+			favorQuestions: [],
+			questionTypes: {}
+		};
 	},
-	components:{
-		question
-	},
-	async mounted(){
-		if(this.basic.basicexam.model === 2)
-		{
+	components: { question, frontBread },
+	async mounted() {
+		if (this.basic && this.basic.basicexam && this.basic.basicexam.model === 2) {
 			this.$router.replace('/desktop/home/exam/exam');
 			return;
 		}
 		this.questionTypes = await examApi.getQuestionTypes();
 		await this.getData();
 	},
-	methods:{
-		getData:async function(){
+	methods: {
+		getData: async function () {
 			await this.execute(async () => {
 				const data = await examApi.getFavorQuestionList({
-					page:this.page.current,
-					limit:this.page.limit
+					page: this.page.current,
+					limit: this.page.limit
 				});
-				this.favorQuestions = data.data;
-				this.page.current = data.page;
-				this.page.total = data.total;
-				this.page.limit = data.limit;
-			},null,null);
+				this.favorQuestions = data.data || [];
+				this.page.current = Number(data.page) || 1;
+				this.page.total = Number(data.total) || 0;
+				this.page.limit = Number(data.limit) || 1;
+			}, null, null);
 		},
-		unFavor:function(questionId){
+		unFavor: function (questionId) {
 			this.confirmDelete(async () => {
 				await examApi.unFavorQuestion(questionId);
-			},this.getData);
+			}, this.getData);
 		},
-		changePage:function({current,limit}){
-			this.page.current = current;
-			this.page.limit = limit;
+		changePage: function () {
+			this.getData();
+		},
+		// 左右方向键：← 上一题，→ 下一题（见 framework/mixins/arrowNav.js）
+		arrowPrev: function () {
+			if (this.page.current <= 1) return;
+			this.page.current -= 1;
+			this.getData();
+		},
+		arrowNext: function () {
+			if (this.page.current >= this.page.total) return;
+			this.page.current += 1;
 			this.getData();
 		}
 	}
-}
+};
 </script>
 <style scoped>
-.favorpage{
-	font-size: 16px;	
-}
-.title{
-	 overflow: hidden;
-	 font-size: 16px;
-	 line-height: 2.25;
-	 background: #F5F5F5;
-	 border-radius: 5px;
-	 padding: 10px 15px;
- }
-.selector,.selector .layui-checkcard{
+.favorpage {
 	font-size: 16px;
-	width: 100%;
 }
-.question{
+
+.qItem {
+	padding-bottom: 16px;
+}
+
+.qTitle {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	font-size: 16px;
+	line-height: 2.25;
+	background: #f5f5f5;
+	border-radius: 5px;
+	padding: 10px 15px;
+	margin-bottom: 12px;
+}
+
+.question {
 	font-size: 16px;
 	line-height: 2;
-	padding:10px 5px;
+	padding: 8px 5px;
+	border: 1px solid #f0f0f0;
+	border-radius: 4px;
+	margin-bottom: 12px;
+	word-break: break-word;
 }
-.selector{
-	padding:20px 10px;
+
+.quoteLabel {
+	font-size: 14px;
+	color: #909399;
+	line-height: 2.2;
+	padding-left: 8px;
+	border-left: 3px solid var(--el-color-primary-light-5);
+	margin: 6px 0;
+}
+
+.tablefooter {
+	display: flex;
+	justify-content: flex-end;
+	padding-top: 12px;
 }
 </style>

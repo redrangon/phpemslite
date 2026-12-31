@@ -1,126 +1,92 @@
 <template>
-	<lay-card class="pagecontent basic-detail-page">
-		<!-- 页面头部 -->
-
-        <lay-quote style="position: relative">
-            <lay-breadcrumb>
-                <lay-breadcrumb-item title="考试" @click="$router.push('/desktop/home/exam')"></lay-breadcrumb-item>
-            </lay-breadcrumb>
-            <lay-page-header :content="basic?.basic??'所有考场'" @back="$router.go(-1)" class="planbread"></lay-page-header>
-        </lay-quote>
-		<lay-row :space="20" v-if="basic.basicid">
-			<!-- 左侧：课程信息 -->
-			<lay-col :xs="24" :sm="24" :md="16" :lg="16">
-				<!-- 课程基本信息卡片 -->
-				<lay-card :bordered="false" class="basic-info-card">
-					<!-- 课程缩略图 -->
-					<!-- 课程标题和描述 -->
-					<div class="basic-header">
-						<h1 class="basic-title">{{ basic.basic }}</h1>
+	<main class="frontLayBody">
+		<frontBread :tail="basic?.basic" back />
+		<div class="pagecontent basic-detail-page">
+			<div class="detailRow" v-if="basic.basicid">
+			<!-- 左侧 -->
+			<div class="detailMain">
+				<el-card shadow="never" class="basic-info-card">
+					<h1 class="basic-title">{{ basic.basic }}</h1>
+					<div class="basic-describe" v-if="basic.basicdescribe">
+						<div v-html="basic.basicdescribe" class="describe-content"></div>
 					</div>
-                    <div class="basic-describe" v-if="basic.basicdescribe">
-                        <div v-html="basic.basicdescribe" class="describe-content"></div>
-                    </div>
-				</lay-card>
+				</el-card>
 
-				<!-- 课程详情内容 -->
-				<lay-card :bordered="false" class="basic-content-card" v-if="basic?.basictext">
+				<el-card shadow="never" class="basic-content-card" v-if="basic?.basictext">
 					<div class="detail-content">
 						<div v-html="basic.basictext"></div>
 					</div>
-				</lay-card>
-			</lay-col>
+				</el-card>
+			</div>
 
-			<!-- 右侧：操作区域 -->
-			<lay-col :xs="24" :sm="24" :md="8" :lg="8">
-				<lay-card :bordered="false" class="basic-action-card">
-					<!-- 课程状态 -->
+			<!-- 右侧 -->
+			<aside class="detailSide">
+				<el-card shadow="never" class="basic-action-card">
 					<div class="basic-status">
-						<lay-result
+						<el-result
 							v-if="!isPurchased"
+							icon="warning"
 							title="未开通课程"
 							sub-title="购买后即可开始学习"
-                            describe=""
-                            status="failure"
-						>
-							<template #icon>
-								<lay-icon type="layui-icon-star" size="48px" color="#1E9FFF"></lay-icon>
-							</template>
-						</lay-result>
-						<lay-result
-							v-else
-							title="已开通课程"
-							sub-title="开始您的学习之旅吧"
-                            describe="开始您的学习之旅吧"
-						>
-							<template #icon>
-								<lay-icon type="layui-icon-ok-circle" size="48px" color="#5FB878"></lay-icon>
-							</template>
-						</lay-result>
+						></el-result>
+						<el-result v-else icon="success" title="已开通课程" sub-title="开始您的学习之旅吧"></el-result>
 					</div>
 
-					<!-- 操作按钮 -->
-					<div class="action-buttons" style="text-align: center;margin-bottom: 10px;">
-                        <lay-checkcard-group v-model="multiple" single v-if="!isPurchased">
-                            <template v-for="price in prices" :key="price.epid">
-                                <lay-checkcard :value="price.epid">
-                                    <template #title>
-                                        <div style="font-size: 18px;font-weight: 600;"> {{price.epdays}}天</div>
-                                    </template>
-                                    <template #description>
-                                        <div style="text-align: left">仅需{{price.epamount}}积分</div>
-                                    </template>
-                                </lay-checkcard>
-                            </template>
-                        </lay-checkcard-group>
-                        <lay-button type="primary" block size="lg" @click="handlePurchase" v-if="!isPurchased">
-							<lay-icon type="layui-icon-cart" style="margin-right: 5px;"></lay-icon>
-							立即购买
-						</lay-button>
-						<lay-button type="primary" block size="lg" @click="setExam()" v-else>
-							<lay-icon type="layui-icon-edit" style="margin-right: 5px;"></lay-icon>
+					<div class="action-buttons">
+						<template v-if="!isPurchased">
+							<div class="priceList" v-if="prices && prices.length > 0">
+								<div
+									v-for="price in prices"
+									:key="price.epid"
+									:class="['priceCard', { active: Number(multiple) === Number(price.epid) }]"
+									@click="multiple = price.epid"
+								>
+									<div class="priceDays">{{ price.epdays }}天</div>
+									<div class="priceAmount">仅需{{ price.epamount }}积分</div>
+								</div>
+							</div>
+							<el-button type="primary" size="large" class="w-full" @click="handlePurchase">
+								<el-icon style="margin-right:5px;"><ShoppingCart /></el-icon>
+								立即购买
+							</el-button>
+						</template>
+						<el-button v-else type="primary" size="large" class="w-full" @click="setExam()">
+							<el-icon style="margin-right:5px;"><EditPen /></el-icon>
 							开始学习
-						</lay-button>
+						</el-button>
 					</div>
-				</lay-card>
-			</lay-col>
-		</lay-row>
+				</el-card>
+			</aside>
+		</div>
 
-		<!-- 回到顶部 -->
-		<lay-backtop></lay-backtop>
-	</lay-card>
+		<el-empty v-else description="未找到该考场"></el-empty>
+
+		<el-backtop></el-backtop>
+		</div>
+	</main>
 </template>
 
 <script>
 import examApi from '@/framework/api/exam.js';
-import baseMixin from "@/framework/mixins/baseMixin.js";
-import {useAuthStore} from "@/stores/auth.js";
+import baseMixin from '@/framework/mixins/baseMixin.js';
+import { ElMessage } from 'element-plus';
+import { useAuthStore } from '@/stores/auth.js';
+import frontBread from '@/views/components/desktop/menu/Bread.vue';
 
 export default {
 	mixins: [baseMixin],
-    setup() {
-        const store = useAuthStore();
-        return {store}
-    },
+	components: { frontBread },
+	setup() {
+		const store = useAuthStore();
+		return { store };
+	},
 	data() {
 		return {
 			basic: {},
 			isPurchased: false,
-            basicId: 0,
-            multiple:0,
-            prices:[{
-                epid:1,
-                epdays:30,
-                epamount:100
-            },{
-                epid:2,
-                epdays:180,
-                epamount:300
-            },{
-                epid:3,
-                epdays:360,
-                epamount:500
-            }]
+			basicId: 0,
+			multiple: 0,
+			prices: []
 		};
 	},
 	async mounted() {
@@ -130,87 +96,88 @@ export default {
 		}
 	},
 	methods: {
-		// 获取课程详情
 		async getData() {
-			await this.execute(async () => {
-                this.basic = await examApi.getBasic(this.basicId);
-                this.isPurchased = this.basic.isPurchased??false
-                this.prices = await examApi.getBasicPrice(this.basicId);
-			}, null, '获取考场详情失败');
+			await this.execute(
+				async () => {
+					this.basic = await examApi.getBasic(this.basicId);
+					this.isPurchased = this.basic.isPurchased ?? false;
+					this.prices = await examApi.getBasicPrice(this.basicId);
+					// 默认选中第一档，与移动端保持一致
+					this.multiple = this.prices.length > 0 ? this.prices[0].epid : 0;
+				},
+				null,
+				'获取考场详情失败'
+			);
 		},
-
-		// 购买课程
-        handlePurchase() {
-			this.confirmOperate('确定要开通本考场吗？',async () => {
-                await examApi.buyBasic(this.multiple);
-                await this.getData();
-            },null);
+		handlePurchase() {
+			if (!this.multiple) {
+				ElMessage.warning('请先选择开通时长');
+				return;
+			}
+			this.confirmOperate(
+				'确定要开通本考场吗？',
+				async () => {
+					await examApi.buyBasic(this.multiple);
+					await this.getData();
+				},
+				null
+			);
 		},
-
-		// 开始学习
 		setExam() {
-            this.execute( async () =>{
-                await examApi.setExamSession(this.basicId);
-                await this.store.setBasic();
-                this.$router.push('/desktop/home/exam/basic');
-            },null,null);
-        },
+			this.execute(async () => {
+				await examApi.setExamSession(this.basicId);
+				await this.store.setBasic();
+				this.$router.push('/desktop/home/exam/basic');
+			}, null, null);
+		}
 	}
 };
 </script>
 
 <style scoped>
-.basic-detail-page {
-	min-height: 100vh;
-	background: #f5f7fa;
+.detailRow {
+	display: flex;
+	align-items: flex-start;
+	gap: 20px;
 }
 
-/* 课程信息卡片 */
-.basic-info-card {
+.detailMain {
+	flex: 1;
+	min-width: 0;
+}
+
+.detailSide {
+	flex: 0 0 300px;
+	width: 300px;
+	position: sticky;
+	top: 20px;
+}
+
+.basic-info-card,
+.basic-content-card {
 	margin-bottom: 20px;
 	background: #fff;
-	border-radius: 4px;
-    padding:10px;
-}
-
-.basic-header {
-	margin-bottom: 20px;
+	border-radius: 6px;
 }
 
 .basic-title {
 	font-size: 20px;
 	font-weight: 600;
 	color: #333;
-	margin-bottom: 15px;
+	margin: 0 0 15px;
 	line-height: 2;
 }
 
-.basic-meta {
-	display: flex;
-	align-items: center;
-	gap: 20px;
-	font-size: 14px;
-	color: #999;
-}
-
-.meta-item {
-	display: flex;
-	align-items: center;
-	gap: 5px;
-}
-
-/* 课程详情内容 */
-.basic-content-card {
-	margin-bottom: 20px;
-	background: #fff;
-	border-radius: 4px;
+.describe-content {
+	line-height: 1.9;
+	color: #606266;
 }
 
 .detail-content {
-	font-size: 15px;
-	line-height: 1.8;
+	font-size: var(--pe-fs-base);
+	line-height: 1.9;
 	color: #333;
-	padding: 10px;
+	padding: 4px;
 }
 
 .detail-content :deep(img) {
@@ -222,20 +189,57 @@ export default {
 	margin-bottom: 10px;
 }
 
-/* 操作区域 */
-.basic-action-card {
-	background: #fff;
-	border-radius: 4px;
-	position: sticky;
-	top: 20px;
-}
-
 .basic-status {
-	margin-bottom: 20px;
-	text-align: center;
+	margin-bottom: 14px;
 }
 
-.action-buttons {
-	margin-bottom: 20px;
+.basic-status :deep(.el-result) {
+	padding: 12px 0;
+}
+
+.priceList {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin-bottom: 16px;
+}
+
+.priceCard {
+	border: 1px solid #e4e7ed;
+	border-radius: 6px;
+	padding: 12px 14px;
+	cursor: pointer;
+	transition: all 0.2s;
+}
+
+.priceCard:hover {
+	border-color: var(--el-color-primary-light-5);
+	background: var(--el-color-primary-light-9);
+}
+
+.priceCard.active {
+	border-color: var(--el-color-primary);
+	background: var(--el-color-primary-light-9);
+}
+
+.priceDays {
+	font-size: 18px;
+	font-weight: 600;
+}
+
+.priceAmount {
+	font-size: 14px;
+	color: #909399;
+}
+
+@media (max-width: 1000px) {
+	.detailRow {
+		flex-direction: column;
+	}
+	.detailSide {
+		width: 100%;
+		flex: none;
+		position: static;
+	}
 }
 </style>

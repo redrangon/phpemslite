@@ -1,431 +1,700 @@
 <template>
-	<div>
-		<lay-header>
-			<div class="topbar" style="width: 100%;">
-				<lay-row class="topheader">
-					<lay-col md="12">
-						<div class="logo">{{ session.title }}</div>
-					</lay-col>
-					<lay-col md="12" style="text-align:right">
-						<lay-menu>
-							<lay-menu-item>
-								<lay-icon size="22px" type="layui-icon-time"></lay-icon>
-								<span style="font-size: 21px;margin-left: 10px;letter-spacing: 2px;">{{timeString}}</span>
-							</lay-menu-item>
-							<lay-menu-item>
-								<lay-button size="lg" type="danger" @click="submitPaperLayer()">
-									<span style="color: #FFFFFF;font-size: 16px;font-weight: 400;letter-spacing: 4px;">
-										<lay-icon size="18px" style="font-weight: 600;" type="layui-icon-release"></lay-icon>&nbsp;交卷
-									</span>
-								</lay-button>
-							</lay-menu-item>
-						</lay-menu>
-					</lay-col>
-				</lay-row>
+	<div class="examPage">
+		<!-- 顶栏 -->
+		<header class="examTop">
+			<div class="examTopInner">
+				<div class="examTitle">{{ session.title }}</div>
+				<div class="examTopRight">
+					<div class="timeBox">
+						<el-icon :size="22"><Clock /></el-icon>
+						<span class="timeText">{{ timeString }}</span>
+					</div>
+					<el-button type="danger" size="large" @click="submitPaperLayer">
+						<el-icon :size="18"><Promotion /></el-icon>
+						<span class="submitText">交卷</span>
+					</el-button>
+				</div>
 			</div>
-		</lay-header>
-		<lay-layout v-if="isready" class="">
-            <lay-side class="mySide" style="height: calc(100vh - 92px);" width="320">
-				<div class="mylogo">
-					<lay-avatar :autoFixSize="true" :src="user?user.userphoto:''" style="width:120px;height:168px;margin-top: 20px;"></lay-avatar>
-					<h4 class="title">{{user?user.username:''}}</h4>
-					<h4 class="title">{{user?user.userpassport:''}}</h4>
+		</header>
+
+		<div v-if="isready" class="examWrap">
+			<!-- 左侧：考生信息 + 答题卡 -->
+			<aside class="examAside">
+				<div class="userCard">
+					<el-avatar :size="120" :src="user && user.userphoto ? user.userphoto : ''">
+						<el-icon :size="48"><User /></el-icon>
+					</el-avatar>
+					<div class="userName">{{ user ? user.username : '' }}</div>
+					<div class="userPassport">{{ user ? user.userpassport : '' }}</div>
 				</div>
-				<div v-if="showType === 1" style="background: #FFFFFF;padding:15px 10px;border-radius: 5px;">
-					<h4 class="cardTitle">答题卡</h4>
-					<lay-space size="15px" wrap>
-						<lay-space v-for="(question,qid) in questions" v:key="qid">
-							<lay-button v-if="signs[question.questionid] && signs[question.questionid] !== ''" class="qindex" type="danger" @click="goAnchor(qid)">{{ Number(qid) + 1 }}</lay-button>
-							<lay-button v-else-if="useranswer[question.questionid] && useranswer[question.questionid] !== ''" class="qindex" type="normal" @click="goAnchor(qid)">{{ Number(qid) + 1 }}</lay-button>
-							<lay-button v-else class="qindex" v:key="qid" @click="goAnchor(qid)">{{ Number(qid) + 1 }}</lay-button>
-						</lay-space>
-					</lay-space>
+
+				<!-- 单页模式：顺序答题卡 -->
+				<div v-if="showType === 1" class="cardPanel">
+					<div class="cardTitle">答题卡</div>
+					<div class="qGrid">
+						<button
+							v-for="(question, qid) in questions"
+							:key="qid"
+							:class="['qBtn', qBtnClass(question.questionid)]"
+							@click="goAnchor(qid)"
+						>
+							{{ Number(qid) + 1 }}
+						</button>
+					</div>
 				</div>
-				<lay-collapse v-else v-model="openKeys" accordion class="collapse">
-					<template v-for="(questid,index) in setting.questionTypeSort">
-						<lay-collapse-item v-if="questions?.[questid]" :id="questid.toString()">
-							<template #title>
-								<span style="font-size:16px;font-weight:400;line-height:3;height:48px;display: block;">{{ questionTypes[questid].questype }}</span>
-							</template>
-							<lay-space size="15px" wrap>
-								<lay-space v-for="(question,qid) in questions[questid]" v:key="qid">
-									<lay-button v-if="signs[question.questionid] && signs[question.questionid] !== ''" class="qindex" type="danger" @click="goAnchor('#tag'+question.questionid)">{{ qid + 1 }}</lay-button>
-									<lay-button v-else-if="useranswer[question.questionid] && useranswer[question.questionid] !== ''" class="qindex" type="normal" @click="goAnchor('#tag'+question.questionid)">{{ qid + 1 }}</lay-button>
-									<lay-button v-else class="qindex" v:key="qid" @click="goAnchor('#tag'+question.questionid)">{{ qid + 1 }}</lay-button>
-								</lay-space>
-							</lay-space>
-						</lay-collapse-item>
-					</template>
-				</lay-collapse>
-			</lay-side>
-			<lay-body class="myLayBody">			
-				<lay-layout class="paperright" style="padding-right:0;height:calc(100vh - 82px)">
-					<div class="lay-watermark-box">
-						<lay-watermark v-if="setting.switch" :color="setting.color" :content="user.usertruename + ' ' + user.userpassport" :fontSize="setting.fontsize + 'px'" :rotate="setting.rotate" element-box=".lay-watermark-box"></lay-watermark>
-						<div v-if="showType === 1" class="question">
-							<swiper :initialSlide="currentId" :slides-per-view="1" :space-between="0" @slideChange="onSlideChange">
-								<swiper-slide v-for="(question,qid) in questions" :key="qid">
-									<div class="questionArea">
-										<div class="title">
-											<lay-space size="md" style="padding:0 15px;">
-												<div style="font-weight: bold;">第{{Number(qid)+1}}题 【 {{questionTypes[question.questiontype].questype}} 】</div>
-											</lay-space>
-											<lay-space style="float:right;padding-right:10px;">
-												<lay-button v-if="signs[question.questionid]" type="danger" @click="signQuestion(question.questionid)">取消标记</lay-button>
-												<lay-button v-else type="default" @click="signQuestion(question.questionid)">添加标记</lay-button>
-											</lay-space>
-										</div>
-										<question v-model:userAnswer="useranswer[question.questionid]" :childIndex="0" :index="qid" :question="question" :questionType="questionTypes[question.questiontype]" @saveAnswer="saveAnswer"></question>
-									</div>
-								</swiper-slide>
-							</swiper>
-							<div class="questionTool">
-								<lay-button :disabled="currentId <= 0" type="normal" @click="goAnchor(currentId - 1)">上一题</lay-button>
-								<lay-button :disabled="currentId >= questions.length - 1" type="normal" @click="goAnchor(currentId + 1)">下一题</lay-button>
+
+				<!-- 分题型模式：按题型折叠 -->
+				<div v-else class="cardPanel">
+					<div v-for="questid in setting.questionTypeSort" :key="questid">
+						<template v-if="questions && questions[questid]">
+							<div class="secHead" @click="toggleSection(questid)">
+								<span>{{ typeOf(questid).questype }}</span>
+								<el-icon :class="['secArrow', { open: isSectionOpen(questid) }]"><ArrowRight /></el-icon>
 							</div>
-						</div>
-						<template v-else>
-							<lay-backtop></lay-backtop>
-							<template v-for="(questid,index) in setting.questionTypeSort">
-								<div v-if="questions?.[questid]" :key="questid" class="question">
-									<h2 class="title">{{ questionTypes[questid].questype}}</h2>
-									<div v-for="(question,qid) in questions[questid]" :id="`tag${question.questionid}`" :key="qid" style="padding:10px 15px;">
-										<div class="title">
-											<lay-space size="md" style="padding:0 15px;">
-												<div style="font-weight: bold;">第{{qid+1}}题 【 {{questionTypes[question.questiontype].questype}} 】</div>
-											</lay-space>
-											<lay-space style="float:right;padding-right:10px;">
-												<lay-button v-if="signs[question.questionid]" type="danger" @click="signQuestion(question.questionid)">取消标记</lay-button>
-												<lay-button v-else type="default" @click="signQuestion(question.questionid)">添加标记</lay-button>
-											</lay-space>
-										</div>
-										<question v-model:userAnswer="useranswer[question.questionid]" :childIndex="question.childindex" :index="qid" :parentquestype="questionTypes[questid]" :question="question" :questionType="questionTypes[question.questiontype]" @saveAnswer="saveAnswer"></question>
-									</div>
-								</div>
-							</template>
+							<div v-show="isSectionOpen(questid)" class="qGrid">
+								<button
+									v-for="(question, qid) in questions[questid]"
+									:key="qid"
+									:class="['qBtn', qBtnClass(question.questionid)]"
+									@click="goAnchor('#tag' + question.questionid)"
+								>
+									{{ qid + 1 }}
+								</button>
+							</div>
 						</template>
 					</div>
-					<lay-layer v-model="showFace" :area="['500px']" :close-btn="false" :shade="true" :shadeClose="false" shadeOpacity="0.6" title="实人确认">
-						<myCamera :faceverify="faceVerify" style="width:494px;"></myCamera>
-					</lay-layer>
-				</lay-layout>
-			</lay-body>
-		</lay-layout>
+				</div>
+			</aside>
+
+			<!-- 右侧：试卷区 -->
+			<main class="examMain">
+				<el-backtop :right="40" :bottom="80"></el-backtop>
+				<div class="paperInner">
+					<peWatermark
+						v-if="(setting.switch || setting.watermark) && watermarkText"
+						:content="watermarkText"
+						:color="setting.color || 'rgba(0, 0, 0, 0.12)'"
+						:fontSize="setting.fontsize ?? 16"
+						:rotate="setting.rotate ?? 15"
+					></peWatermark>
+
+					<!-- 单页模式：轮播 -->
+					<div v-if="showType === 1" class="question">
+						<swiper :initialSlide="currentId" :slides-per-view="1" :space-between="0" @slideChange="onSlideChange">
+							<swiper-slide v-for="(question, qid) in questions" :key="qid">
+								<div class="questionArea">
+									<div class="qTitle">
+										<div class="qTitleText">第{{ Number(qid) + 1 }}题 【 {{ typeOf(question.questiontype).questype }} 】</div>
+										<el-button v-if="signs[question.questionid]" type="danger" size="small" @click="signQuestion(question.questionid)">取消标记</el-button>
+										<el-button v-else size="small" @click="signQuestion(question.questionid)">添加标记</el-button>
+									</div>
+									<question
+										v-model:userAnswer="useranswer[question.questionid]"
+										:childIndex="0"
+										:index="qid"
+										:question="question"
+										:questionType="typeOf(question.questiontype)"
+										@saveAnswer="saveAnswer"
+									></question>
+								</div>
+							</swiper-slide>
+						</swiper>
+						<div class="questionTool">
+							<el-button :disabled="currentId <= 0" @click="goAnchor(currentId - 1)">上一题</el-button>
+							<el-button :disabled="currentId >= questions.length - 1" @click="goAnchor(currentId + 1)">下一题</el-button>
+						</div>
+					</div>
+
+					<!-- 分题型模式：长卷滚动 -->
+					<template v-else>
+						<div v-for="questid in setting.questionTypeSort" :key="questid">
+							<div v-if="questions && questions[questid]" class="question">
+								<h2 class="secTitle">{{ typeOf(questid).questype }}</h2>
+								<div v-for="(question, qid) in questions[questid]" :id="`tag${question.questionid}`" :key="qid" class="qBlock">
+									<div class="qTitle">
+										<div class="qTitleText">第{{ qid + 1 }}题 【 {{ typeOf(question.questiontype).questype }} 】</div>
+										<el-button v-if="signs[question.questionid]" type="danger" size="small" @click="signQuestion(question.questionid)">取消标记</el-button>
+										<el-button v-else size="small" @click="signQuestion(question.questionid)">添加标记</el-button>
+									</div>
+									<question
+										v-model:userAnswer="useranswer[question.questionid]"
+										:childIndex="question.childindex"
+										:index="qid"
+										:parentquestype="typeOf(questid)"
+										:question="question"
+										:questionType="typeOf(question.questiontype)"
+										@saveAnswer="saveAnswer"
+									></question>
+								</div>
+							</div>
+						</div>
+					</template>
+				</div>
+			</main>
+		</div>
+
+		<!-- 实人确认 -->
+		<el-dialog v-model="showFace" title="实人确认" width="520px" :close-on-click-modal="false" :show-close="false">
+			<myCamera :faceverify="faceVerify" class="w-full"></myCamera>
+		</el-dialog>
 	</div>
 </template>
 <script>
-import baseMixin from "@/framework/mixins/baseMixin.js";
+import baseMixin from '@/framework/mixins/baseMixin.js';
 import examApi from '@/framework/api/exam.js';
 import myCamera from '@/views/components/desktop/Camera.vue';
+import peWatermark from '@/views/components/desktop/Watermark.vue';
 import storage from '@/framework/utils/storage.js';
+import AnswerSaveEngine from '@/framework/exam/AnswerSaveEngine.js';
 import clock from '@/framework/utils/clock.js';
-import {layer} from '@layui/layui-vue';
-import {computed, ref} from 'vue';
-import { useAuthStore} from '@/stores/auth.js';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { describeError } from '@/framework/http';
+import { computed } from 'vue';
+import { useAuthStore } from '@/stores/auth.js';
 import question from '@/views/components/desktop/ExamQuestion.vue';
-import {Swiper, SwiperSlide} from 'swiper/vue';
+import coachApi from '@/framework/api/coach.js';
+import { Swiper, SwiperSlide } from 'swiper/vue';
 import 'swiper/css';
 
 export default {
-	setup(){
+	setup() {
 		const authStore = useAuthStore();
 		const user = computed(() => authStore.userInfo);
-		return {user}
+		return { user };
 	},
 	mixins: [baseMixin],
 	data() {
 		return {
-			isready:false,
-			splitTime:40,
-			sessionid:'',
-			questions:[],
+			isready: false,
+			sessionid: '',
+			questions: [],
 			useranswer: {},
-			signs:{},
-			setting:{},
-			session:{},
-			questionTypes:{},
-			openKeys:[],
-			leftTime:0,
-			clock:null,
-			time:0,
-			timeString:'',
-			basicExam:{},
-			leaveNumber:0,
-			currentId:0,
-			lastSaveTime:0,
-			showType:0,
-			showFace:false,
-			storage:null
+			signs: {},
+			setting: {},
+			session: {},
+			questionTypes: {},
+			sectionOpen: {},
+			leftTime: 0,
+			clock: null,
+			time: 0,
+			timeString: '',
+			basicExam: {},
+			leaveNumber: 0,
+			currentId: 0,
+			/* 自动保存节奏（脏标记、20-35 秒上传、本机防抖落盘）统一在 AnswerSaveEngine 里，
+			   组件 data 不再挂 saveTick/answerDirty 这类状态，避免两端各留一份 */
+			showType: 0,
+			showFace: false
+		};
+	},
+	components: { question, Swiper, SwiperSlide, myCamera, peWatermark },
+	computed: {
+		// 辅导阶段考试复用同一个答题页，只把数据源换成 coach 接口
+		isCoach() {
+			return this.$route.path.includes('/coach/paper/');
+		},
+		watermarkText() {
+			const u = this.user || {};
+			const name = u.usertruename || u.username || '';
+			const passport = u.userpassport || '';
+			return (name + ' ' + passport).trim();
 		}
 	},
-	components:{question,Swiper,SwiperSlide,myCamera},
-	async mounted(){
+	async mounted() {
 		this.sessionid = this.$route.params.sessionid;
-		this.storage = new storage(this.sessionid);
-		await Promise.all([
-			this.getData(),
-			this.getQuestionTypes(),
-			this.getLeftTime()
-		]);
-		if(this.storage.question && Object.keys(this.storage.question).length > 0)
-		{
-			this.useranswer = this.storage.question??{};
+		const localCache = new storage(this.sessionid);
+		// 保存链路与移动端共用一份实现：脏标记 / 20-35 秒节奏 / 本机防抖落盘 / 失败节流提示
+		this.saveEngine = new AnswerSaveEngine({
+			storage: localCache,
+			getReady: () => this.isready,
+			getSetting: () => this.setting,
+			getAnswer: () => this.useranswer,
+			getSigns: () => this.signs,
+			save: ({ userAnswer, signs }) =>
+				this.isCoach
+					? coachApi.saveExamSession({
+							sessionId: this.sessionid,
+							userAnswer,
+							signs
+						})
+					: examApi.saveExamSessionAnswer({
+							sessionId: this.sessionid,
+							userAnswer,
+							signs
+						}),
+			notify: () => ElMessage.warning('答案暂未保存到服务器（本机已备份）。请检查网络或联系监考老师。'),
+			onFaceRequired: () => {
+				this.showFace = true;
+			}
+		});
+		await Promise.all([this.getData(), this.getQuestionTypes(), this.getLeftTime()]);
+		// 只有「含未上传修改」的本机副本才覆盖服务端：已确认上传过的副本一律以服务端为准，
+		// 否则换设备后旧答案会复活，把服务端已经清空的题又写回去
+		if (localCache.getPending() && localCache.question && Object.keys(localCache.question).length > 0) {
+			this.useranswer = localCache.question ?? {};
+			// 恢复的正是服务端还没收到的修改：立刻置脏，让它按 20-35 秒节奏补传
+			this.saveEngine.markDirty();
 		}
-		else
-		{
-			this.storage.syncData(this.useranswer);
-		}
+		// 首次本机落盘 + 抽第一轮上传间隔：间隔严格落在 20-35 秒，之后每轮上传完再抽
+		this.saveEngine.init();
 		this.isready = true;
 		const options = {
-			time:this.time,
-			leftTime:0,
-			show:(h,m,s) => {
+			time: this.time,
+			leftTime: 0,
+			show: (h, m, s) => {
 				this.timeString = h + ':' + m + ':' + s;
-				this.saveAnswer();
+				this.saveEngine.tick();
 			},
-			finish:() => {
+			finish: () => {
 				this.submitPaper();
 			}
-		}
+		};
 		this.clock = new clock(options);
 		this.clock.refresh(this.leftTime);
-		if(this.basicExam.screenSwitchNumber && this.basicExam.screenSwitchNumber > 0){
-			window.addEventListener('blur',this.checkScreen);
+		if (this.basicExam.screenSwitchNumber && this.basicExam.screenSwitchNumber > 0) {
+			window.addEventListener('blur', this.checkScreen);
 		}
 	},
-	beforeRouteLeave:function(){
-		this.clock?this.clock.clear():'';
-		window.removeEventListener('blur',this.checkScreen);
+	beforeRouteLeave: function () {
+		this.clock ? this.clock.clear() : '';
+		window.removeEventListener('blur', this.checkScreen);
+		// 离开答题页：先把防抖中的本机备份落盘，脏且就绪时再补传一次，缩小主动离开的丢失窗口
+		this.saveEngine.leave();
 	},
-	methods:{
-		getQuestionTypes:async function(){
+	beforeUnmount: function () {
+		// 清掉本机落盘防抖定时器（状态在引擎里，不挂在组件 data 上）
+		this.saveEngine ? this.saveEngine.dispose() : '';
+	},
+	methods: {
+		/* 服务端答案空值是 []，必须是对象才能按题目 id 存键值，否则会得到稀疏数组 */
+		asAnswerMap(raw) {
+			return AnswerSaveEngine.toAnswerMap(raw);
+		},
+		/* 以下三个是页面里的薄委托：模板与子组件的 @answer-change="saveAnswer" 不用改 */
+		flushLocal() {
+			this.saveEngine ? this.saveEngine.flush() : '';
+		},
+		uploadAnswer() {
+			return this.saveEngine ? this.saveEngine.upload() : Promise.resolve();
+		},
+		qBtnClass(qid) {
+			if (this.signs[qid] && this.signs[qid] !== '') return 'isDanger';
+			if (this.useranswer[qid] && this.useranswer[qid] !== '') return 'isDone';
+			return '';
+		},
+		isSectionOpen(questid) {
+			return this.sectionOpen[questid] !== false;
+		},
+		toggleSection(questid) {
+			this.sectionOpen[questid] = !this.isSectionOpen(questid);
+		},
+		typeOf(questid) {
+			// 题型映射可能晚于试卷数据到达，模板里一律走这个兜底，避免渲染报错
+			const types = this.questionTypes || {};
+			return types[questid] || {};
+		},
+		getQuestionTypes: async function () {
 			this.questionTypes = await examApi.getQuestionTypes();
 		},
-		getLeftTime:async function(){
-			const data = await examApi.getExamSessionLeftTime(this.sessionid);
+		getLeftTime: async function () {
+			const data = this.isCoach
+				? await coachApi.getExamSessionTime(this.sessionid)
+				: await examApi.getExamSessionLeftTime(this.sessionid);
 			this.leftTime = data.time;
 		},
-		getData:async function(){
-			try{
-				const data = await examApi.getExamSession(this.sessionid);
+		getData: async function () {
+			try {
+				const data = this.isCoach
+					? await coachApi.getExamSession(this.sessionid)
+					: await examApi.getExamSession(this.sessionid);
 				this.basicExam = data.basicexam;
 				this.setting = data.examsessionsetting;
-				this.useranswer = data.examsessionuseranswer??{};
+				this.useranswer = this.asAnswerMap(data.examsessionuseranswer);
 				this.session = {
-					title:data.examsession
+					title: data.examsession
 				};
 				this.time = data.examsessionsetting.totalTime * 60;
-				this.signs = data.examsessionsign??{};
+				this.signs = this.asAnswerMap(data.examsessionsign);
 				this.showType = Number(data.basicexam?.template);
-				this.openKeys = Object.keys(data.examsessionquestion);
-				if(this.showType === 1){
-					this.questions = Object.values(data.examsessionquestion).flat()
-				}
-				else
-				{
+				// 辅导阶段考试直接下发题型表，避免再依赖考试模块的题型接口
+				if (data.examsessionquestiontypes) this.questionTypes = data.examsessionquestiontypes;
+				const keys = Object.keys(data.examsessionquestion || {});
+				const open = {};
+				keys.forEach((k) => {
+					open[k] = true;
+				});
+				this.sectionOpen = open;
+				if (this.showType === 1) {
+					this.questions = Object.values(data.examsessionquestion || {}).flat();
+				} else {
 					this.questions = data.examsessionquestion;
 				}
-			}catch (e) {
-				layer.msg(e.message)
+			} catch (e) {
+				if (!e?.silent) ElMessage.error(describeError(e, '试卷加载失败'));
 				this.$router.go(-1);
 			}
 		},
-		faceVerify:async function(face){
-            await examApi.verifyExamFace({
-                sessionid:this.sessionid,
-                face
-            });
-            this.showFace = false;
-		},
-		submitPaperLayer:function(){
-			layer.confirm("您确定要交卷吗？", {
-				title:'交卷确认',
-				btn: [
-					{
-						text:'确定', 
-						callback: (layerid) => { 
-							layer.close(layerid);
-							this.submitPaper();	
-						}
-					},
-					{
-						text:'取消', 
-						callback: (layerid) => { 
-							layer.close(layerid); 
-						}
-					}
-				]
+		faceVerify: async function (face) {
+			await examApi.verifyExamFace({
+				sessionid: this.sessionid,
+				face
 			});
+			this.showFace = false;
 		},
-		submitPaper:async function(){
-			await this.execute( async () => {
-				const data = await examApi.finishExamSession({
-					sessionId:this.sessionid,
-					userAnswer:this.useranswer
-				});
+		submitPaperLayer: function () {
+			ElMessageBox.confirm('您确定要交卷吗？', '交卷确认', {
+				confirmButtonText: '确定',
+				cancelButtonText: '取消',
+				type: 'warning'
+			})
+				.then(() => {
+					this.submitPaper();
+				})
+				.catch(() => {});
+		},
+		submitPaper: async function () {
+			// 交卷前先把防抖中的本机备份落盘，避免交卷瞬间丢失最后一次输入
+			this.flushLocal();
+			// 交卷后服务端会删掉会话行，先停引擎：避免在途请求拿到「会话不存在」再弹"答案暂未保存"
+			this.saveEngine.halt();
+			await this.execute(async () => {
+				let data;
+				try {
+					data = this.isCoach
+						? await coachApi.finishExamSession({
+								sessionId: this.sessionid,
+								userAnswer: this.useranswer
+							})
+						: await examApi.finishExamSession({
+								sessionId: this.sessionid,
+								userAnswer: this.useranswer
+							});
+				} catch (e) {
+					// 交卷没成功（会话还在），恢复自动保存，别让考生后续作答不再同步
+					this.saveEngine.resume();
+					throw e;
+				}
+				// 交卷已全量提交答案，清掉脏标记，避免离开页面时再补发一次保存
+				this.saveEngine.clearDirty();
+				if (this.isCoach) {
+					this.$router.replace('/desktop/home/coach/result/' + data.cehid);
+					return;
+				}
 				this.$router.replace('/desktop/home/exam/result/' + data.ehid);
-			},null,null)
+			}, null, null);
 		},
-		saveAnswer:async function(){
-			this.lastSaveTime++;
-			if(this.lastSaveTime >= this.splitTime)
-			{
-				this.lastSaveTime = 0;
-				this.storage.syncData(this.useranswer);
-				const data = await examApi.saveExamSessionAnswer({
-					sessionId:this.sessionid,
-					userAnswer:this.useranswer,
-					signs:this.signs,
-				});
-				if(data?.faceVerify === 1)
-				{
-					this.showFace = true;
+		/* 选项/输入变化：只打脏标记并安排本机备份；服务端上传交给引擎的定时节奏，
+		   这样点选与输入频率都不会打乱保存间隔，也不会一次点击一次请求 */
+		saveAnswer: function () {
+			this.saveEngine ? this.saveEngine.markDirty() : '';
+		},
+		goAnchor: function (selector) {
+			// 切换题目是自然的落盘点：把上一题防抖中的输入立即写盘
+			this.flushLocal();
+			if (this.showType === 1) {
+				this.currentId = Number(selector);
+				const swiperEl = document.querySelector('.swiper');
+				if (swiperEl && swiperEl.swiper) {
+					swiperEl.swiper.slideTo(this.currentId);
+				}
+			} else {
+				const el = document.querySelector(selector);
+				if (el) {
+					el.scrollIntoView({
+						behavior: 'smooth',
+						block: 'start'
+					});
 				}
 			}
 		},
-		goAnchor:function(selector){
-			if(this.showType === 1){
-				this.currentId = Number(selector);
-				const swiper = document.querySelector('.swiper').swiper;
-				swiper.activeIndex = this.currentId - 1
-				swiper.slideNext();
-			}else{
-				document.querySelector(selector).scrollIntoView({
-					behavior: "smooth",
-					block: "start"
-				});
-			}
-		},
-		signQuestion:function(qid){
-			if(this.signs[qid]){
+		signQuestion: function (qid) {
+			if (this.signs[qid]) {
 				this.signs[qid] = '';
-			}else{
+			} else {
 				this.signs[qid] = qid;
 			}
+			// 标记也要同步到服务器（与答案共用一条保存通道）
+			this.saveAnswer();
+			this.flushLocal();
 		},
-		checkScreen:function(){
-			if(this.leavenumber >= this.basicExam.screenSwitchNumber){
-				this.submitPaper();	
-			}else{
-				this.leavenumber ++;
-				layer.confirm('您已切屏'+ this.leavenumber +'次，达到'+ this.basicExam.screenSwitchNumber +'次，将自动交卷')						
+		checkScreen: function () {
+			const limit = Number(this.basicExam.screenSwitchNumber) || 0;
+			if (this.leaveNumber >= limit) {
+				this.submitPaper();
+			} else {
+				this.leaveNumber++;
+				ElMessageBox.alert(`您已切屏 ${this.leaveNumber} 次，达到 ${limit} 次将自动交卷`, '切屏提示', {
+					confirmButtonText: '知道了',
+					type: 'warning'
+				}).catch(() => {});
 			}
 		},
-		onSlideChange:function(Change){
-			this.currentId = Change.activeIndex
+		onSlideChange: function (change) {
+			this.currentId = change.activeIndex;
+			// 切换题目是自然的落盘点：把上一题防抖中的输入立即写盘
+			this.flushLocal();
 		}
 	}
-}
+};
 </script>
 <style scoped>
-.layui-header{
-    background:#117bcb;
-    height: 72px;
-	min-width: 1200px;	
+.examPage {
+	min-height: 100vh;
+	background: #f5f7fa;
 }
-.topheader{
-	width: 100%;
-    margin: auto;
+
+.examTop {
+	background: var(--el-color-primary);
+	height: 72px;
 }
-.logo{
-	line-height: 72px;
-	font-size: 24px;
-	color: #bde4ff;
-	text-indent: 20px;
+
+.examTopInner {
+	max-width: 1440px;
+	margin: 0 auto;
+	height: 72px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 20px;
+	box-sizing: border-box;
+	gap: 20px;
 }
-.layui-nav{
-	margin-top: 6px;
+
+.examTitle {
+	font-size: 22px;
+	color: #ffffff;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
-.layui-header .layui-nav{
-    background: transparent;
+
+.examTopRight {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	flex: 0 0 auto;
 }
-.mySide{
-	align-items: unset;
-	flex: 0 0 320px!important;
-	width: 320px!important;
-	margin-right: 15px;
-	flex-direction:column;
+
+.timeBox {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: #ffffff;
 }
-.mylogo{
+
+.timeText {
+	font-size: 21px;
+	letter-spacing: 2px;
+	font-variant-numeric: tabular-nums;
+}
+
+.submitText {
+	margin-left: 6px;
+	letter-spacing: 2px;
+}
+
+.examWrap {
+	display: flex;
+	align-items: flex-start;
+	gap: 15px;
+	padding: 10px 15px;
+	max-width: 1440px;
+	margin: 0 auto;
+	box-sizing: border-box;
+}
+
+.examAside {
+	flex: 0 0 320px;
+	width: 320px;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	position: sticky;
+	top: 10px;
+	max-height: calc(100vh - 92px);
+	overflow-y: auto;
+}
+
+.userCard {
+	background: #ffffff;
+	border-radius: 6px;
+	padding: 15px 10px;
 	text-align: center;
-	margin-bottom: 10px;
-	margin-top: 10px;
-	border-radius: 5px;
-	padding:10px;
-	background: #FFFFFF;
 }
-.mylogo .title{
+
+.userName,
+.userPassport {
 	font-size: 16px;
-	line-height: 3;
+	line-height: 2.2;
+	color: #303133;
+	word-break: break-all;
 }
-.myLayOut{
-	min-height: 90vh;
+
+.userPassport {
+	color: #909399;
+	font-size: 14px;
 }
-::v-deep(.layui-colla-title){
+
+.cardPanel {
+	background: #ffffff;
+	border-radius: 6px;
+	padding: 15px 12px;
+}
+
+.cardTitle {
+	line-height: 2.5;
 	font-size: 16px;
-	height: 48px;	
+	border-bottom: 1px solid #f0f0f0;
+	margin-bottom: 12px;
+}
+
+.qGrid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.qBtn {
+	width: 36px;
+	height: 36px;
+	line-height: 1;
+	padding: 0;
+	border: 1px solid #dcdfe6;
+	background: #ffffff;
+	color: #606266;
+	border-radius: 4px;
+	cursor: pointer;
+	font-size: 14px;
+	transition: all 0.2s;
+}
+
+.qBtn:hover {
+	border-color: var(--el-color-primary);
+	color: var(--el-color-primary);
+}
+
+.qBtn.isDone {
+	background: #ffffff;
+	border-color: var(--el-color-primary);
+	color: var(--el-color-primary);
+	font-weight: 600;
+}
+
+.qBtn.isDanger {
+	background: var(--el-color-danger);
+	border-color: var(--el-color-danger);
+	color: #ffffff;
+}
+
+.secHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 16px;
 	line-height: 48px;
+	padding: 0 4px;
+	cursor: pointer;
+	border-bottom: 1px solid #f0f0f0;
+	margin-bottom: 10px;
 }
-.paperright{
-	border-radius: 5px;
+
+.secArrow {
+	transition: transform 0.2s;
+}
+
+.secArrow.open {
+	transform: rotate(90deg);
+}
+
+.examMain {
+	flex: 1;
+	min-width: 0;
+	background: #ffffff;
+	border-radius: 6px;
+	padding: 20px 25px;
+	height: calc(100vh - 102px);
 	overflow-y: auto;
 	overflow-x: hidden;
-	background-color: #FFFFFF;
-	margin-top: 10px;
-	padding:25px;	
-	height: calc(100vh - 102px);
+	box-sizing: border-box;
 }
-.collapse{
-	border-radius: 10px;
-}
-.qindex{
-	width: 35px;
-	height:35px;
-	line-height:35px;
-	padding:0px;
-}
-.topbar{
-	height:40px;
-	line-height: 40px;
-	width: 1200px;
-	margin:0 auto;
-}
-.lay-watermark-box{
+
+.paperInner {
 	position: relative;
+	min-height: 100%;
+	/* 水印（z-index:0）与内容（z-index:1）在同一层叠上下文里比较，水印不外溢 */
+	isolation: isolate;
 }
-.question{
+
+/* 内容压在淡色水印之上：水印只做底纹，不能盖住题干 */
+.paperInner > :not(.peWatermark) {
+	position: relative;
+	z-index: 1;
+}
+
+.question {
 	font-size: 16px;
-	line-height: 3!important;
 }
-.question .title{
-	overflow: hidden;
+
+.qTitle {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
 	font-size: 16px;
 	line-height: 2.25;
-	background: #F5F5F5;
+	background: #f5f5f5;
 	border-radius: 5px;
 	padding: 10px 15px;
 	margin-bottom: 15px;
 }
-.cardTitle{
-	line-height: 2.5;
-	font-size: 16px;
-	text-indent: 10px;
-	border-bottom:1px solid #F5F5F5;
-	margin-bottom: 15px;
+
+.qTitleText {
+	font-weight: 700;
 }
-.questionArea{
+
+.secTitle {
+	font-size: 18px;
+	padding: 10px 15px;
+	border-left: 4px solid var(--el-color-primary);
+	margin: 0 0 15px;
+}
+
+.qBlock {
+	padding: 10px 15px;
+}
+
+.questionArea {
 	max-height: calc(100vh - 140px);
 	overflow-x: hidden;
-	overflow-y:auto;
-	padding-bottom:120px;
-	padding-right:30px;
+	overflow-y: auto;
+	padding-bottom: 120px;
+	padding-right: 30px;
 }
-.questionTool{
-	position: fixed;
-	width: calc(100% - 320px);
-	text-align: center;
-	bottom: 80px;
-	right:0;
-	z-index:99
+
+.questionTool {
+	display: flex;
+	justify-content: center;
+	gap: 12px;
+	padding: 16px 0;
+}
+
+@media (max-width: 1000px) {
+	.examWrap {
+		flex-direction: column;
+	}
+	.examAside {
+		position: static;
+		width: 100%;
+		flex: none;
+		max-height: none;
+	}
+	.examMain {
+		width: 100%;
+		height: auto;
+	}
+	.questionArea {
+		max-height: none;
+		padding-bottom: 20px;
+	}
 }
 </style>

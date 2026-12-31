@@ -4,6 +4,16 @@ namespace PHPEMS\App\Exam\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * ExamPrice 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $epid
+ * @property int|null $epbasicid
+ * @property int|null $epdays
+ * @property int|null $epamount
+ */
 class ExamPrice extends Model
 {
     protected static $dbName = 'mysql.default'; // 连接名

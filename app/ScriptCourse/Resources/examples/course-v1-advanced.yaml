@@ -1,0 +1,78 @@
+schema: course/v1
+meta:
+  title: 脚本课程示例：数据表、卡片与填空
+  summary: 演示 table、flashcard、fill、attachment 四类新增内容块。
+  subjectid: 0
+  tags: [示例, DSL, 交互]
+  locale: zh-CN
+  level: beginner
+  estimatedMinutes: 8
+scenes:
+  - id: scene-overview
+    title: 认识数据结构
+    summary: 用表格和卡片建立整体印象。
+    steps:
+      - id: step-table
+        title: 常见数据形式
+        narration: 这一节用表格对比几种常见的数据形式。列表适合保存一组顺序数据，映射适合保存键和值的对应关系，表格适合展示多列对照信息。
+        blocks:
+          - type: markdown
+            content: |
+              不同的数据形式适合不同的场景。先看一张对照表：
+          - type: table
+            caption: 常见数据形式对照
+            headers: [形式, 典型用途, 例子]
+            rows:
+              - [列表, 保存一组有顺序的数据, "[\"苹果\", \"香蕉\"]"]
+              - [映射, 保存键和值的对应关系, "{name: 变量}"]
+              - [表格, 展示多列对照信息, 本页这张表]
+          - type: callout
+            variant: info
+            title: 选择原则
+            content: 先看数据有没有固定列，再看是否需要顺序。固定列适合表格，任意键值适合映射。
+      - id: step-flashcard
+        title: 用卡片记住概念
+        narration: 这一节用一张记忆卡片复习变量。先想一想变量的定义，再翻开卡片核对答案。
+        blocks:
+          - type: markdown
+            content: 先回忆，再翻面。翻面不会影响答题状态。
+          - type: flashcard
+            id: card-variable
+            front: 什么是变量？
+            back: 变量是程序中用于保存可变数据的命名存储位置。
+            hint: 想一想“有名字的盒子”。
+      - id: step-fill
+        title: 填空检查
+        narration: 这一节请填写一个词。变量用来保存可变数据，并且有一个名字。填写完成后提交答案。
+        blocks:
+          - type: markdown
+            content: 根据上一节的定义，补全下面的空。
+          - type: fill
+            id: fill-variable
+            question: 用来保存一段可变数据的“有名字的盒子”叫什么？
+            answers:
+              - 变量
+              - variable
+            caseSensitive: false
+            placeholder: 填写一个词
+            explanation: 变量是数据的命名存储位置，名字用于后续读取和修改。
+          - type: attachment
+            src: ./resources/files/variable-cheatsheet.pdf
+            title: 变量速查表
+            description: 一页纸总结变量命名、赋值和常见类型。
+  - id: scene-wrap
+    title: 收尾
+    steps:
+      - id: step-wrap
+        title: 完成本课
+        narration: 到这里，四种新增内容块都已经体验过。表格用于对照，卡片用于记忆，填空用于检查理解，附件用于补充资料。
+        blocks:
+          - type: markdown
+            content: |
+              本课演示了四类新增内容块：
+
+              - `table`：多列对照，窄屏横向滚动
+              - `flashcard`：正面回忆，翻面核对
+              - `fill`：输入答案，本地判定
+              - `attachment`：以链接卡片提供补充资料
+          - type: divider

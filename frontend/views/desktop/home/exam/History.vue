@@ -1,241 +1,157 @@
 <template>
-	<lay-card class="pagecontent">
-		<lay-card style="position: relative;">
-			<lay-page-header :content="basic.basic" @back="$router.go(-1)" class="planbread"></lay-page-header>
-			<lay-tab v-model="tabCurrent" type="brief" @change="getData">
-				<lay-tab-item id="1">
-					<template #title>
-						<span class="tabtitle">模拟考试</span>
-					</template>
-					<lay-container>
-						<lay-panel shadow="never">
-							<div class="sectionitem">
-								<span style="color:#1E9FFF">您共进行了 {{ page.total }}</span> 次考试。
-							</div>
-						</lay-panel>
-						<lay-table ref="tableRef" :default-toolbar="false" :columns="columns" :data-source="histories" id="ehid" even>
-							<template #footer>
-								<lay-row>
-										<lay-page v-model="page.current" v-model:limit="page.limit" :total="page.total" :layout="layout" @change="changePage" style="float:right;"></lay-page>
-								</lay-row>
-							</template>
-							<template v-slot:ehtime="{ row }">
-								{{ timeFormat(row.ehtime) }}
-							</template>
-							<template v-slot:ehscore="{ row }">
-								<template v-if="row.ehstatus === 1">{{ row.ehscore }}</template>
-							</template>
-							<template v-slot:operator="{ row }">
-								<template v-if="row.ehstatus === 1">
-									<lay-button type="normal" size="xs" @click="toStats(row.ehid)">统计</lay-button>
-									<lay-button type="normal" size="xs" @click="toView(row.ehid)">解析</lay-button>
-									<lay-button type="warm" size="xs" @click="toRedo(row.ehid)">重做</lay-button>
-									<lay-button type="danger" size="xs" @click="delData(row.ehid)" v-if="row.ehtype !== 2">删除</lay-button>
-								</template>
-								<template v-else>
-									等待教师评分
-								</template>
-							</template>
-						</lay-table>
-					</lay-container>
-				</lay-tab-item>
-				<lay-tab-item id="2">
-					<template #title>
-						<span class="tabtitle">正式考试</span>
-					</template>
-					<lay-container>
-						<lay-panel shadow="never">
-							<div class="sectionitem">
-								<span style="color:#1E9FFF">您共进行了 {{ page.total }}</span> 次考试。
-							</div>
-						</lay-panel>
-						<lay-table ref="tableRef" :default-toolbar="false" :columns="columns" :data-source="histories" id="ehid" even>
-							<template #footer>
-								<lay-row>
-									<lay-page v-model="page.current" v-model:limit="page.limit" :total="page.total" :layout="layout" @change="changePage" style="float:right;"></lay-page>
-								</lay-row>
-							</template>
-							<template v-slot:ehtime="{ row }">
-								{{ timeFormat(row.ehtime) }}
-							</template>
-							<template v-slot:ehscore="{ row }">
-								<template v-if="row.ehstatus === 1">{{ row.ehscore }}</template>
-							</template>
-							<template v-slot:operator="{ row }">
-								<template v-if="row.ehstatus === 1">
-									<lay-button type="normal" size="xs" @click="toStats(row.ehid)">统计</lay-button>
-									<lay-button type="normal" size="xs" @click="toView(row.ehid)">解析</lay-button>
-									<lay-button type="warm" size="xs" @click="toRedo(row.ehid)">重做</lay-button>
-									<lay-button type="danger" size="xs" @click="delData(row.ehid)" v-if="row.ehtype !== 2">删除</lay-button>
-								</template>
-								<template v-else>
-									等待教师评分
-								</template>
-							</template>
-						</lay-table>
-					</lay-container>
-					<lay-page v-model="page.current" theme="blue" :limit="page.limit" :total="page.total" @change="changePage" style="float: right;"></lay-page>
-				</lay-tab-item>
-			</lay-tab>
+	<main class="frontLayBody">
+		<frontBread tail="答题记录" back />
+		<el-card shadow="never" class="pagecontent pagecard-white">
+			<el-tabs v-model="tabCurrent" @tab-change="onTabChange">
+			<el-tab-pane name="1">
+				<template #label><span class="tabtitle">模拟考试</span></template>
+			</el-tab-pane>
+			<el-tab-pane name="2">
+				<template #label><span class="tabtitle">正式考试</span></template>
+			</el-tab-pane>
+		</el-tabs>
 
-		</lay-card>
-	</lay-card>
+		<el-alert type="info" :closable="false" show-icon style="margin-bottom:12px;">
+			<template #title>
+				<span>您共进行了 <b>{{ page.total }}</b> 次考试。</span>
+			</template>
+		</el-alert>
+
+		<el-table :data="histories" row-key="ehid" stripe class="w-full">
+			<el-table-column prop="ehexam" label="试卷名称" min-width="180" show-overflow-tooltip />
+			<el-table-column prop="ehstarttime" label="答题时间" width="165" />
+			<el-table-column prop="ehendtime" label="交卷时间" width="165" />
+			<el-table-column label="用时" width="95">
+				<template #default="{ row }">{{ timeFormat(row.ehtime) }}</template>
+			</el-table-column>
+			<el-table-column label="得分" width="90">
+				<template #default="{ row }">
+					<span v-if="row.ehstatus === 1">{{ row.ehscore }}</span>
+				</template>
+			</el-table-column>
+			<el-table-column label="操作" width="230" fixed="right">
+				<template #default="{ row }">
+					<template v-if="row.ehstatus === 1">
+						<el-button link type="primary" size="small" @click="toStats(row.ehid)">统计</el-button>
+						<el-button link type="primary" size="small" @click="toView(row.ehid)">解析</el-button>
+						<el-button link type="warning" size="small" @click="toRedo(row.ehid)">重做</el-button>
+						<el-button v-if="row.ehtype !== 2" link type="danger" size="small" @click="delData(row.ehid)">删除</el-button>
+					</template>
+					<span v-else class="waitText">等待教师评分</span>
+				</template>
+			</el-table-column>
+			<template #empty>
+				<el-empty description="暂无答题记录"></el-empty>
+			</template>
+		</el-table>
+
+		<div class="tablefooter" v-if="page.total > 0">
+			<el-pagination
+				v-model:current-page="page.current"
+				v-model:page-size="page.limit"
+				:total="page.total"
+				layout="total, prev, pager, next"
+				background
+				@current-change="getData"
+			></el-pagination>
+		</div>
+		</el-card>
+	</main>
 </template>
 <script>
-import {layer} from '@layui/layui-vue';
 import examApi from '@/framework/api/exam.js';
-import {useAuthStore} from "@/stores/auth.js";
-import baseMixin from "@/framework/mixins/baseMixin.js";
+import { useAuthStore } from '@/stores/auth.js';
+import baseMixin from '@/framework/mixins/baseMixin.js';
+import frontBread from '@/views/components/desktop/menu/Bread.vue';
+
 export default {
-	name:'examHistory',
+	name: 'examHistory',
 	setup() {
 		const authStore = useAuthStore();
-		return {authStore};
+		return { authStore };
 	},
-	mixins:[baseMixin],
+	mixins: [baseMixin],
+	components: { frontBread },
 	data() {
 		return {
-			columns:[{
-				title: '试卷名称',
-				key: 'ehexam'
-			}, {
-				title: '答题时间',
-				key: 'ehstarttime',
-				width: '140px'
-			}, {
-				title: '交卷时间',
-				key: 'ehendtime',
-				width: '140px'
-			}, {
-				title: '用时',
-				key: 'ehtime',
-				customSlot: 'ehtime',
-				width: '90px'
-			}, {
-				title: '得分',
-				key: 'ehscore',
-				customSlot: 'ehscore',
-				width: '70px'
-			}, {
-				title: '操作',
-				customSlot: "operator",
-				key: "operator",
-				width: "190px"
-			}],
-			tabCurrent:"1",
-			histories:[],
-			page:{
-				current:1,
-				limit:20,
-				total:1
+			tabCurrent: '1',
+			histories: [],
+			page: {
+				current: 1,
+				limit: 20,
+				total: 0
 			},
-			layout:['count', 'prev', 'page', 'next', 'limits',  'refresh', 'skip'],
-			basic:{},
-			plan:{}
-		}
+			basic: {}
+		};
 	},
-	async mounted(){
-		this.basic = this.authStore.basic;
-		if(this.basic.basicexam?.model === 2)this.$router.replace('/desktop/home/exam/exam');
-		else {
+	async mounted() {
+		this.basic = this.authStore.basic || {};
+		if (this.basic.basicexam?.model === 2) {
+			this.$router.replace('/desktop/home/exam/exam');
+		} else {
 			await this.getData();
 		}
 	},
-	methods:{
-		getData:async function(){
+	methods: {
+		getData: async function () {
 			await this.execute(async () => {
 				const data = await examApi.getHistoryList({
-					page:this.page.current,
-					limit:this.page.limit,
-					examType:this.tabCurrent
+					page: this.page.current,
+					limit: this.page.limit,
+					examType: this.tabCurrent
 				});
-				this.histories = data.data;
-				this.page.current = data.page;
-				this.page.limit = data.limit;
-				this.page.total = data.total;
-			},null,null);
+				this.histories = data.data || [];
+				this.page.current = Number(data.page) || 1;
+				this.page.limit = Number(data.limit) || 20;
+				this.page.total = Number(data.total) || 0;
+			}, null, null);
 		},
-		changePage:function({current,limit}){
-			this.page.current = current
-			this.page.limit = limit
-			this.getData();	
+		onTabChange() {
+			this.page.current = 1;
+			this.getData();
 		},
-		toStats:function(ehid){
-			this.$router.push('/desktop/home/exam/result/' + ehid)
+		toStats: function (ehid) {
+			this.$router.push('/desktop/home/exam/result/' + ehid);
 		},
-		delData:function(ehid){
+		delData: function (ehid) {
 			this.confirmDelete(async () => {
 				await examApi.delHistory(ehid);
-			},this.getData)
+			}, this.getData);
 		},
-		timeFormat:function(time){
+		timeFormat: function (time) {
 			let format = 0;
-			if(time >= 60){
-				if(time % 60){
-					format = parseInt(time / 60) +'分'+ time % 60 + '秒'
-				}else{
-					format = parseInt(time / 60) +'分'
+			if (time >= 60) {
+				if (time % 60) {
+					format = parseInt(time / 60) + '分' + (time % 60) + '秒';
+				} else {
+					format = parseInt(time / 60) + '分';
 				}
-			}else{
-				format = time + '秒'
+			} else {
+				format = time + '秒';
 			}
 			return format;
 		},
-		toRedo:async function(ehid){
+		toRedo: async function (ehid) {
 			await this.execute(async () => {
 				const data = await examApi.getReTestExamSession(ehid);
-				this.$router.push({path:'/desktop/home/exam/paper/'+data.sessionid});
-			},null,null);
+				this.$router.push({ path: '/desktop/home/exam/paper/' + data.sessionid });
+			}, null, null);
 		},
-		toView:function(ehid){
-			this.$router.push('/desktop/home/exam/historyview/'+ehid)
+		toView: function (ehid) {
+			this.$router.push('/desktop/home/exam/historyview/' + ehid);
 		}
 	}
-}
+};
 </script>
 <style scoped>
-.sectiontitle{
-	font-size:16px;
-	line-height: 2;
-	border-bottom: 1px solid #fafafa;
-	margin-bottom:10px;
-	width: 100%;
-	padding:20px 10px;
+.waitText {
+	color: #909399;
+	font-size: 13px;
 }
-.sectionitem{
-	line-height:32px;
-	font-size:16px;
-	border-bottom:1px solid #fafafa;
-}
-.sectionitem span{
-	color:#999999;
-	margin-left:10px;
-}
-.sectionitem button{
-	float:right;
-}
-.table {
-	border-collapse:collapse;
-	border:1px solid #aaa;
-	width:100%;
-	text-align: center;
-	margin-bottom:20px;
-}
-.table thead{
-	background-color: #fafafa;
-	font-weight: bold;
-}
-.table th {
-	border:1px solid #ddd;
-	padding:10px;
-	width:80px;
-}
-.table td {
-	padding:10px;
-	border:1px solid #ddd;
-	min-width:80px;
-}
-.table .left{
-	text-align: left;
+
+.tablefooter {
+	display: flex;
+	justify-content: flex-end;
+	padding-top: 12px;
 }
 </style>

@@ -1,201 +1,180 @@
 <template>
-	<lay-card>
-		<lay-space size="lg">
-			<lay-space></lay-space>
-			<lay-space>
-				<span style='width:70px'> 订单号</span><lay-input v-model="search.ordersn" allow-clear style="width: 180px;"></lay-input>
-			</lay-space>
-			<lay-space>
-				<span style='width:70px'> 通行证ID</span><lay-input v-model="search.orderpassport" allow-clear style="width: 180px;"></lay-input>
-			</lay-space>
-			<lay-space>
-				<lay-button type="primary" @click="getData">搜索</lay-button>
-			</lay-space>
-		</lay-space>
-	</lay-card>
-	<lay-card>
-		<lay-quote>
+	<el-card shadow="never" class="pagecontent">
+		<el-form :inline="true" class="searchbar" @submit.prevent>
+			<div class="searchFields">
+				<el-form-item label="订单号">
+					<el-input v-model="search.ordersn" clearable class="w180" placeholder="请输入订单号" @keyup.enter="getData" />
+				</el-form-item>
+				<el-form-item label="通行证ID">
+					<el-input v-model="search.orderpassport" clearable class="w180" placeholder="请输入通行证ID" @keyup.enter="getData" />
+				</el-form-item>
+			</div>
+			<div class="searchActions">
+				<el-button type="primary" @click="getData">搜索</el-button>
+			</div>
+		</el-form>
+	</el-card>
+	<el-card shadow="never" class="pagecontent">
+		<div class="quoteBlock">
 			<p>已支付状态的订单不能被取消和删除。手动支付的订单，程序不做逻辑操作，请管理员自行为用户开通培训。</p>
-		</lay-quote>
-		<lay-table id="ordersn" ref="tableRef" v-model:selected-keys="selectedKeys" :columns="columns" :data-source="dataSource" :default-toolbar="false">
-			<template #toolbar>
-				订单管理
-			</template>
-			<template v-slot:orderstatus="{row}">
-				<span v-if="row.orderstatus === 2" style="color:#16baaa">已支付</span>
-				<span v-else-if="row.orderstatus === 1" style="color:#FFB800">待支付</span>
-				<span v-else-if="row.orderstatus === 99" style="color:#999999">已取消</span>
-			</template>
-			<template v-slot:orderpaytype="{row}">
-				<template v-if="row.orderstatus === 2">
-					<span v-if="row.orderpaytype === 'alipay'" style="color:#16baaa">支付宝</span>
-					<span v-else-if="row.orderpaytype === 'wechat'" style="color:#FFB800">微信</span>
-					<span v-else style="color:#999999">线下</span>
+		</div>
+		<div class="tableToolbar">
+			<span class="tableTitle">订单管理</span>
+			<ColumnSetting :columns="columnDefs" :model-value="visibleCols"
+				@update:model-value="setVisible" @reset="resetColumns" />
+		</div>
+		<el-table :data="dataSource" row-key="ordersn" @selection-change="selectedKeys = $event.map(i => i.ordersn)">
+			<el-table-column type="selection" width="55" fixed="left" />
+			<el-table-column v-if="colVisible('ordersn')" prop="ordersn" label="订单号" width="200" />
+			<el-table-column v-if="colVisible('ordertitle')" prop="ordertitle" label="订单信息" min-width="180" show-overflow-tooltip />
+			<el-table-column v-if="colVisible('orderpassport')" prop="orderpassport" label="通行证ID/用户名" width="200" show-overflow-tooltip />
+			<el-table-column v-if="colVisible('orderprice')" prop="orderprice" label="订单金额" width="120" />
+			<el-table-column v-if="colVisible('ordercreatetime')" prop="ordercreatetime" label="下单时间" width="160" />
+			<el-table-column v-if="colVisible('orderpaytime')" prop="orderpaytime" label="支付时间" width="160" />
+			<el-table-column v-if="colVisible('col7')" label="支付方式" width="100">
+				<template #default="{ row }">
+					<template v-if="row.orderstatus === 2">
+						<el-tag v-if="row.orderpaytype === 'alipay'" type="success">支付宝</el-tag>
+						<el-tag v-else-if="row.orderpaytype === 'wechat'" type="warning">微信</el-tag>
+						<el-tag v-else type="info">线下</el-tag>
+					</template>
+					<span v-else class="muted">未支付</span>
 				</template>
-				<template v-else>
-					<span style="color:#999999">未支付</span>
+			</el-table-column>
+			<el-table-column v-if="colVisible('col8')" label="订单状态" width="100">
+				<template #default="{ row }">
+					<el-tag v-if="row.orderstatus === 2" type="success">已支付</el-tag>
+					<el-tag v-else-if="row.orderstatus === 1" type="warning">待支付</el-tag>
+					<el-tag v-else-if="row.orderstatus === 99" type="info">已取消</el-tag>
 				</template>
-			</template>
-			<template #footer>
-				<lay-button :disabled="selectedKeys.length < 1" size="sm" type="primary" @click="payMent()">已付款</lay-button>
-				<lay-button :disabled="selectedKeys.length < 1" size="sm" type="primary" @click="cancelOrder()">取消订单</lay-button>
-				<lay-button :disabled="selectedKeys.length < 1" size="sm" type="danger" @click="delOrder()">删除订单</lay-button>
-				<lay-page v-model="page.current"  v-model:limit="page.limit" :layout="layout" :total="page.total"  style="float:right;" @change="changePage"></lay-page>
-			</template>
-			<template v-slot:operator="{ row }">
-				<div v-if="row.orderstatus === 1">
-					<lay-button size="xs" type="primary" @click="payMent(row.ordersn)">确认</lay-button>
-					<lay-button size="xs" type="danger" @click="cancelOrder(row.ordersn)">取消</lay-button>
-				</div>
-				<div v-if="row.orderstatus === 2">
-					<lay-button size="xs">已付款</lay-button>
-				</div>
-				<div v-if="row.orderstatus === 99">
-					<lay-button size="xs" type="danger" @click="delOrder(row.ordersn)">删除</lay-button>
-				</div>
-			</template>
-		</lay-table>
-	</lay-card>
+			</el-table-column>
+			<el-table-column label="操作" width="120" fixed="right">
+				<template #default="{ row }">
+					<div v-if="row.orderstatus === 1">
+						<el-button link type="primary" size="small" @click="payMent(row.ordersn)">确认</el-button>
+						<el-button link type="danger" size="small" @click="cancelOrder(row.ordersn)">取消</el-button>
+					</div>
+					<div v-else-if="row.orderstatus === 2">
+						<el-button link type="info" size="small" disabled>已付款</el-button>
+					</div>
+					<div v-else-if="row.orderstatus === 99">
+						<el-button link type="danger" size="small" @click="delOrder(row.ordersn)">删除</el-button>
+					</div>
+				</template>
+			</el-table-column>
+		</el-table>
+		<div class="tablefooter">
+			<el-space>
+				<el-button :disabled="selectedKeys.length < 1" type="primary" @click="payMent()">已付款</el-button>
+				<el-button :disabled="selectedKeys.length < 1" type="primary" @click="cancelOrder()">取消订单</el-button>
+				<el-button :disabled="selectedKeys.length < 1" type="danger" @click="delOrder()">删除订单</el-button>
+			</el-space>
+			<el-pagination v-model:current-page="page.current" v-model:page-size="page.limit" :total="page.total"
+				:page-sizes="[20, 50, 100]" layout="total, sizes, prev, pager, next, jumper"
+				@current-change="getData" @size-change="changeSize" />
+		</div>
+	</el-card>
 </template>
 <script>
 import tradeApi from '@/framework/api/admin/trade.js';
-import {layer} from '@layui/layui-vue';
 import baseMixin from "@/framework/mixins/baseMixin.js";
-import {ref} from 'vue';
+import ColumnSetting from '@/views/components/master/table/ColumnSetting.vue';
+import tableColumnsMixin from '@/framework/mixins/tableColumnsMixin.js';
 export default {
-	mixins: [baseMixin],
+	// 列设置：默认显示前 7 个数据列，其余在"列设置"里按需打开
+	tableColumnScope: 'trade/Order',
+	tableColumnDefs: [
+		{ key: 'ordersn', label: '订单号' },
+		{ key: 'ordertitle', label: '订单信息' },
+		{ key: 'orderpassport', label: '通行证ID/用户名' },
+		{ key: 'orderprice', label: '订单金额' },
+		{ key: 'ordercreatetime', label: '下单时间' },
+		{ key: 'orderpaytime', label: '支付时间', defaultHidden: true },
+		{ key: 'col7', label: '支付方式' },
+		{ key: 'col8', label: '订单状态' }
+	],
+	components: { ColumnSetting },
+	mixins: [baseMixin, tableColumnsMixin],
 	data() {
 		return {
-			dataSource:[],
-			columns:[{
-				title:"选项",
-				width: "55px",
-				type: "checkbox",
-				fixed: "left",
-			},{
-				title:'订单号',
-				key:'ordersn',
-				width:'200px'
-			},{
-				title:'订单信息',
-				key:'ordertitle'
-			},{
-				title:'通行证ID/用户名',
-				key:'orderpassport',
-				width:'200px'
-			},{
-				title:'订单金额',
-				key:'orderprice',
-				width:'120px'
-			},{
-				title:'下单时间',
-				key:'ordercreatetime',
-				width:'160px'
-			},{
-				title:'支付时间',
-				key:'orderpaytime',
-				width:'160px'
-			},{
-				title:'支付方式',
-				customSlot:'orderpaytype',
-				key:'orderpaytype',
-				width:'100px'
-			},{
-				title:'订单状态',
-				customSlot:'orderstatus',
-				key:'orderstatus',
-				width:'100px'
-			},{
-				title:'操作',
-				customSlot:"operator",
-				key:"operator",
-				width:"100px"
-			}],
-			tableRef:null,
-			selectedKeys:[],
-			layout:['count', 'prev', 'page', 'next', 'limits',  'refresh', 'skip'],
-			page:{
-				limit:20,
-				current:1,
-				total:0
+			dataSource: [],
+			selectedKeys: [],
+			page: {
+				limit: 20,
+				current: 1,
+				total: 0
 			},
-			search:{},
+			search: {},
 		}
 	},
 	async mounted() {
 		await this.getData()
 	},
-	methods:{
-		getData:async function(){
+	methods: {
+		getData: async function () {
 			await this.execute(async () => {
 				const data = await tradeApi.getOrderList({
-					search:this.search,
-					limit:this.page.limit,
-					page:this.page.current
+					search: this.search,
+					limit: this.page.limit,
+					page: this.page.current
 				})
 				this.page.current = data.page;
 				this.page.limit = data.limit;
 				this.page.total = data.total;
 				this.dataSource = data.data;
-			},null,null);
+			}, null, null);
 		},
-		changePage:function({ current, limit }){
-			this.page.current = current
-			this.page.limit = limit
+		changeSize: function () {
+			this.page.current = 1
 			this.getData()
 		},
-		delOrder:function(orderSn){
-			this.confirmOperate('确定要删除订单吗？',async () => {
+		delOrder: function (orderSn) {
+			this.confirmOperate('确定要删除订单吗？', async () => {
 				let ids = this.selectedKeys;
-				if(orderSn){
+				if (orderSn) {
 					ids = [orderSn]
 				}
 				await tradeApi.deleteOrder(ids);
-			},this.getData)
+			}, this.getData)
 		},
-		cancelOrder:function(orderSn){
-			this.confirmOperate('确定要取消订单吗？',async () => {
+		cancelOrder: function (orderSn) {
+			this.confirmOperate('确定要取消订单吗？', async () => {
 				let ids = this.selectedKeys;
-				if(orderSn){
+				if (orderSn) {
 					ids = [orderSn]
 				}
 				await tradeApi.cancelOrder(ids);
-			},this.getData)
+			}, this.getData)
 		},
-		payMent:function(orderSn){
-			this.confirmOperate('确定要设置为已支付吗？',async () => {
+		payMent: function (orderSn) {
+			this.confirmOperate('确定要设置为已支付吗？', async () => {
 				let ids = this.selectedKeys;
-				if(orderSn){
+				if (orderSn) {
 					ids = [orderSn]
 				}
 				await tradeApi.payOrder(ids);
-			},this.getData)
+			}, this.getData)
 		},
 	}
 }
 </script>
 <style scoped>
-	.table {
-		border-collapse:collapse;
-		border:1px solid #aaa;
-		width:100%;
-		text-align: center;
-	}
-	.table thead{
-		background-color: #fafafa;
-		font-weight: bold;
-	}
-	.table th {
-		border:1px solid #ddd;
-		padding:10px;
-		width:80px;
-	}
-	.table td {
-		padding:10px;
-		border:1px solid #ddd;
-		min-width:80px;
-	}
-	.table .left{
-		text-align: left;
-	}
+.quoteBlock {
+	border-left: 4px solid var(--el-color-warning-light-5);
+	background: var(--el-color-warning-light-9);
+	padding: 10px 14px;
+	border-radius: 3px;
+	margin-bottom: 14px;
+	color: var(--el-text-color-regular);
+}
+.quoteBlock p {
+	margin: 0;
+}
+.tableTitle {
+	font-weight: 600;
+	color: var(--el-text-color-primary);
+}
+.muted {
+	color: var(--el-text-color-placeholder);
+}
 </style>

@@ -28,12 +28,14 @@ class Point extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
-        return $flows[$action]??self::$publicFlows;
+        return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -64,11 +66,9 @@ class Point extends Controller implements ControllerInterface
             'pointsequence' => $this->request->pointsequence??0
         ];
 
-        // TODO: 实现添加逻辑
         // 示例：
         $model = \PHPEMS\App\Exam\Service\Model\Point::fillWithInit($data);
-        $result = $model->toValidate();
-        if($result !== true)return $result;
+        $model->toValidate();
         if(!$model->save()) error(['error' => '添加失败']);
         return ['msg' => '添加成功'];
     }
@@ -78,7 +78,6 @@ class Point extends Controller implements ControllerInterface
      */
     public function modify():array
     {
-        // TODO: 实现修改逻辑
         // 示例：
         $pointId = $this->request->pointid;
         $model = \PHPEMS\App\Exam\Service\Model\Point::find($pointId);
@@ -106,7 +105,6 @@ class Point extends Controller implements ControllerInterface
      */
     public function delete():array
     {
-        // TODO: 实现删除逻辑
         // 示例：
         $ids = $this->request->ids??[];
         if(empty($ids)) error(['error' => '未选择要删除的记录']);
@@ -146,7 +144,6 @@ class Point extends Controller implements ControllerInterface
      */
     public function Data(): array
     {
-        // TODO: 实现数据查询逻辑
         // 示例：
         $query = \PHPEMS\App\Exam\Service\Model\Point::getQuery()->orderBy('pointsequence', 'DESC')->orderBy('pointid', 'DESC');
         $page = $this->request->page ?? 1;

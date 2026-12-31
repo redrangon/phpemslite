@@ -19,6 +19,21 @@ use PHPEMS\Lib\Rules\Model;
  * - fbdoneuserid: 处理用户ID
  * - fbdonetime: 处理时间
  */
+/**
+ * FeedBack 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $fbid
+ * @property int $fbquestionid
+ * @property string $fbtype
+ * @property string $fbcontent
+ * @property int $fbuserid
+ * @property int $fbtime
+ * @property int $fbstatus
+ * @property int $fbdoneuserid
+ * @property int $fbdonetime
+ */
 class FeedBack extends Model
 {
     protected static $dbName = 'mysql.default';

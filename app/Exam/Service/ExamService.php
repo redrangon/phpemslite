@@ -41,18 +41,18 @@ class ExamService
                 if($item[0])
                 {
                     $member = Member::findByPassport($item[0]);
-                    if(!$member->mId)throw new \Exception('第'.($key + 1).'行出错，通行证号：'.$item[0].'不存在');
+                    if(!$member->mId)error('第'.($key + 1).'行出错，通行证号：'.$item[0].'不存在', 422, 'exam.import_invalid');
                 }
                 elseif($item[1])
                 {
                     $user = User::findByUserName($item[1]);
-                    if(!$user->userPassport)throw new \Exception('第'.($key + 1).'行出错，用户名：'.$item[1].'不存在');
+                    if(!$user->userPassport)error('第'.($key + 1).'行出错，用户名：'.$item[1].'不存在', 422, 'exam.import_invalid');
                     $member = Member::findByPassport($user->userPassport);
-                    if(!$member->mId)throw new \Exception('第'.($key + 1).'行出错，用户名：'.$item[1].'没有通行证ID');
+                    if(!$member->mId)error('第'.($key + 1).'行出错，用户名：'.$item[1].'没有通行证ID', 422, 'exam.import_invalid');
                 }
-                else throw new \Exception('第'.($key + 1).'行出错，没有设置通行证或者用户名');
+                else error('第'.($key + 1).'行出错，没有设置通行证或者用户名', 422, 'exam.import_invalid');
                 $endTime = strtotime($item[2]);
-                if($endTime < TIME)throw new \Exception('第'.($key + 1).'行出错，时间格式错误');
+                if($endTime < TIME)error('第'.($key + 1).'行出错，时间格式错误', 422, 'exam.import_invalid');
                 $formatMember[] = [
                     'line' => $key + 1,
                     'passport' => $member->mPassport,
@@ -74,7 +74,7 @@ class ExamService
                     ]);
                     $model->toValidate();
                     if(!$model->save()){
-                        throw new \Exception('第'.$member['line'].'行出错，该用户无法添加');
+                        error('第'.$member['line'].'行出错，该用户无法添加', 422, 'exam.import_invalid');
                     }
                 }
                 else
@@ -83,7 +83,7 @@ class ExamService
                     {
                         $model->emendtime = $member['endtime'];
                         if(!$model->save()) {
-                            throw new \Exception('第'.$member['line'].'行出错，该用户无法修改');
+                            error('第'.$member['line'].'行出错，该用户无法修改', 422, 'exam.import_invalid');
                         }
                     }
                 }
@@ -165,8 +165,9 @@ class ExamService
                     Relation::getQuery()->insert($item);
                 }
             });
-        }catch (\Exception $e){
-            error(['error' => $e->getMessage()]);
+        }catch (\Throwable $e){
+            // 不把 SQL / 异常原文透给前端，按系统故障处理
+            error('知识点关联保存失败，请稍后再试', 500, 'exam.point_relation_failed');
         }
         return true;
     }
@@ -273,6 +274,9 @@ class ExamService
             ->whereIn('questionparent',$rowIds)
             ->orderBy('questionparent','ASC')
             ->orderBy('questionsequence','ASC')
+            // 子题顺序必须稳定：questionsequence 未录入（全为 0）时按 id 兜底，
+            // 保证同一题帽下的 ①②③ 与录入顺序一致，不随查询返回顺序漂移
+            ->orderBy('questionid','ASC')
             ->get();
         $tmpChildren = [];
         foreach($children as $child)
@@ -361,6 +365,7 @@ class ExamService
                             $children = Question::getQuery()->select(['questionid','questiontype','question','questionhtml','questionlevel','questionparent','questionanswer','questionselecttype'])
                                 ->where('questionparent',$question['questionid'])
                                 ->orderBy('questionsequence','ASC')
+                                ->orderBy('questionid','ASC')
                                 ->get();
                             if(($levelNumber + count($children)) < $number)
                             {
@@ -477,6 +482,7 @@ class ExamService
                                         $children = Question::getQuery()->select(['questionid','questiontype','question','questionhtml','questionlevel','questionparent','questionanswer','questionselecttype'])
                                             ->where('questionparent',$question['questionid'])
                                             ->orderBy('questionsequence','ASC')
+                                            ->orderBy('questionid','ASC')
                                             ->get();
                                         if(($levelNumber + count($children)) < $number)
                                         {
@@ -533,7 +539,8 @@ class ExamService
         $hasSubjective = 0;
         foreach($examSession->examSessionQuestion as $key => $sessionQuestions)
         {
-            if($sessionQuestions['questions']??false || $sessionQuestions['rowsQuestions']??false)
+            // 必须加括号：|| 的优先级高于 ??，不加会解析成 $a ?? (false || $b) ?? false
+            if(($sessionQuestions['questions'] ?? false) || ($sessionQuestions['rowsQuestions'] ?? false))
             {
                 if(!$questionTypes[$key]['questsort'])
                 {
@@ -547,7 +554,7 @@ class ExamService
                             }
                             if($userAnswers[$question['questionid']]??false)
                             {
-                                if($question['questionanswer'] == $userAnswers[$question['questionid']])
+                                if(self::normalizeChoiceAnswer($question['questionanswer']) === self::normalizeChoiceAnswer($userAnswers[$question['questionid']]))
                                 {
                                     $scores[$question['questionid']] = $questionScore[$question['questionid']];
                                 }
@@ -555,22 +562,7 @@ class ExamService
                                 {
                                     if($questionTypes[$key]['questchoice'] == 3)
                                     {
-                                        $answerLength = strlen($question['questionanswer']);
-                                        $tmp = explode('',$userAnswers[$question['questionid']]);
-                                        $rightLength = 0;
-                                        foreach($tmp as $answer)
-                                        {
-                                            if(str_contains($answer,$question['questionanswer']))
-                                            {
-                                                $rightLength ++ ;
-                                            }
-                                            else
-                                            {
-                                                $rightLength = 0;
-                                                break;
-                                            }
-                                        }
-                                        $scores[$question['questionid']] = round($questionScore[$question['questionid']] * $rightLength / $answerLength,2);
+                                        $scores[$question['questionid']] = self::partialChoiceScore($questionScore[$question['questionid']], $question['questionanswer'], $userAnswers[$question['questionid']]);
                                     }
                                     else $scores[$question['questionid']] = 0;
                                 }
@@ -606,7 +598,7 @@ class ExamService
                             {
                                 if($userAnswers[$question['questionid']]??false)
                                 {
-                                    if($question['questionanswer'] == $userAnswers[$question['questionid']])
+                                    if(self::normalizeChoiceAnswer($question['questionanswer']) === self::normalizeChoiceAnswer($userAnswers[$question['questionid']]))
                                     {
                                         $scores[$question['questionid']] = $questionScore[$question['questionid']];
                                     }
@@ -614,22 +606,7 @@ class ExamService
                                     {
                                         if($questionTypes[$question['questiontype']]['questchoice'] == 3)
                                         {
-                                            $answerLength = strlen($question['questionanswer']);
-                                            $tmp = explode('',$userAnswers[$question['questionid']]);
-                                            $rightLength = 0;
-                                            foreach($tmp as $answer)
-                                            {
-                                                if(str_contains($answer,$question['questionanswer']))
-                                                {
-                                                    $rightLength ++ ;
-                                                }
-                                                else
-                                                {
-                                                    $rightLength = 0;
-                                                    break;
-                                                }
-                                            }
-                                            $scores[$question['questionid']] = round($questionScore[$question['questionid']] * $rightLength / $answerLength,2);
+                                            $scores[$question['questionid']] = self::partialChoiceScore($questionScore[$question['questionid']], $question['questionanswer'], $userAnswers[$question['questionid']]);
                                         }
                                         else $scores[$question['questionid']] = 0;
                                     }
@@ -687,6 +664,34 @@ class ExamService
             $examSession->delete();
             return $ehId;
         });
+    }
+
+    /**
+     * 选择题答案归一化：去空白、转大写、按字母排序去重。
+     *
+     * 题库里的多选答案存在 BA / CB / CBA 这类非升序录入，前端提交恒为升序，
+     * 直接用 == 比对会把正确答案判成错，这里统一口径后再比较。
+     * 非纯字母答案（填空、主观题）原样返回，不参与排序。
+     */
+    public static function normalizeChoiceAnswer(mixed $answer):string
+    {
+        $answer = preg_replace('/[\s　]+/u','',strtoupper(trim((string)$answer)));
+        if($answer === '' || !preg_match('/^[A-Z]+$/',$answer))return $answer;
+        $letters = array_values(array_unique(str_split($answer)));
+        sort($letters);
+        return implode('',$letters);
+    }
+
+    /**
+     * 不定项选择的部分给分：按命中字母占正确字母的比例折算。
+     */
+    static private function partialChoiceScore(mixed $score, mixed $rightAnswer, mixed $userAnswer):float
+    {
+        $rightLetters = str_split(self::normalizeChoiceAnswer($rightAnswer));
+        $userLetters = str_split(self::normalizeChoiceAnswer($userAnswer));
+        if(!$rightLetters)return 0;
+        $hit = count(array_intersect($userLetters,$rightLetters));
+        return round((float)$score * $hit / count($rightLetters),2);
     }
 
     static public function cacheExamHistoryDetail(History $history):History
@@ -789,7 +794,7 @@ class ExamService
                         'sectiondescribe' => '',
                         'sectionsequence' => 0
                     ]);
-                    if(!$section->save())throw new \Exception('章节保存失败，请重试');
+                    if(!$section->save())error('章节保存失败，请重试', 500, 'exam.section_save_failed');
                     if($item['children']??false)
                     {
                         $sectionId = $section->sectionId;
@@ -801,7 +806,7 @@ class ExamService
                                 'pointsectionid' => $sectionId,
                                 'pointsequence' => 0
                             ]);
-                            if(!$model->save())throw new \Exception('知识点保存失败，请重试');
+                            if(!$model->save())error('知识点保存失败，请重试', 500, 'exam.point_save_failed');
                         }
                     }
                 });
@@ -813,6 +818,8 @@ class ExamService
     {
         $sections = Section::getQuery()->select(['sectionid','section'])->where('sectionsubjectid', $subjectId)->get();
         array_walk($sections, function (&$item) {
+//            $tmpData = Point::getQuery()->select(['pointid','point'])->where('pointsectionid', $item['sectionid'])->get();
+//            $item['children'] = array_column($tmpData,'point');
             $item['children'] = Point::getQuery()->select(['pointid','point'])->where('pointsectionid', $item['sectionid'])->get();
         });
         return $sections;

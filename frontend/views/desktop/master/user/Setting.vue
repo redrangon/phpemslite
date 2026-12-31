@@ -1,46 +1,47 @@
 <template>
-	<lay-card>
-		<lay-field title="模块设置">
-			<lay-form ref="settingForm" :labelWidth="120" :model="model" :pane="false" class="form" size="md">
-				<lay-form-item label="关闭注册" prop="closeregist" required>
-					<lay-switch v-model="model.closeregist"></lay-switch>
-				</lay-form-item>
-                <!--
-				<lay-form-item label="实名认证" prop="userverify" required>
-					<lay-radio v-model="model.userverify" label="自动认证" name="userverify" value="0"></lay-radio>
-					<lay-radio v-model="model.userverify" label="手动认证" name="userverify" value="1"></lay-radio>
-				</lay-form-item>
-				-->
-				<lay-form-item label="&nbsp;">
-					<lay-button type="primary" @click="submitSetting">提交</lay-button>
-				</lay-form-item>
-			</lay-form>
-		</lay-field>
-	</lay-card>
+	<el-card shadow="never" class="pagecontent">
+		<template #header>模块设置</template>
+		<el-form ref="settingForm" :model="model" label-width="120px">
+			<el-form-item label="关闭注册">
+				<el-switch v-model="model.closeregist" :active-value="1" :inactive-value="0" />
+				<span class="tipText">开启后前台关闭新用户注册</span>
+			</el-form-item>
+			<el-form-item label=" ">
+				<el-button type="primary" @click="submitSetting">提交</el-button>
+			</el-form-item>
+		</el-form>
+	</el-card>
 </template>
-<style scoped></style>
 <script>
 import userApi from '@/framework/api/admin/user.js';
 import baseMixin from "@/framework/mixins/baseMixin.js";
-import {ref} from 'vue';
 
 export default {
 	mixins: [baseMixin],
 	data() {
 		return {
-			model:ref({})
+			model: {
+				closeregist: 0
+			}
 		}
 	},
 	created() {
 		this.getData();
 	},
-	methods:{
-		getData:async function(){
+	methods: {
+		getData: async function () {
 			await this.execute(async () => {
-				this.model = await userApi.getConfig();
-			},null,null)
+				const config = await userApi.getConfig() || {};
+				this.model = {
+					...config,
+					closeregist: Number(config.closeregist || 0),
+					loginmodel: Number(config.loginmodel || 0),
+					userverify: Number(config.userverify || 0),
+					emailverify: Number(config.emailverify || 0)
+				};
+			}, null, null)
 		},
-		submitSetting:async function(){
+		submitSetting: async function () {
 			await this.base(async () => {
 				await userApi.setConfig(this.model);
 			});
@@ -48,8 +49,10 @@ export default {
 	}
 }
 </script>
-<style>
-.panel-container{
-	padding:20px;
+<style scoped>
+.tipText {
+	margin-left: 12px;
+	font-size: 13px;
+	color: var(--el-text-color-secondary);
 }
 </style>

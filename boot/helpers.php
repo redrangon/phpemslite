@@ -6,16 +6,8 @@ if (!function_exists('r')) {
     function r($route)
     {
         $route[0] = $route[0]??'core';
-        if($route[0] === 'plugins')
-        {
-            $route[2] = $route[2]??'app';
-            $route[3] = $route[3]??'index';
-        }
-        else
-        {
-            $route[1] = $route[1]??'app';
-            $route[2] = $route[2]??'index';
-        }
+        $route[1] = $route[1]??'app';
+        $route[2] = $route[2]??'index';
         return $route;
     }
 }
@@ -38,21 +30,33 @@ if (!function_exists('e')) {
 if(!function_exists('error'))
 {
     /**
-     * @throws Exception
+     * 抛出统一业务异常。
+     *
+     * error('请填写名称');                                                  // 400
+     * error('考场记录不存在', 404, 'exam.basic_not_found');                   // 位置参数写法
+     * error(['error' => '请先登录', 'code' => 401]);                         // 数组写法（优先，忽略位置参数）
+     * error(['error' => '数据解密失败', 'code' => 400, 'errcode' => 'crypto.invalid']);
+     *
+     * 可用码：400/401/403/404/405/409/422/429/500（详见 doc/错误码表.md）
+     *
+     * @throws \PHPEMS\Lib\Rules\ApiException
      */
-    function error(string | array $msg): void
+    function error(string | array $msg, int $code = 400, string $errcode = '', mixed $data = null): never
     {
-        $payload = match (true) {
-            is_array($msg) => [
-                'code' => $msg['code']??300,
-                'msg' => $msg['error'] ?? 'Error'
-            ],
-            default => [
-                'code' => 300,
-                'msg' => $msg
-            ]
-        };
-        throw new Exception($payload['msg'],$payload['code']);
+        $payload = is_array($msg) ? $msg : [
+            'error' => $msg,
+            'code' => $code,
+            'errcode' => $errcode,
+            'data' => $data,
+        ];
+        $message = trim((string)($payload['error'] ?? $payload['msg'] ?? ''));
+
+        throw new \PHPEMS\Lib\Rules\ApiException(
+            $message,
+            (int)($payload['code'] ?? 400),
+            (string)($payload['errcode'] ?? ''),
+            $payload['data'] ?? null
+        );
     }
 }
 

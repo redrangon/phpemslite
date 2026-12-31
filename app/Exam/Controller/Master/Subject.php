@@ -3,6 +3,7 @@
 namespace PHPEMS\App\Exam\Controller\Master;
 
 use PHPEMS\App\Exam\Service\ExamService;
+use PHPEMS\App\User\Service\TeacherScopeService;
 use PHPEMS\Lib\Core\Request\Json;
 use PHPEMS\Lib\Rules\Controller;
 use PHPEMS\Lib\Rules\ControllerInterface;
@@ -29,12 +30,14 @@ class Subject extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
-        return $flows[$action]??self::$publicFlows;
+        return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -64,11 +67,9 @@ class Subject extends Controller implements ControllerInterface
             'subjectsetting' => $this->request->subjectsetting??null,
         ];
 
-        // TODO: 实现添加逻辑
         // 示例：
         $model = \PHPEMS\App\Exam\Service\Model\Subject::fillWithInit($data);
-        $result = $model->toValidate();
-        if($result !== true)return $result;
+        $model->toValidate();
         $model->subjectsetting = json_encode($model->subjectsetting, JSON_UNESCAPED_UNICODE);
         if(!$model->save()) error(['error' => '添加失败']);
         return ['msg' => '添加成功'];
@@ -79,7 +80,6 @@ class Subject extends Controller implements ControllerInterface
      */
     public function modify():array
     {
-        // TODO: 实现修改逻辑
         // 示例：
         $subjectId = $this->request->subjectid;
         $model = \PHPEMS\App\Exam\Service\Model\Subject::find($subjectId);
@@ -104,7 +104,6 @@ class Subject extends Controller implements ControllerInterface
      */
     public function delete():array
     {
-        // TODO: 实现删除逻辑
         // 示例：
         $ids = $this->request->ids;
         if(empty($ids)) error(['error' => '未选择要删除的记录']);
@@ -138,7 +137,6 @@ class Subject extends Controller implements ControllerInterface
      */
     public function Data(): array
     {
-        // TODO: 实现数据查询逻辑
         // 示例：
         $query = \PHPEMS\App\Exam\Service\Model\Subject::getQuery()->orderBy('subjectid', 'DESC');
         $page = $this->request->page ?? 1;
@@ -148,8 +146,10 @@ class Subject extends Controller implements ControllerInterface
             if($search['keyword'])$query->where('subject','like','%'.$search['keyword'].'%');
         }
         $data = $query->paginate($page, $limit);
-        array_walk($data['data'], function (&$item) {
+        $teacherCounts = TeacherScopeService::teacherCounts('exam_subject', array_column($data['data'], 'subjectid'));
+        array_walk($data['data'], function (&$item) use ($teacherCounts) {
             $item['subjectsetting'] = json_decode($item['subjectsetting'],true)??[];
+            $item['teachercount'] = (int)($teacherCounts[(int)$item['subjectid']] ?? 0);
             $item['questionnumber'] = ExamService::getSubjectQuestionNumber($item['subjectid']);
             $item['papernumber'] = ExamService::getSubjectPaperNumber($item['subjectid']);
         });

@@ -4,6 +4,17 @@ namespace PHPEMS\App\User\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * UserRandCode 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $urcid
+ * @property string|null $urctarget
+ * @property string|null $urctype
+ * @property int|null $urcsendtime
+ * @property string|null $urcstring
+ */
 class UserRandCode extends Model
 {
     protected static $dbName = 'mysql.default'; // 连接名

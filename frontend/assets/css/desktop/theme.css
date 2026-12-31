@@ -1,0 +1,111 @@
+/**
+ * PC 端 Element Plus 主题变量（完整档位）
+ * 主色沿用经典蓝（#1E9FFF 主色 / #117BCB 深蓝顶栏），与桌面端导航条、按钮一致。
+ * 之前只覆盖 primary + 3 个文字色，success/warning/danger/info/灰阶/fill 全是 EP 默认，
+ * 导致页面里 5 套色系并存。这里一次性把词表补齐，颜色只走变量。
+ * 本文件只覆盖变量，不写组件级样式。
+ */
+:root {
+    /* ===== 主色（blue）===== */
+    --el-color-primary: #1e9fff;
+    --el-color-primary-light-3: #62bcff;
+    --el-color-primary-light-5: #8fcfff;
+    --el-color-primary-light-7: #bce2ff;
+    --el-color-primary-light-8: #d2ecff;
+    --el-color-primary-light-9: #e9f5ff;
+    --el-color-primary-dark-2: #187fcc;
+
+    /* ===== 语义色（按改后的主色体系重排，不再混用 #ff5722 / #1e9fff）===== */
+    --el-color-success: #2e9e6b;
+    --el-color-success-light-3: #6dbb96;
+    --el-color-success-light-5: #96cfb5;
+    --el-color-success-light-7: #c0e3d3;
+    --el-color-success-light-8: #d5ece1;
+    --el-color-success-light-9: #eaf6f0;
+    --el-color-success-dark-2: #257e56;
+
+    --el-color-warning: #d99a2b;
+    --el-color-warning-light-3: #e3b86b;
+    --el-color-warning-light-5: #eccc95;
+    --el-color-warning-light-7: #f4e0bf;
+    --el-color-warning-light-8: #f7ead5;
+    --el-color-warning-light-9: #fbf5ea;
+    --el-color-warning-dark-2: #ae7b22;
+
+    --el-color-danger: #d9544f;
+    --el-color-danger-light-3: #e4807c;
+    --el-color-danger-light-5: #eba9a7;
+    --el-color-danger-light-7: #f2d2d0;
+    --el-color-danger-light-8: #f6e1e0;
+    --el-color-danger-light-9: #fbf0ef;
+    --el-color-danger-dark-2: #ae433f;
+
+    --el-color-error: var(--el-color-danger);
+    --el-color-error-light-3: var(--el-color-danger-light-3);
+    --el-color-error-light-5: var(--el-color-danger-light-5);
+    --el-color-error-light-7: var(--el-color-danger-light-7);
+    --el-color-error-light-8: var(--el-color-danger-light-8);
+    --el-color-error-light-9: var(--el-color-danger-light-9);
+    --el-color-error-dark-2: var(--el-color-danger-dark-2);
+
+    --el-color-info: #8a9199;
+    --el-color-info-light-3: #adb2b8;
+    --el-color-info-light-5: #c5c8cc;
+    --el-color-info-light-7: #dcdee0;
+    --el-color-info-light-8: #e8e9eb;
+    --el-color-info-light-9: #f3f4f5;
+    --el-color-info-dark-2: #6e747a;
+
+    /* ===== 文字 ===== */
+    --el-text-color-primary: #2c3033;
+    --el-text-color-regular: #555b5e;
+    --el-text-color-secondary: #8a9199;
+    --el-text-color-placeholder: #a8afb4;
+    --el-text-color-disabled: #c0c4cc;
+
+    /* ===== 边框 ===== */
+    --el-border-color-darker: #cdd0d6;
+    --el-border-color-dark: #d4d7de;
+    --el-border-color: #dcdfe6;
+    --el-border-color-light: #e5e8ec;
+    --el-border-color-lighter: #eef0f3;
+    --el-border-color-extra-light: #f4f6f8;
+
+    /* ===== 填充 / 背景 ===== */
+    --el-fill-color-darker: #e6e8eb;
+    --el-fill-color-dark: #ebedf0;
+    --el-fill-color: #f0f2f5;
+    --el-fill-color-light: #f5f7fa;
+    --el-fill-color-lighter: #fafbfc;
+    --el-fill-color-extra-light: #fcfdfe;
+    --el-fill-color-blank: #ffffff;
+
+    --el-bg-color-page: #f5f7fa;
+    --el-bg-color: #ffffff;
+    --el-bg-color-overlay: #ffffff;
+
+    /* ===== 字体 / 圆角 ===== */
+    --el-font-family: 'Microsoft YaHei', '微软雅黑', 'PingFang SC', Arial, sans-serif;
+    --el-font-size-base: 14px;
+    --el-border-radius-base: var(--pe-radius-md);
+    --el-border-radius-small: var(--pe-radius-sm);
+
+    /* ===== 组件尺寸（与 components.css 呼应）===== */
+    /* 控件高度对齐 compe12 pe-input 的 42px */
+    --el-component-size: var(--pe-control-h);
+    --el-component-size-small: 28px;
+    --el-component-size-large: 48px;
+}
+
+/* 桌面端整体底色 */
+body {
+    font-weight: 400;
+    color: var(--el-text-color-primary);
+    background-color: var(--el-bg-color-page);
+}
+
+/* el-message / el-message-box 层级：保证不被业务弹层遮挡 */
+.el-message,
+.el-message-box {
+    z-index: 3000 !important;
+}

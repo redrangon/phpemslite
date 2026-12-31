@@ -3,97 +3,66 @@
 
 namespace PHPEMS\Lib\Session\Drivers;
 
-use PHPEMS\Lib\Config\Config;
-use PHPEMS\Lib\DataBase\RedisClient;
+use PHPEMS\Lib\Session\Handlers\RedisSessionHandler;
+use PHPEMS\Lib\Session\SessionCookie;
 use PHPEMS\Lib\Session\SessionDriverInterface;
 
+/**
+ * Redis 会话驱动
+ *
+ * 采用「Python 式」分工：本类只做应用层 API（get/set/delete/...），
+ * PHP 的 SessionHandlerInterface 由 RedisSessionHandler 实现。
+ * PHP 8.5 起 session_set_save_handler() 的多回调写法已弃用，
+ * 必须传实现接口的对象，第二个参数 true 保证请求结束时 session_write_close()。
+ */
 class RedisSessionDriver implements SessionDriverInterface
 {
-    protected $redis;
-    protected $prefix;
-    protected $lifetime;
+    protected \Redis $redis;
+    protected string $prefix;
+    protected int $lifetime;
+
+    /** @var array<string, mixed> */
+    protected array $cookie;
 
     /**
-     * @param array $config 配置示例：
-     * [
-     *     'connection_name' => 'session',   // 可选，用于多连接
-     *     'redis' => [                      // RedisClient 配置（仅首次使用时需要）
-     *         'host' => '127.0.0.1',
-     *         'port' => 6379,
-     *         'password' => null,
-     *         'database' => 1,
-     *     ],
-     *     'prefix' => 'sess:',
-     *     'lifetime' => 7200,
-     * ]
+     * @param array<string, mixed> $config
+     *     prefix    Redis key 前缀，默认 sess:
+     *     lifetime  服务端 TTL，默认 3600
+     *     cookie    SessionCookie::apply() 的参数
      */
     public function __construct(array $config)
     {
-        // 使用 RedisClient 单例获取连接
         $redisClient = DI('redis.default');
-        $this->redis = $redisClient->getClient(); // 获取底层 \Redis 实例
-        $this->prefix = $config['prefix'] ?? 'sess:';
-        $this->lifetime = $config['lifetime'] ?? 7200;
-        $this->registerHandlers();
+        $this->redis = $redisClient->getClient();
+        $this->prefix = (string)($config['prefix'] ?? 'sess:');
+        $this->lifetime = (int)($config['lifetime'] ?? 3600);
+        $this->cookie = (array)($config['cookie'] ?? []);
+        $this->registerHandler();
     }
 
-    protected function registerHandlers(): void
+    protected function registerHandler(): void
     {
-        session_set_save_handler(
-            [$this, 'open'],
-            [$this, 'close'],
-            [$this, 'read'],
-            [$this, 'write'],
-            [$this, 'destroyHandler'], // 注意：这里指向 destroyHandler
-            [$this, 'gc']
-        );
-    }
+        if (session_status() !== PHP_SESSION_NONE) {
+            throw new \RuntimeException('Session 已启动，无法注册 Redis 会话处理器');
+        }
+        if (headers_sent($file, $line)) {
+            throw new \RuntimeException("响应已开始输出（{$file}:{$line}），无法注册 Redis 会话处理器");
+        }
 
-    // --- Handler for session_destroy() callback ---
-    public function destroyHandler(string $id): bool
-    {
-        $result = $this->redis->del($this->prefix . $id);
-        if($result === false)return false;
-        return true;
+        $handler = new RedisSessionHandler($this->redis, $this->prefix, $this->lifetime);
+        if (!session_set_save_handler($handler, true)) {
+            throw new \RuntimeException('Redis 会话处理器注册失败');
+        }
     }
 
     public function start(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
+            SessionCookie::apply($this->cookie);
             session_start();
         }
     }
 
-    // --- Session Handler Interface ---
-    public function open($savePath, $sessionName): bool
-    {
-        return true;
-    }
-
-    public function close(): bool
-    {
-        return true;
-    }
-
-    public function read($id): string
-    {
-        $data = $this->redis->get($this->prefix . $id);
-        return $data ?: '';
-    }
-
-    public function write($id, $data): bool
-    {
-        // 使用 setex 自动设置过期时间
-        return $this->redis->setex($this->prefix . $id, $this->lifetime, $data);
-    }    
-
-    public function gc($maxlifetime): int
-    {
-        // Redis 依靠 TTL 自动过期，无需手动清理
-        return 0;
-    }
-
-    // --- SessionDriverInterface 方法 ---
     public function get(string $key, $default = null)
     {
         $this->start();
@@ -123,12 +92,12 @@ class RedisSessionDriver implements SessionDriverInterface
         $this->start();
         session_regenerate_id(true);
     }
-    
+
     public function destroy(): void
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_destroy();
-            $_SESSION = [];
         }
+        $_SESSION = [];
     }
 }

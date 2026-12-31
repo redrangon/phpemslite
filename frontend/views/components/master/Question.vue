@@ -1,114 +1,97 @@
 <template>
 	<div ref="mathContainer">
-		<lay-space class="question" direction="vertical" fill wrap>
-			<div v-if="question.parent && (childIndex === 0)" style="padding:10px 5px 10px 5px;" v-html="question.parent"></div>
-			<div style="padding:0 5px 10px 5px;" v-html="question.question"></div>
+		<div class="question">
+			<div v-if="question.parent && (childIndex === 0)" class="qParent" v-html="question.parent"></div>
+			<div class="qBody" v-html="question.question"></div>
 
 			<!-- 主观题 -->
 			<template v-if="questionType.questsort === 1"></template>
 
 			<!-- 单选题 -->
 			<template v-else-if="questionType.questchoice === 1">
-				<template v-if="question.questionselecttype === 1">
-					<lay-checkcard-group v-model="answer" :disabled="disabled" class="selector" single>
-						<lay-checkcard v-for="(selector, sid) in question.questionhtml" :value="selectors[sid]">
-							<template #description>
-								<div v-html="selector"></div>
-							</template>
-						</lay-checkcard>
-					</lay-checkcard-group>
-				</template>
-				<template v-else>
-					<lay-checkcard-group v-model="answer" :disabled="disabled" class="selector" single>
-						<lay-checkcard v-for="(selector, sid) in question.questionhtml" :description="selector" :value="selectors[sid]"></lay-checkcard>
-					</lay-checkcard-group>
-				</template>
+				<div class="selector">
+					<div v-for="(selector, sid) in question.questionhtml" :key="sid" class="optCard"
+						:class="{ active: answer === selectors[sid], readonly: disabled }"
+						@click="pick(selectors[sid])">
+						<span class="optLabel">{{ selectors[sid] }}</span>
+						<span class="optBody" v-html="selector"></span>
+					</div>
+				</div>
 			</template>
 
-			<!-- 判断题（正确/错误） -->
+			<!-- 判断题 -->
 			<template v-else-if="questionType.questchoice === 4">
-				<lay-checkcard-group v-model="answer" :disabled="disabled" class="selector" single>
-					<lay-checkcard description="正确" value="A"></lay-checkcard>
-					<lay-checkcard description="错误" value="B"></lay-checkcard>
-				</lay-checkcard-group>
+				<div class="selector">
+					<div class="optCard" :class="{ active: answer === 'A', readonly: disabled }" @click="pick('A')">
+						<span class="optLabel">A</span><span class="optBody">正确</span>
+					</div>
+					<div class="optCard" :class="{ active: answer === 'B', readonly: disabled }" @click="pick('B')">
+						<span class="optLabel">B</span><span class="optBody">错误</span>
+					</div>
+				</div>
 			</template>
 
-			<!-- 多选题 (核心修改部分) -->
+			<!-- 多选题 -->
 			<template v-else-if="questionType.questchoice === 2 || questionType.questchoice === 3">
-				<template v-if="question.questionselecttype === 1">
-					<lay-checkcard-group v-model="manswer" :disabled="disabled" class="selector">
-						<lay-checkcard v-for="(selector, sid) in question.questionhtml" :value="selectors[sid]">
-							<template #description>
-								<div v-html="selector"></div>
-							</template>
-						</lay-checkcard>
-					</lay-checkcard-group>
-				</template>
-				<template v-else>
-					<lay-checkcard-group v-model="manswer" :disabled="disabled" class="selector">
-						<lay-checkcard v-for="(selector, sid) in question.questionhtml" :description="selector" :value="selectors[sid]"></lay-checkcard>
-					</lay-checkcard-group>
-				</template>
+				<div class="selector">
+					<div v-for="(selector, sid) in question.questionhtml" :key="sid" class="optCard"
+						:class="{ active: manswer.includes(selectors[sid]), readonly: disabled }"
+						@click="pickMulti(selectors[sid])">
+						<span class="optLabel">{{ selectors[sid] }}</span>
+						<span class="optBody" v-html="selector"></span>
+					</div>
+				</div>
 			</template>
 
 			<!-- 填空题 -->
-			<template v-else-if="questionType.questchoice === 5" class="selector">
-				<lay-input v-model="answer" :disabled="disabled"></lay-input>
+			<template v-else-if="questionType.questchoice === 5">
+				<el-input v-model="answer" :disabled="disabled" class="fillInput" />
 			</template>
 
 			<template v-else>
 				<div>未知题型无法处理</div>
 			</template>
-		</lay-space>
+		</div>
 	</div>
 </template>
 
 <script>
-import { ref } from 'vue';
-
 export default {
 	name: 'question',
 	data() {
 		return {
-			manswer: [], // 仅保留多选题的本地状态（数组形式）
-			selectors: ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z'],
+			manswer: [],
+			selectors: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z']
 		}
 	},
 	props: ['question', 'index', 'questionType', 'childIndex', 'userAnswer', 'disabled'],
 	emits: ['saveAnswer', 'update:userAnswer'],
-
 	computed: {
 		answer: {
 			get() {
-				// 场景1：如果是多选题（类型2或3），基于 manswer 计算最终字符串
 				if (this.questionType.questchoice === 2 || this.questionType.questchoice === 3) {
 					if (this.manswer && this.manswer.length > 0) {
-						// 使用 [...] 复制数组，避免 sort() 修改原数组引用
 						return [...this.manswer].sort().join('');
 					}
 					return '';
 				}
-				// 场景2：其他题型（单选、判断、填空），直接使用 userAnswer
 				return this.userAnswer || '';
 			},
 			set(val) {
-				// 当值发生变化时（无论是计算得出的，还是用户输入的），触发事件
 				this.$emit('update:userAnswer', val);
 				this.$emit('saveAnswer');
 			}
 		}
 	},
-
 	watch: {
 		userAnswer: {
-			handler(newVal) {
+			handler() {
 				this.update();
 			},
 			immediate: false
 		},
 		manswer: {
 			handler(newVal) {
-				// 当 manswer 变化时，通过 computed 的 setter 触发 update:userAnswer 事件
 				if (this.questionType.questchoice === 2 || this.questionType.questchoice === 3) {
 					const sortedAnswer = newVal ? [...newVal].sort().join('') : '';
 					this.$emit('update:userAnswer', sortedAnswer);
@@ -123,49 +106,107 @@ export default {
 	},
 	methods: {
 		update: function () {
-			// 仅负责将 props 中的 userAnswer 同步到本地 manswer 数组
 			if (this.questionType.questchoice === 2 || this.questionType.questchoice === 3) {
-				if (this.userAnswer) {
-					this.manswer = this.userAnswer.split('');
-				} else {
-					this.manswer = [];
-				}
+				this.manswer = this.userAnswer ? this.userAnswer.split('') : [];
 			}
-			// 注意：不需要手动赋值 this.answer，computed 会自动处理
+		},
+		pick: function (value) {
+			if (this.disabled) return;
+			this.answer = value;
+		},
+		pickMulti: function (value) {
+			if (this.disabled) return;
+			const index = this.manswer.indexOf(value);
+			if (index > -1) {
+				this.manswer.splice(index, 1);
+			} else {
+				this.manswer.push(value);
+			}
 		}
 	}
 }
 </script>
 
-<style>
-.selector, .selector .layui-checkcard {
-	font-size: 16px;
+<style scoped>
+.selector {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
 	width: 100%;
+	margin: 6px 0 10px;
 }
-
+.optCard {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	border: 1px solid var(--el-border-color);
+	border-radius: 3px;
+	padding: 10px 14px;
+	font-size: 16px;
+	line-height: 1.9;
+	cursor: pointer;
+	transition: all .15s;
+	background: var(--el-bg-color);
+	width: 100%;
+	box-sizing: border-box;
+}
+.optCard:hover {
+	border-color: var(--el-color-primary);
+}
+.optCard.active {
+	border-color: var(--el-color-primary);
+	background: var(--el-color-primary-light-9);
+}
+.optCard.readonly {
+	cursor: default;
+}
+.optCard.active .optLabel {
+	background: var(--el-color-primary);
+	color: #fff;
+	border-color: var(--el-color-primary);
+}
+.optLabel {
+	flex: 0 0 24px;
+	height: 24px;
+	line-height: 22px;
+	text-align: center;
+	border: 1px solid var(--el-border-color);
+	border-radius: 50%;
+	font-size: 13px;
+}
+.optBody {
+	flex: 1;
+	min-width: 0;
+}
+.optBody :deep(p) {
+	margin: 0;
+}
+.optBody :deep(img) {
+	max-width: 100%;
+}
 .question {
 	line-height: 2.5;
 	padding: 2px;
 	font-size: 16px;
 }
-
-.question p {
-	text-indent: 2em;
+.qParent {
+	padding: 10px 5px;
+	border-bottom: 1px dashed var(--el-border-color);
+	margin-bottom: 6px;
 }
-
-.question img {
+.qBody {
+	padding: 0 5px 10px;
+}
+.qBody :deep(p),
+.qParent :deep(p) {
+	margin: 0;
+}
+.qBody :deep(img),
+.qParent :deep(img) {
+	max-width: 100%;
 	margin: 10px auto;
 }
-
-.layui-checkcard-desc {
-	line-height: 2;
-}
-
-.layui-checkcard-checked {
-	background-color: rgb(22, 186, 170);
-}
-
-.layui-checkcard-checked .layui-checkcard-desc {
-	color: #FFFFFF;
+.fillInput {
+	max-width: 420px;
 }
 </style>

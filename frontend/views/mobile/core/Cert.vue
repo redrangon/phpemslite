@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
         <!-- 导航条 -->
         <van-nav-bar title="我的证书" left-arrow @click-left="$router.go(-1)" placeholder fixed/>
         <div class="card-container">
@@ -30,6 +30,7 @@ import certApi from '@/framework/api/cert.js';
 import baseMixin from "@/framework/mixins/baseMixin.js";
 import { showImagePreview  } from 'vant';
 export default {
+	name: 'MobileCoreCert',
 	mixins: [baseMixin],
     data() {
         return {

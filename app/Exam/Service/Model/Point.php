@@ -4,6 +4,20 @@ namespace PHPEMS\App\Exam\Service\Model;
 
 use PHPEMS\Lib\Rules\Model;
 
+/**
+ * Point 模型的字段注解。
+ *
+ * 由 `php cli/model_doc.php` 按 information_schema 生成，改表结构后重跑即可。
+ *
+ * @property int $pointid
+ * @property string $point
+ * @property int $pointsectionid
+ * @property string $pointdescribe
+ * @property int $pointstatus
+ * @property int $pointsequence
+ * @property string $pointnumber
+ * @property string $pointquestions
+ */
 class Point extends Model
 {
     protected static $dbTable = 'exam_point'; // 表名

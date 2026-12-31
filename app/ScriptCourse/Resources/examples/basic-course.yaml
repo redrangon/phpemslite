@@ -1,0 +1,50 @@
+schema: course/v1
+meta:
+  title: 脚本课程示例：认识变量
+  summary: 用两个场景演示脚本课程的基本结构。
+  subjectid: 0
+  tags:
+    - 示例
+    - 入门
+scenes:
+  - id: scene-intro
+    title: 开场
+    summary: 先建立概念，再进入练习。
+    steps:
+      - id: step-welcome
+        title: 欢迎
+        blocks:
+          - type: markdown
+            content: |
+              ## 什么是变量
+
+              变量可以理解为一个**有名字的盒子**，用来保存数据。
+          - type: callout
+            variant: info
+            title: 学习提示
+            content: 先记住“名字 + 值”这两个要素。
+        next: step-check
+      - id: step-check
+        title: 检查理解
+        blocks:
+          - type: quiz
+            question: 下面哪一项最接近变量的含义？
+            options:
+              - 一段固定文字
+              - 一个有名字的存储位置
+              - 一张图片
+            answer: 1
+            explanation: 变量有名字，并且可以保存和读取数据。
+  - id: scene-practice
+    title: 练习
+    steps:
+      - id: step-practice
+        title: 动手写一写
+        blocks:
+          - type: code
+            language: python
+            content: |
+              age = 18
+              print(age)
+          - type: markdown
+            content: 运行后，程序会输出变量 `age` 的值。

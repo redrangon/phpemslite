@@ -23,9 +23,9 @@ class Favor extends Controller implements ControllerInterface
         parent::__construct($this->request);
         $this->session = $this->request->getStore('session');
         $this->basic = $this->request->getStore('basic');
-        if($this->basic->basicexam['model'] == 2)
+        if($this->basic->examConfig()['model'] == 2)
         {
-            throw new \Exception('正式考试期间不能进入练习');
+            error('正式考试期间不能收藏试题', 409, 'exam.favor_blocked');
         }
     }
 
@@ -40,19 +40,21 @@ class Favor extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
 
     public function UnFavor(): array
     {
-        if($this->basic->basicexam['model'] == 2)
+        if($this->basic->examConfig()['model'] == 2)
         {
             error(['error' => '错误的模式']);
         }
@@ -70,7 +72,7 @@ class Favor extends Controller implements ControllerInterface
 
     public function Favor(): array
     {
-        if($this->basic->basicexam['model'] == 2)
+        if($this->basic->examConfig()['model'] == 2)
         {
             error(['error' => '错误的模式']);
         }
@@ -96,7 +98,7 @@ class Favor extends Controller implements ControllerInterface
 
     public function index():array
     {
-        if($this->basic->basicexam['model'] == 2)
+        if($this->basic->examConfig()['model'] == 2)
         {
             error(['error' => '错误的模式']);
         }

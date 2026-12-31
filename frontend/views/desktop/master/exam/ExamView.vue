@@ -1,275 +1,347 @@
 <template>
-	<div>
-		<lay-header>
-			<div class="topbar" style="width: 100%;">
-				<div class="paperscore">{{ Number(score).toFixed(0) }}</div>
-				<lay-row class="topheader">
-					<lay-col md="12">
-						<div class="logo">{{ title}}</div>
-					</lay-col>
-					<lay-col md="12" style="text-align:right">
-						<lay-menu>
-							<lay-menu-item>
-								<lay-button size="lg" type="primary" @click="$router.go(-1)">
-									<span style="color: #FFFFFF;font-size: 16px;font-weight: 400;letter-spacing: 4px;">
-										<lay-icon size="18px" style="font-weight: 600;" type="layui-icon-release"></lay-icon>&nbsp;返回
-									</span>
-								</lay-button>
-							</lay-menu-item>
-						</lay-menu>
-					</lay-col>
-				</lay-row>
+	<div class="paperWrap">
+		<div class="topHeader">
+			<div class="logo" :title="title">{{ title }}</div>
+			<div class="headerRight">
+				<div class="totalScore">总分<em>{{ Number(score).toFixed(0) }}</em>分</div>
+				<el-button type="primary" @click="$router.go(-1)">
+					<el-icon><Promotion /></el-icon>&nbsp;返回
+				</el-button>
 			</div>
-		</lay-header>
-		<lay-layout>
-			<lay-side class="mySide" style="height: calc(100vh - 92px);padding-top: 10px;">
-				<lay-collapse v-model="openKeys" accordion class="collapse">
-					<template v-for="(questid,index) in setting.questionTypeSort">
-						<lay-collapse-item v-if="questions?.[questid]" :id="questid.toString()">
-							<template #title>
-								<span style="font-size:16px;font-weight:400;line-height:3;height:48px;display: block;">{{ questionTypes[questid]?.questype }}</span>
-							</template>
-							<lay-space size="15px" wrap>
-								<lay-space v-for="(question,qid) in questions[questid]" v:key="qid">
-									<lay-button v-if="scores[question.questionid]" class="qindex" type="normal" @click="goAnchor('#tag'+question.questionid)">{{ qid + 1 }}</lay-button>
-									<lay-button v-else class="qindex" type="danger" v:key="qid" @click="goAnchor('#tag'+question.questionid)">{{ qid + 1 }}</lay-button>
-								</lay-space>
-							</lay-space>
-						</lay-collapse-item>
-					</template>
-				</lay-collapse>
-			</lay-side>
-			<lay-body class="myLayBody">
-				<lay-layout>
-                    <div class="paperright">
-                        <lay-backtop></lay-backtop>
-                        <template v-for="(questid,index) in setting.questionTypeSort">
-                            <div v-if="questions?.[questid]" :key="questid" class="question">
-                                <h2 class="type-title">{{ questionTypes[questid]?.questype}}</h2>
-                                <div v-for="(question,qid) in questions[questid]" :id="'tag'+question.questionid" :key="qid" style="width: 100%;position: relative;">
-                                    <div style="position: absolute;right:50px;bottom:20px;">
-                                        <lay-icon v-if="question.questionanswer === userAnswers[question.questionid]" color="#16baaa" size="80px" type="layui-icon-ok-circle"></lay-icon>
-                                        <lay-icon v-else color="#FF5722" size="80px" type="layui-icon-error"></lay-icon>
-                                    </div>
-                                    <div style="position: relative;">
-                                        <h3 class="title">第{{qid+1}}题 【 {{questionTypes[question.questiontype]?.questype}} 】</h3>
-                                        <span style="position:absolute;right:20px;top:3px;">
-                                            <lay-button :type="scores[question.questionid] > 0?'normal':'danger'">
-                                                本题得分：{{scores[question.questionid]}}分
-                                            </lay-button>
-                                        </span>
-                                    </div>
-                                    <lay-card style="box-shadow: none;">
-                                        <question :childIndex="question.childindex" :disabled="true" :index="qid+1" :question="question" :questionType="questionTypes[question.questiontype]" :userAnswer="userAnswers?.[question.questionid]" childindex="0"></question>
-                                    </lay-card>
-                                    <lay-quote>考生答案：</lay-quote>
-                                    <div class="question box" v-html="userAnswers[question.questionid]"></div>
-                                    <lay-quote>正确答案：</lay-quote>
-                                    <div class="question box" v-html="question.questionanswer"></div>
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-				</lay-layout>
-			</lay-body>
-		</lay-layout>
+		</div>
+
+		<div class="paperBody">
+			<el-aside width="300px" class="mySide">
+				<el-collapse v-model="openKeys" class="collapse">
+					<el-collapse-item v-for="questid in setting.questionTypeSort" :key="questid"
+						:name="questid.toString()" v-show="questions?.[questid]">
+						<template #title>
+							<span class="typeNav">{{ questionTypes[questid]?.questype }}</span>
+						</template>
+						<div class="qnav">
+							<el-button v-for="(question, qid) in questions[questid]" :key="qid" class="qindex"
+								:class="scores[question.questionid] ? 'isScored' : 'isUnscored'"
+								@click="goAnchor('#tag' + question.questionid)">{{ qid + 1 }}</el-button>
+						</div>
+					</el-collapse-item>
+				</el-collapse>
+			</el-aside>
+
+			<el-main class="paperright">
+				<div v-for="questid in setting.questionTypeSort" :key="questid" v-show="questions?.[questid]">
+					<h2 class="type-title">{{ questionTypes[questid]?.questype }}</h2>
+					<div v-for="(question, qid) in questions[questid]" :id="'tag' + question.questionid" :key="qid"
+						class="qItem">
+						<div class="resultIcon">
+							<el-icon v-if="question.questionanswer === userAnswers[question.questionid]" color="#16baaa" :size="72">
+								<CircleCheckFilled />
+							</el-icon>
+							<el-icon v-else color="#FF5722" :size="72">
+								<CircleCloseFilled />
+							</el-icon>
+						</div>
+						<div class="qTitleRow">
+							<h3 class="title">第{{ qid + 1 }}题 【 {{ questionTypes[question.questiontype]?.questype }} 】</h3>
+							<span class="qScore">
+								<el-tag :type="scores[question.questionid] > 0 ? 'success' : 'danger'">
+									本题得分：{{ scores[question.questionid] }}分
+								</el-tag>
+							</span>
+						</div>
+						<el-card shadow="never" class="qCard">
+							<question :childIndex="question.childindex" :disabled="true" :index="qid + 1" :question="question"
+								:questionType="questionTypes[question.questiontype]" :userAnswer="userAnswers?.[question.questionid]"
+							></question>
+						</el-card>
+						<div class="quoteBlock">考生答案：</div>
+						<div class="question box" v-html="userAnswers[question.questionid]"></div>
+						<div class="quoteBlock">正确答案：</div>
+						<div class="question box" v-html="question.questionanswer"></div>
+					</div>
+				</div>
+				<el-backtop target=".paperright" :right="30" :bottom="40" />
+			</el-main>
+		</div>
 	</div>
 </template>
 <script>
 import examApi from '@/framework/api/admin/exam.js';
 import baseMixin from "@/framework/mixins/baseMixin.js";
-import {useAuthStore} from "@/stores/auth.js";
+import { useAuthStore } from "@/stores/auth.js";
 import question from '@/views/components/master/Question.vue';
 export default {
-	mixins:[baseMixin],
+	mixins: [baseMixin],
 	setup() {
 		const authStore = useAuthStore();
-		return {authStore};
+		return { authStore };
 	},
 	data() {
 		return {
-			setting:{},
-			questions:{},
+			setting: {},
+			questions: {},
 			questionTypes: {},
-			userAnswers:{},
-			scores:{},
-			ehId:0,
-			favors:{},
-			openKeys:"1",
-			title:'',
-			score:0,
-            layout:['count', 'prev', 'page', 'next', 'limits',  'refresh', 'skip'],
-            page:{
-                limit:20,
-                current:1,
-                total:0
-            },
+			userAnswers: {},
+			scores: {},
+			ehId: 0,
+			favors: {},
+			openKeys: [],
+			title: '',
+			score: 0
 		}
 	},
-	components:{question},
-	async mounted(){
+	components: { question },
+	async mounted() {
 		this.ehId = this.$route.params.ehid;
 		await this.getQuestionTypes();
 		await this.getData();
 	},
-	methods:{
-		getQuestionTypes:async function(){
+	methods: {
+		getQuestionTypes: async function () {
 			this.questionTypes = await examApi.getAllQuestionTypes();
 		},
-		getData:async function(){
+		getData: async function () {
 			await this.execute(async () => {
 				const data = await examApi.getExamHistoryDetail(this.ehId);
 				this.setting = data.detail.ehdsetting;
-				this.userAnswers = data.detail.ehdanswer??{};
-				this.scores = data.detail.ehdscores??{};
-				this.openKeys = Object.keys(data.detail.ehdquestion);
+				this.userAnswers = data.detail.ehdanswer ?? {};
+				this.scores = data.detail.ehdscores ?? {};
+				this.openKeys = Object.keys(data.detail.ehdquestion).map(k => k.toString());
 				this.title = data.ehexam;
 				this.questions = data.detail.ehdquestion;
 				this.score = data.ehscore;
 				this.favors = data.favors;
-			},null,null);
+			}, null, null);
 		},
-		goAnchor:function(selector){
-			document.querySelector(selector).scrollIntoView({
-				behavior: "smooth",
-				block: "start"
-			});
+		goAnchor: function (selector) {
+			const el = document.querySelector(selector);
+			if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 		}
 	}
 }
 </script>
 <style scoped>
-.layui-header{
-	background:#117bcb;
-	height: 72px;
-	min-width: 1200px;
+.paperWrap {
+	background: #f5f6f8;
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
 }
-.topheader{
-	width: 100%;
-	margin: auto;
-}
-.logo{
-	line-height: 72px;
-	font-size: 24px;
+.topHeader {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	background: #117bcb;
+	height: 60px;
+	flex: 0 0 60px;
+	padding: 0 20px;
 	color: #bde4ff;
-	text-indent: 20px;
 }
-.layui-nav{
-	margin-top: 6px;
+.logo {
+	font-size: 22px;
+	letter-spacing: 1px;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
 }
-.layui-header .layui-nav{
-	background: transparent;
+.headerRight {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex: 0 0 auto;
 }
-.mySide{
-	align-items: unset;
-	flex: 0 0 320px!important;
-	width: 320px!important;
-	margin-right: 15px;
-	flex-direction:column;
+.totalScore {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 2px;
+	background: #fff;
+	color: #02756e;
+	border-radius: 20px;
+	padding: 4px 16px;
+	font-size: 14px;
+	line-height: 1.6;
+	font-variant-numeric: tabular-nums;
 }
-.mylogo{
-	text-align: center;
-	margin-bottom: 10px;
-	margin-top: 10px;
-	border-radius: 5px;
-	padding:10px;
-	background: #FFFFFF;
+.totalScore em {
+	font-style: normal;
+	font-weight: 700;
+	font-size: 22px;
+	line-height: 1.1;
+	margin: 0 2px;
 }
-.mylogo .title{
-	font-size: 16px;
-	line-height: 3;
+.paperBody {
+	display: flex;
+	gap: 15px;
+	padding: 10px 15px 20px;
+	align-items: flex-start;
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
 }
-.myLayOut{
-	min-height: 90vh;
-}
-::v-deep(.layui-colla-title){
-	font-size: 16px;
-	height: 48px;
-	line-height: 48px;
-}
-.paperright{
-	border-radius: 5px;
+.mySide {
+	flex: 0 0 300px;
+	width: 300px !important;
+	max-height: 100%;
 	overflow-y: auto;
 	overflow-x: hidden;
-	background-color: #FFFFFF;
-	margin-top: 10px;
-	padding:25px;
-	height: calc(100vh - 82px);
 }
-.collapse{
-	border-radius: 10px;
+.collapse {
+	background: #fff;
+	border-radius: 4px;
+	padding: 0 14px;
+	border-top: none;
+	border-bottom: none;
+	overflow: hidden;
 }
-.qindex{
-	width: 35px;
-	height:35px;
-	line-height:35px;
-	padding:0px;
+.collapse :deep(.el-collapse-item__header) {
+	height: 44px;
+	line-height: 44px;
+	padding: 0;
+	border-bottom: none;
+	font-weight: 500;
 }
-.topbar{
-	height:40px;
-	line-height: 40px;
-	width: 1200px;
-	margin:0 auto;
+.collapse :deep(.el-collapse-item__arrow) {
+	margin-left: auto;
 }
-.lay-watermark-box{
-	position: relative;
+.collapse :deep(.el-collapse-item__wrap) {
+	border-bottom: none;
 }
-.question{
-	font-size: 16px;
-	line-height: 3!important;
+.collapse :deep(.el-collapse-item__content) {
+	padding-bottom: 0;
+}
+.collapse :deep(.el-collapse-item) {
+	border-bottom: 1px dashed #ebeef5;
+}
+.collapse :deep(.el-collapse-item:last-child) {
+	border-bottom: none;
+}
+.typeNav {
+	font-size: var(--pe-fs-base);
+	font-weight: 500;
+	line-height: 44px;
+}
+.qnav {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+	gap: 8px;
+	padding: 4px 0 12px;
+}
+.qindex {
 	width: 100%;
-    padding:10px;
+	height: 32px;
+	margin: 0;
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+	border-radius: 4px;
+	background: #fff;
 }
-.question.box{
-    border:1px solid #F5F5F5;
-    margin-bottom: 15px;
-    padding:15px;
+.qindex.isScored {
+	border: 1px solid #9fd3cd;
+	background: #eef7f6;
+	color: #02756e;
 }
-.question .type-title{
-	border-left: 10px solid #117bcb;
+.qindex.isScored:hover {
+	border-color: #02756e;
+	background: #e5f2f1;
+	color: #02756e;
 }
-.question .title,.question .type-title{
+.qindex.isUnscored {
+	border: 1px solid #f5b9b3;
+	background: #fff6f5;
+	color: #d2453b;
+}
+.qindex.isUnscored:hover {
+	border-color: #d2453b;
+	background: #fdeceb;
+	color: #d2453b;
+}
+.paperright {
+	background: #fff;
+	border-radius: 4px;
+	height: auto;
+	max-height: 100%;
+	overflow-y: auto;
+	overflow-x: hidden;
+	padding: 20px 25px;
+	flex: 1;
+}
+.mySide,
+.paperright {
+	scrollbar-width: thin;
+	scrollbar-color: rgba(144, 147, 153, .45) transparent;
+}
+.mySide::-webkit-scrollbar,
+.paperright::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+.mySide::-webkit-scrollbar-track,
+.paperright::-webkit-scrollbar-track {
+	background: transparent;
+}
+.mySide::-webkit-scrollbar-thumb,
+.paperright::-webkit-scrollbar-thumb {
+	background: rgba(144, 147, 153, .35);
+	border-radius: 3px;
+}
+.mySide:hover::-webkit-scrollbar-thumb,
+.paperright:hover::-webkit-scrollbar-thumb {
+	background: rgba(144, 147, 153, .65);
+}
+.qItem {
+	position: relative;
+	padding: 10px;
+	margin-bottom: 20px;
+}
+.resultIcon {
+	position: absolute;
+	right: 40px;
+	bottom: 30px;
+	opacity: .5;
+}
+.qTitleRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	background: #F5F5F5;
+	border-radius: 4px;
+	padding: 8px 15px;
+	margin-bottom: 12px;
+}
+.title,
+.type-title {
 	overflow: hidden;
 	font-size: 16px;
 	line-height: 2.25;
-	background: #F5F5F5;
-	border-radius: 5px;
-	padding: 10px 15px;
-	margin-bottom: 15px;
 	font-weight: 600;
+	margin: 0;
 }
-.cardTitle{
-	line-height: 2.5;
+.type-title {
+	border-left: 8px solid #117bcb;
+	padding-left: 12px;
+	background: #F5F5F5;
+	border-radius: 4px;
+	padding: 8px 15px;
+	margin-bottom: 16px;
+}
+.qCard {
+	box-shadow: none;
+	margin-bottom: 10px;
+}
+.question {
 	font-size: 16px;
-	text-indent: 10px;
-	border-bottom:1px solid #F5F5F5;
+	line-height: 2;
+	width: 100%;
+	padding: 10px;
+}
+.question.box {
+	border: 1px solid #F5F5F5;
 	margin-bottom: 15px;
-}
-.questionArea{
-	max-height: calc(100vh - 140px);
-	overflow-x: hidden;
-	overflow-y:auto;
-	padding-bottom:120px;
-	padding-right:30px;
-}
-.questionTool{
-	position: fixed;
-	width: calc(100% - 320px);
-	text-align: center;
-	bottom: 80px;
-	right:0;
-	z-index:99
-}
-.paperscore{
-	font-size:140px;
-	font-weight: bold;
-	font-family: 'Mistral';
-	position: absolute;
-	top:60px;
-	left:360px;
-	color:#FF0000;
-	letter-spacing: 8px;
-	z-index:99;
-	transform: rotate(-5deg);
+	padding: 15px;
 }
 </style>

@@ -1,5 +1,5 @@
 <template>
-	<div style="width:100%;">
+	<div class="w-full">
         <!-- 导航条 -->
         <van-nav-bar title="消费记录" left-arrow @click-left="$router.go(-1)"  placeholder fixed/>
 		<div class="card-container">

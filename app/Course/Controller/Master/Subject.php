@@ -4,6 +4,7 @@ namespace PHPEMS\App\Course\Controller\Master;
 
 use PHPEMS\App\Course\Service\Model\CourseCategory;
 use PHPEMS\App\Course\Service\Model\CourseSubject;
+use PHPEMS\App\User\Service\TeacherScopeService;
 use PHPEMS\Lib\Core\Request\Json;
 use PHPEMS\Lib\Rules\Controller;
 use PHPEMS\Lib\Rules\ControllerInterface;
@@ -27,12 +28,14 @@ class Subject extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
         return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -56,7 +59,6 @@ class Subject extends Controller implements ControllerInterface
             'csfacetime' => $this->request->csfacetime??0,
             'cstext' => $this->request->cstext??"",
         ];
-        // TODO: 实现添加逻辑
         // 示例：
         $model = CourseSubject::fillWithInit($data);
         if(!$model->save()) error(['error' => '添加失败']);
@@ -68,7 +70,6 @@ class Subject extends Controller implements ControllerInterface
      */
     public function modify():array
     {
-        // TODO: 实现修改逻辑
         // 示例：
         $csId = $this->request->csid;
         $model = CourseSubject::find($csId);
@@ -98,7 +99,6 @@ class Subject extends Controller implements ControllerInterface
      */
     public function delete():array
     {
-        // TODO: 实现删除逻辑
         // 示例：
         $ids = $this->request->ids;
         if(empty($ids)) error(['error' => '未选择要删除的记录']);
@@ -111,7 +111,6 @@ class Subject extends Controller implements ControllerInterface
      */
     public function Data(): array
     {
-        // TODO: 实现数据查询逻辑
         // 示例：
         $query = CourseSubject::getQuery()->orderBy('cssequence','desc')->orderBy('csid', 'DESC');
         $page = $this->request->page ?? 1;
@@ -130,12 +129,14 @@ class Subject extends Controller implements ControllerInterface
             }
             $cats = array_unique($cats);
             $categories = CourseCategory::getQuery()->whereIn('catid', $cats)->get();
+            $teacherCounts = TeacherScopeService::teacherCounts('course_subject', array_column($data['data'], 'csid'));
             $cats = [];
             foreach ($categories as $category) {
                 $cats[$category['catid']] = $category['catname'];
             }
-            array_walk($data['data'], function (&$item) use ($cats) {
+            array_walk($data['data'], function (&$item) use ($cats, $teacherCounts) {
                 $item['catname'] = $cats[$item['cscatid']];
+                $item['teachercount'] = (int)($teacherCounts[(int)$item['csid']] ?? 0);
                 $item['cstime'] = date('Y-m-d', $item['cstime']);
             });
         }

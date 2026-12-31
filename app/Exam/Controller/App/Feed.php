@@ -22,12 +22,14 @@ class Feed extends Controller implements ControllerInterface
 
     static public function withFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $flows */
         $flows = [];
-        return $flows[$action]??self::$publicFlows;
+        return $flows[$action]??static::$publicFlows;
     }
 
     static public function withOutFlows($action = 'index'):array
     {
+        /** @var array<string, array<int, string>> $outFlows */
         $outFlows = [];
         return $outFlows[$action]??[];
     }
@@ -53,13 +55,10 @@ class Feed extends Controller implements ControllerInterface
                 'fbtime' => TIME
             ];
             $feed = FeedBack::fillWithInit($data);
-            $result = $feed->toValidate();
-            if($result === true)
-            {
-                $feed->save();
-                return ['msg' => '添加成功'];
-            }
-            else return $result;
+            // 校验失败会抛 422，走到这里一定是通过的
+            $feed->toValidate();
+            $feed->save();
+            return ['msg' => '添加成功'];
         }
         else error(['error' => '错误的参数']);
     }
